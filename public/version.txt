@@ -1,2 +1,1 @@
-Bahar Foods site
-version: 2026-11-12 connected to the database
+version: 2026-12-12 new home page: notebook header, today's dishes in three circles, menu with round-photo cards, 'Или ела на място'

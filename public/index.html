@@ -10,16 +10,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;900&family=Pangolin&display=swap" rel="stylesheet">
 <style>
-/* Layout: one narrow column like the daily flyer. Logo and phone on top, the day's menu on a white tray edged with
-   the red gingham from Bahar's napkins, the basket docks at the bottom. The admin is the same column with four tabs. */
+/* Layout: a lined notebook page. Logo and phone on top, today's dishes in three circles, the menu in white cards
+   (dishes with a photo as round-photo cards, the rest as dotted lines), "или ела на място" at the end.
+   The basket docks at the bottom. The admin is one narrow column with four tabs. */
 :root{
   --ground:#EFEEEC;      /* page, whitewashed planks */
   --plate:#FFFFFF;       /* tray and panels */
   --ink:#171514;         /* the flyer's black */
   --ink-2:#615B57;       /* secondary text */
   --line:#DDD8D3;
-  --brand:#8A2023;       /* "ПОРЪЧАЙ НА ТЕЛ." red, the one accent */
-  --brand-tint:#F6E7E6;
+  --brand:#2F5E34;       /* the green of the logo: buttons and links */
+  --brand-tint:#E3EEE1;
   --on-brand:#FFFFFF;
   --orange:#B86E16;      /* the hours line */
   --check:rgba(214,40,64,.5); --check-ground:#FFFFFF;
@@ -36,7 +37,7 @@
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --ground:#161312; --plate:#211C1B; --ink:#F1ECE8; --ink-2:#B5ABA5; --line:#3A3230;
-  --brand:#F2928A; --brand-tint:#3A1E1D; --on-brand:#1A0D0C; --orange:#F0B060;
+  --brand:#86C08C; --brand-tint:#1C2C1D; --on-brand:#0E1A0F; --orange:#F0B060;
   --check:rgba(240,110,125,.45); --check-ground:#2B2120;
   --ok:#62CB8E; --ok-tint:#123020; --warn:#F2B451; --warn-tint:#33250E; --bad:#FF8B7B; --bad-tint:#3A1614;
   --scrim:rgba(0,0,0,.6); --lift:0 1px 0 rgba(0,0,0,.3), 0 12px 30px -16px rgba(0,0,0,.7);
@@ -44,7 +45,7 @@
 }}
 :root[data-theme="dark"]{
   --ground:#161312; --plate:#211C1B; --ink:#F1ECE8; --ink-2:#B5ABA5; --line:#3A3230;
-  --brand:#F2928A; --brand-tint:#3A1E1D; --on-brand:#1A0D0C; --orange:#F0B060;
+  --brand:#86C08C; --brand-tint:#1C2C1D; --on-brand:#0E1A0F; --orange:#F0B060;
   --check:rgba(240,110,125,.45); --check-ground:#2B2120;
   --ok:#62CB8E; --ok-tint:#123020; --warn:#F2B451; --warn-tint:#33250E; --bad:#FF8B7B; --bad-tint:#3A1614;
   --scrim:rgba(0,0,0,.6); --lift:0 1px 0 rgba(0,0,0,.3), 0 12px 30px -16px rgba(0,0,0,.7);
@@ -83,36 +84,6 @@ a{ color:var(--brand); }
 /* ───── customer site ───── */
 .demo-strip{ background:var(--warn-tint); color:var(--warn); font-size:14px; font-weight:600; }
 .demo-strip .wrap{ padding-block:8px; }
-.site-head .wrap{ padding-block:22px 4px; display:flex; flex-wrap:wrap; align-items:center; gap:14px 20px; }
-.logo-plate{ width:116px; height:116px; flex:none; display:grid; place-items:center; background:#fff; border-radius:50%; box-shadow:var(--lift); }
-.brand-logo{ width:84px; height:84px; object-fit:contain; }
-.brand-text{ display:grid; gap:4px; flex:1 1 230px; min-width:0; }
-.brand-name{ font:900 clamp(34px, 9vw, 52px)/1 var(--f-display); color:var(--ink); }
-.sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-.brand-tag{ font-weight:600; color:var(--ink-2); }
-.brand-days{ font:900 14px/1.25 var(--f-display); text-transform:uppercase; color:var(--orange); letter-spacing:.01em; }
-.brand-addr{ display:flex; align-items:center; gap:6px; font-weight:700; font-size:14px; color:var(--ink-2); }
-.brand-addr svg{ width:14px; height:18px; flex:none; fill:var(--brand); }
-.call-top{ font:900 19px/1.2 var(--f-display); text-transform:uppercase; color:var(--brand); text-decoration:none; letter-spacing:.01em; }
-.call-top b{ white-space:nowrap; font-weight:900; }
-.track-pill{ margin-top:12px; display:flex; align-items:center; gap:10px; width:100%; padding:12px 14px; border-radius:var(--r-ctl);
-  background:var(--brand-tint); border:0; text-align:left; color:var(--ink); }
-.track-pill b{ font-weight:800; }
-.track-pill .go{ margin-left:auto; color:var(--brand); font-weight:700; white-space:nowrap; }
-.menu-head{ padding-block:26px 14px; display:grid; gap:4px; }
-.menu-date{ font-weight:700; color:var(--ink-2); }
-.menu-title{ font:800 clamp(34px, 8vw, 44px)/1 var(--f-display); }
-.menu-note{ color:var(--ink-2); max-width:60ch; }
-.menu-note.is-warn{ color:var(--warn); font-weight:600; }
-
-.tray{ border:12px solid transparent; border-radius:var(--r-tray); padding:6px 20px 14px; box-shadow:var(--lift);
-  background:linear-gradient(var(--plate), var(--plate)) padding-box,
-    repeating-linear-gradient(90deg, var(--check) 0 6px, transparent 6px 12px) border-box,
-    repeating-linear-gradient(0deg, var(--check) 0 6px, transparent 6px 12px) border-box,
-    linear-gradient(var(--check-ground), var(--check-ground)) border-box; }
-.cat{ padding-top:18px; }
-.cat-name{ display:flex; align-items:center; gap:12px; font:900 22px/1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; color:var(--ink); padding-bottom:4px; }
-.cat-name::after{ content:""; flex:1; height:2px; background:var(--brand); opacity:.35; }
 .dish{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
 .cat-name + .dish{ border-top:0; }
 .dish-line{ display:flex; flex-wrap:wrap; align-items:baseline; column-gap:10px; row-gap:2px; min-width:0; }
@@ -131,14 +102,90 @@ a{ color:var(--brand); }
 .qty button:disabled{ opacity:.35; cursor:not-allowed; }
 .empty-menu{ padding:28px 4px; display:grid; gap:10px; }
 
-.terms{ padding-block:28px 8px; }
-.terms h3{ font:800 22px/1 var(--f-display); text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px; }
+/* ───── customer site: the notebook page (header, today's three dishes in circles, the menu, "или ела на място") ───── */
+#site{ --paper:#F6F3EC; --paper-line:#E4DED2; --red:#B02A2A; --green:#2F5E34; --card-2:#FAF7F1; --dots:#D6CDC6;
+  background:var(--paper); background-image:repeating-linear-gradient(0deg, transparent 0 39px, var(--paper-line) 39px 40px); min-height:100vh; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #site{ --paper:#171412; --paper-line:#241F1C; --red:#F2928A; --green:#86C08C; --card-2:#2A2422; --dots:#4A403C; } }
+:root[data-theme="dark"] #site{ --paper:#171412; --paper-line:#241F1C; --red:#F2928A; --green:#86C08C; --card-2:#2A2422; --dots:#4A403C; }
+.nb-wrap{ width:100%; max-width:1120px; margin:0 auto; padding-left:max(18px, env(safe-area-inset-left,0px)); padding-right:max(18px, env(safe-area-inset-right,0px)); }
+.sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.hand{ font-family:"Pangolin","Comic Sans MS",cursive; font-weight:400; }
+.nb-head .nb-wrap{ display:flex; align-items:center; gap:12px 18px; flex-wrap:wrap; padding-block:18px 6px; }
+.nb-logo{ width:76px; height:76px; object-fit:contain; flex:none; }
+.nb-tag{ font:400 22px/1.2 "Pangolin",cursive; color:var(--green); }
+.nb-phone{ margin-left:auto; font:400 22px/1 "Pangolin",cursive; color:var(--red); text-decoration:none; border:2px solid var(--red); padding:10px 16px; border-radius:14px; white-space:nowrap; }
+.nb-phone:hover{ background:var(--red); color:var(--paper); }
+.hero{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(340px,100%), 1fr)); gap:28px 48px; align-items:center; padding-block:24px 40px; }
+.hero-text{ display:flex; flex-direction:column; gap:14px; min-width:0; }
+.hero-date{ font:400 22px/1.2 "Pangolin",cursive; color:var(--red); }
+.hero-date::first-letter{ text-transform:uppercase; }
+.hero-title{ font:400 clamp(48px, 11vw, 72px)/1 "Pangolin",cursive; color:var(--ink); }
+.hero-lede{ font-size:19px; line-height:1.6; color:var(--ink-2); max-width:34em; }
+.hero-note{ font-weight:600; color:var(--ink); max-width:34em; }
+.hero-note:empty{ display:none; }
+.hero-note.is-warn{ color:var(--warn); }
+.hero-days{ font:700 14px/1.3 var(--f-body); text-transform:uppercase; letter-spacing:.03em; color:var(--orange); }
+.hero-cta{ display:flex; flex-wrap:wrap; gap:10px; }
+.btn-big{ min-height:54px; padding:0 28px; font-size:17px; border-radius:14px; }
+.hero-pics{ position:relative; width:100%; max-width:520px; justify-self:center; aspect-ratio:1.12 / 1; }
+.hero-pics img{ position:absolute; height:auto; aspect-ratio:1; object-fit:cover; border-radius:50%; border:clamp(6px,1.6vw,10px) solid var(--plate); box-shadow:0 10px 30px rgba(60,40,20,.18); background:var(--card-2); }
+.hero-pics img:nth-child(1){ left:2%; top:0; width:60%; }
+.hero-pics img:nth-child(2){ right:0; top:12%; width:44%; }
+.hero-pics img:nth-child(3){ left:36%; bottom:0; width:40%; }
+.track-pill{ margin-top:4px; display:flex; align-items:center; gap:10px; width:100%; max-width:34em; padding:12px 14px; border-radius:var(--r-ctl);
+  background:var(--brand-tint); border:0; text-align:left; color:var(--ink); }
+.track-pill b{ font-weight:800; }
+.track-pill .go{ margin-left:auto; color:var(--brand); font-weight:700; white-space:nowrap; }
+.menu{ padding-block:8px 40px; scroll-margin-top:12px; }
+.menu-h{ font:400 44px/1.1 "Pangolin",cursive; margin-bottom:18px; }
+.menu-cats{ display:grid; gap:28px; }
+.mcat{ background:var(--plate); border-radius:8px; padding:26px 30px; box-shadow:0 10px 30px rgba(60,40,20,.06); }
+.mcat-h{ font:400 32px/1.1 "Pangolin",cursive; color:var(--red); margin-bottom:14px; }
+.pcards{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(320px,100%), 1fr)); gap:14px; }
+.pcards + .rows{ margin-top:10px; }
+.pcard{ display:flex; align-items:center; gap:16px; background:var(--card-2); border-radius:70px 16px 16px 70px; padding:8px 12px 8px 8px; min-width:0; }
+.pcard-pic{ width:104px; height:104px; border-radius:50%; object-fit:cover; flex:none; border:4px solid var(--plate); box-shadow:0 4px 12px rgba(60,40,20,.18); background:var(--paper); }
+.pcard-body{ flex:1; min-width:0; display:grid; gap:3px; }
+.pcard-name{ font-size:17px; font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
+.pcard-portion{ font-size:14px; color:var(--ink-2); }
+.pcard-buy{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:4px; }
+.pcard-price{ font-weight:700; font-size:18px; font-variant-numeric:tabular-nums; }
+.pcard.in-cart{ box-shadow:inset 0 0 0 2px var(--brand); }
+.pcard.in-cart .pcard-name{ color:var(--brand); }
+.rows{ columns:2 380px; column-gap:48px; }
+.rows .dish{ break-inside:avoid; border-top:0; padding:8px 0; }
+.rows .dish-lead{ border-bottom-color:var(--dots); }
+.terms{ padding-block:0 48px; }
+.terms-card{ background:var(--plate); border-radius:8px; padding:24px 30px; box-shadow:0 10px 30px rgba(60,40,20,.06); }
+.terms h3{ font:400 32px/1.1 "Pangolin",cursive; color:var(--red); margin-bottom:12px; }
 .terms dl{ margin:0; display:grid; grid-template-columns:max-content minmax(0,1fr); gap:8px 18px; }
 .terms dt{ color:var(--ink-2); font-weight:600; }
 .terms dd{ margin:0; font-weight:600; }
 @media (max-width:480px){ .terms dl{ grid-template-columns:minmax(0,1fr); gap:0; } .terms dd{ margin-bottom:10px; } }
-.site-foot .wrap{ padding-block:28px 120px; display:flex; flex-wrap:wrap; gap:12px 24px; color:var(--ink-2); font-size:14px; }
-
+.visit{ background:#EEEFEF; color:#151515; }
+.visit-in{ max-width:1200px; margin:0 auto; padding:56px max(18px, env(safe-area-inset-right,0px)) 56px max(18px, env(safe-area-inset-left,0px)); display:grid; grid-template-columns:repeat(auto-fit, minmax(min(320px,100%), 1fr)); gap:32px; align-items:center; }
+.visit-pic{ width:100%; height:auto; aspect-ratio:4 / 3; object-fit:cover; border-radius:18px; display:block; }
+.visit-text{ display:grid; gap:14px; }
+.visit-text h2{ font:900 36px/1.1 var(--f-display); }
+.visit-text p{ font-size:18px; line-height:1.55; color:#444; }
+.visit-text .visit-sign{ font-weight:700; color:#151515; }
+.site-foot{ background:var(--plate); border-top:1px solid var(--line); }
+.site-foot .nb-wrap{ padding-block:24px 120px; display:flex; flex-wrap:wrap; gap:10px 24px; color:var(--ink-2); font-size:15px; }
+.site-foot a{ color:var(--red); }
+@media (max-width:560px){
+  .nb-logo{ width:60px; height:60px; }
+  .nb-tag{ font-size:19px; }
+  .nb-phone{ font-size:19px; padding:8px 12px; }
+  .hero{ padding-block:12px 28px; }
+  .hero-lede{ font-size:17px; }
+  .menu-h{ font-size:36px; }
+  .mcat, .terms-card{ padding:18px 14px; }
+  .mcat-h{ font-size:28px; }
+  .pcard{ gap:12px; }
+  .pcard-pic{ width:84px; height:84px; }
+  .visit-in{ padding-block:36px; }
+  .visit-text h2{ font-size:30px; }
+}
 .basket-bar{ position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--ink); color:var(--ground); padding-bottom:env(safe-area-inset-bottom,0px);
   box-shadow:0 -8px 24px -12px rgba(0,0,0,.4); }
 .basket-bar .wrap{ display:flex; align-items:center; gap:16px; padding-block:12px; }
@@ -308,6 +355,12 @@ body.in-admin::before{ background:var(--plate); }
 .pic-box{ display:grid; place-items:center; min-height:150px; padding:10px; border-radius:12px; border:1.5px dashed var(--line); background:#fff; }
 .pic-box img{ max-height:180px; max-width:100%; object-fit:contain; }
 .file-in{ position:absolute; width:1px; height:1px; opacity:0; }
+.dish-pic-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; }
+.dish-pic{ width:84px; height:84px; border-radius:50%; overflow:hidden; display:grid; place-items:center; border:1.5px dashed var(--line); color:var(--ink-2); font-size:13px; flex:none; background:var(--ground); }
+.dish-pic img{ width:100%; height:100%; object-fit:cover; }
+.adm-dish .info{ grid-template-columns:auto minmax(0,1fr); column-gap:10px; align-items:center; }
+.adm-dish .info .thumb{ grid-row:1 / span 2; width:40px; height:40px; border-radius:50%; object-fit:cover; }
+.adm-dish .info b, .adm-dish .info span{ grid-column:2; }
 </style>
 </head>
 <body>
@@ -315,33 +368,54 @@ body.in-admin::before{ background:var(--plate); }
 <!-- ═════════════ CUSTOMER SITE ═════════════ -->
 <div id="site">
   <div class="demo-strip" id="demoStrip" hidden><div class="wrap">Демо версия: поръчките остават в този браузър и не стигат до кухнята.</div></div>
-  <header class="site-head">
-    <div class="wrap">
-      <span class="logo-plate" id="logoPlate" hidden><img class="brand-logo" id="brandLogo" alt=""></span>
-      <div class="brand-text">
-        <h1 class="brand-name" id="brandName">…</h1>
-        <p class="brand-tag" id="brandTag"></p>
-        <a class="call-top" id="callTop" href="#">Поръчай на тел.: <b class="num" id="callTopNo"></b></a>
-        <p class="brand-days" id="brandDays"></p>
-        <p class="brand-addr" id="brandAddr" hidden><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M7 0a7 7 0 0 0-7 7c0 5 7 11 7 11s7-6 7-11a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 7 4.4a2.6 2.6 0 0 1 0 5.2z"/></svg><span id="brandAddrText"></span></p>
-      </div>
+  <header class="nb-head">
+    <div class="nb-wrap">
+      <img class="nb-logo" id="brandLogo" alt="" hidden>
+      <h1 class="sr-only" id="brandName">…</h1>
+      <p class="nb-tag" id="brandTag"></p>
+      <a class="nb-phone num" id="callTop" href="#"><span class="sr-only">Поръчай на тел.: </span><span id="callTopNo"></span></a>
     </div>
   </header>
-  <main class="wrap">
-    <button type="button" class="track-pill" id="trackPill" hidden></button>
-    <section class="menu-head" aria-live="polite">
-      <p class="menu-date" id="menuDate"></p>
-      <h2 class="menu-title" id="menuTitle">Зареждане на менюто…</h2>
-      <p class="menu-note" id="menuNote"></p>
+  <main>
+    <section class="hero nb-wrap" aria-live="polite">
+      <div class="hero-text">
+        <p class="hero-date" id="menuDate"></p>
+        <h2 class="hero-title" id="menuTitle">Зареждане на менюто…</h2>
+        <p class="hero-lede" id="heroLede"></p>
+        <p class="hero-note" id="menuNote"></p>
+        <p class="hero-days" id="brandDays"></p>
+        <div class="hero-cta"><a class="btn btn-primary btn-big" id="heroGo" href="#menu">Поръчай обяд</a></div>
+        <button type="button" class="track-pill" id="trackPill" hidden></button>
+      </div>
+      <div class="hero-pics" id="heroPics" aria-hidden="true"></div>
     </section>
-    <section class="tray" id="tray" hidden aria-label="Ястия"></section>
-    <section class="terms" id="terms" hidden>
-      <h3>Доставка</h3>
-      <dl id="termsList"></dl>
+    <section class="menu nb-wrap" id="menu" hidden aria-labelledby="menuH">
+      <h2 class="menu-h" id="menuH">Днешното меню</h2>
+      <div class="menu-cats" id="tray"></div>
+    </section>
+    <section class="terms nb-wrap" id="terms" hidden>
+      <div class="terms-card">
+        <h3>Доставка</h3>
+        <dl id="termsList"></dl>
+      </div>
+    </section>
+    <section class="visit" aria-labelledby="visitH">
+      <div class="visit-in">
+        <img class="visit-pic" src="img/krem_supa.jpg" alt="Крем супа с крутони в купичка за вкъщи" loading="lazy" width="1100" height="1363">
+        <div class="visit-text">
+          <h2 id="visitH">Или ела на място</h2>
+          <p id="visitText"></p>
+          <p class="visit-sign" id="visitSign"></p>
+        </div>
+      </div>
     </section>
   </main>
-  <footer class="site-foot"><div class="wrap">
-    <a id="viberLink" href="#" target="_blank" rel="noopener" hidden>Следете дневното меню във Viber</a>
+  <footer class="site-foot"><div class="nb-wrap">
+    <span id="footName"></span>
+    <a class="num" id="footPhone" href="#"></a>
+    <span id="footAddr"></span>
+    <a href="https://www.instagram.com/bahar.foods1/" target="_blank" rel="noopener">Instagram @bahar.foods1</a>
+    <a id="viberLink" href="#" target="_blank" rel="noopener" hidden>Дневното меню във Viber</a>
     <a href="#admin">Вход за персонала</a>
   </div></footer>
   <div class="basket-bar" id="basketBar" hidden>
@@ -541,6 +615,13 @@ body.in-admin::before{ background:var(--plate); }
         <div class="field"><label for="d-price">Цена, €</label><input id="d-price" inputmode="decimal" required></div>
         <div class="field"><label for="d-sort">Подредба <small>по-малкото е по-горе</small></label><input id="d-sort" inputmode="numeric"></div>
         <div class="field wide"><label for="d-desc">Описание <small>по желание</small></label><textarea id="d-desc" rows="2"></textarea></div>
+        <div class="field wide" id="d-photo-field"><span class="lbl">Снимка <small>по желание: с нея ястието излиза в кръгче на сайта</small></span>
+          <div class="dish-pic-row">
+            <span class="dish-pic" id="d-photo-box"><img id="d-photo-img" alt="" hidden><span id="d-photo-none">Няма</span></span>
+            <label class="btn btn-sm" for="d-photo">Качи снимка</label><input type="file" id="d-photo" accept="image/*" class="file-in">
+            <button type="button" class="btn btn-sm btn-ghost" id="d-photo-clear" hidden>Махни снимката</button>
+          </div>
+        </div>
       </div>
       <label class="check"><input type="checkbox" id="d-on"> В менюто за деня</label>
       <div class="row">
@@ -650,10 +731,18 @@ function liveApi() {
     async clearMenu() { const { error } = await sb.from('dishes').update({ available: false }).eq('available', true); if (error) fail(error); },
     async saveDish(x) {
       const row = { name: x.name, category: x.category, portion: x.portion || null, price: x.price, description: x.description || null, sort: x.sort || 0, available: !!x.available };
+      if ('photo' in x) row.photo = x.photo || null;   // only once the database has the photo column (migration 002)
       const q = x.id ? sb.from('dishes').update(row).eq('id', x.id) : sb.from('dishes').insert([row]);
       const { data, error } = await q.select().single(); if (error) fail(error); return data;
     },
     async deleteDish(id) { const { error } = await sb.from('dishes').delete().eq('id', id); if (error) fail(error); },
+    async uploadPhoto(blob) {   // into the public "dish-photos" folder; only staff may write there
+      const path = `${today()}/${uid()}.jpg`;
+      const { error } = await sb.storage.from('dish-photos').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+      if (error) fail(error);
+      return sb.storage.from('dish-photos').getPublicUrl(path).data.publicUrl;
+    },
+    photosReady: (dishes) => !dishes.length || dishes.some((d) => 'photo' in d),
     async placeOrder(payload) { const { data, error } = await sb.rpc('place_order', { payload }); if (error) fail(error); return data; },
     async track(id) { const { data, error } = await sb.rpc('track_order', { order_id: id }); if (error) fail(error); return data; },
     async orders(date) {
@@ -800,8 +889,14 @@ function demoApi() {
     ["Печена тиква", "Десерти", "", 2.5, 0, 11],
     ["Крем с профитероли", "Десерти", "", 3.5, 0, 12],
   ];
+  const DEMO_PHOTOS = {   // the restaurant's own photos (from Instagram), shipped with the site in img/
+    'Агнешко по Гергьовски': 'img/agneshko.jpg', 'Крем супа от броколи': 'img/brokoli.jpg', 'Пилешко бутче с ориз': 'img/butche.jpg',
+    'Мариновани печени чушки': 'img/chushki.jpg', 'Пилешко филе с гъби и сметана, гарнирано с билков ориз': 'img/file_gabi.jpg',
+    'Кюфтета по Чирпански': 'img/kyufteta.jpg', 'Кюфтенца с дом. сос': 'img/kyufteta.jpg', 'Патладжан в дом. сос': 'img/patladzhan.jpg',
+    'Зелеви сърми с мляно месо и ориз': 'img/sarmi.jpg',
+  };
   function seed() {
-    const dishes = SEED.map(([name, category, portion, price, on, sort]) => ({ id: uid(), name, category, portion: portion || null, price, available: !!on, sort, description: null }));
+    const dishes = SEED.map(([name, category, portion, price, on, sort]) => ({ id: uid(), name, category, portion: portion || null, price, available: !!on, sort, description: null, photo: DEMO_PHOTOS[name] || null }));
     const t = today(), late = nowHM() > DEFAULTS.order_until;
     const menu_date = late ? addDays(t, 1) : t;            // after the cut-off the demo is set up for tomorrow, so ordering works
     const by = (n) => dishes.find((d) => d.name === n);
@@ -840,6 +935,8 @@ function demoApi() {
       save(); return clone(d);
     },
     async deleteDish(id) { fresh(); db.dishes = db.dishes.filter((d) => d.id !== id); save(); },
+    async uploadPhoto(blob) { return await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsDataURL(blob); }); },
+    photosReady: () => true,
     async placeOrder(p, asAdmin) { fresh();           // the same rules as place_order() in setup.sql
       const cfg = { ...DEFAULTS, ...db.settings }, t = today(), c = p.customer || {};
       if (!db.menu_date || db.menu_date < t) err('menu_closed');
@@ -935,38 +1032,64 @@ function renderSite() {
   document.title = s.name + ' — обедно меню';
   $('#demoStrip').hidden = !api.demo;
   const logo = logoSrc(), bl = $('#brandLogo');
-  $('#logoPlate').hidden = !logo; if (logo) { bl.src = logo; bl.alt = s.name; }
-  $('#brandName').textContent = s.name; $('#brandName').classList.toggle('sr-only', !!logo);   // the logo already says the name
-  $('#brandTag').textContent = logo ? '' : (s.tagline || ''); $('#brandTag').hidden = !!logo || !s.tagline;
+  bl.hidden = !logo; if (logo) { bl.src = logo; bl.alt = s.name; }
+  $('#brandName').textContent = s.name;
+  $('#brandTag').textContent = s.tagline || ''; $('#brandTag').hidden = !s.tagline;
   $('#callTop').href = telHref(s.phone); $('#callTopNo').textContent = s.phone;
-  $('#brandDays').textContent = (s.delivery_days || '').replace(/(\d)\s*([–-])\s*(\d)/g, '$1\u2060$2\u2060$3');   // keep 11:00–15:00 on one line $('#brandDays').hidden = !s.delivery_days;
-  const addr = [s.address, s.shop_hours].filter(Boolean).join(' ');
-  $('#brandAddr').hidden = !addr; $('#brandAddrText').textContent = addr;
+  $('#brandDays').textContent = s.delivery_days ? 'Доставка: ' + s.delivery_days.replace(/(\d)\s*([–-])\s*(\d)/g, '$1⁠$2⁠$3') : '';   // keep 11:00–15:00 on one line
+  $('#brandDays').hidden = !s.delivery_days;
+  $('#heroLede').textContent = `Всеки ден менюто е различно. Едно остава същото: истинският домашен вкус, пресните съставки и любовта, с която готвим${s.address ? ' на ' + s.address : ''}.`;
+  $('#visitText').textContent = `${s.address ? cap(s.address) + ', ' : ''}${s.shop_hours ? 'всеки ден ' + s.shop_hours + '. ' : ''}Седни на топло, хапни от днешните тави или вземи за вкъщи.`;
+  $('#visitSign').textContent = s.tagline || ''; $('#visitSign').hidden = !s.tagline;
+  $('#footName').textContent = '© ' + s.name; $('#footAddr').textContent = s.address || ''; $('#footAddr').hidden = !s.address; $('#footPhone').textContent = s.phone; $('#footPhone').href = telHref(s.phone);
   const vl = $('#viberLink'); vl.hidden = !s.viber; if (s.viber) vl.href = s.viber;
 
-  const date = $('#menuDate'), title = $('#menuTitle'), note = $('#menuNote');
-  note.classList.remove('is-warn');
-  if (!state.loaded) return;
+  const date = $('#menuDate'), title = $('#menuTitle'), note = $('#menuNote'), go = $('#heroGo');
+  note.classList.remove('is-warn'); note.textContent = '';
+  go.textContent = 'Поръчай обяд'; go.href = '#menu'; go.hidden = false;
+  renderHeroPics(st);
+  if (!state.loaded) { go.hidden = true; return; }
   const wd = new Date(today() + 'T12:00:00Z').getUTCDay();
+  const callGo = () => { go.textContent = 'Обади се: ' + s.phone; go.href = telHref(s.phone); };
   if (st.why === 'stale' && (wd === 0 || wd === 6)) {
-    date.textContent = cap(dayLabel(today()));
+    date.textContent = dayLabel(today());
     title.textContent = 'Днес почиваме';
     note.innerHTML = `Доставяме ${esc((s.delivery_days || 'понеделник – петък').toLocaleLowerCase('bg'))}. Менюто за понеделник излиза в понеделник сутрин${s.viber ? ', и в <a href="' + esc(s.viber) + '" target="_blank" rel="noopener">канала ни във Viber</a>' : ''}.`;
+    go.hidden = true;
   } else if (st.why === 'stale') {
-    date.textContent = cap(dayLabel(today()));
-    title.textContent = 'Менюто за днес идва скоро';
+    date.textContent = dayLabel(today());
+    title.textContent = 'Менюто идва скоро';
     note.innerHTML = `Публикуваме го всяка сутрин${s.viber ? ' и в <a href="' + esc(s.viber) + '" target="_blank" rel="noopener">канала ни във Viber</a>' : ''}. Междувременно се обадете на <a class="num" href="${telHref(s.phone)}">${esc(s.phone)}</a>.`;
+    callGo();
   } else {
-    date.textContent = cap(dayLabel(st.forDate));
-    title.textContent = st.tomorrow ? 'Менюто за утре' : 'Днешното меню';
-    if (st.why === 'late') { note.innerHTML = `Онлайн поръчките за днес приключиха в ${esc(s.order_until)}. Обадете се на <a class="num" href="${telHref(s.phone)}">${esc(s.phone)}</a>, може още да успеем.`; note.classList.add('is-warn'); }
-    else if (st.why === 'off') { note.innerHTML = `Днес приемаме поръчки само по телефона: <a class="num" href="${telHref(s.phone)}">${esc(s.phone)}</a>.`; note.classList.add('is-warn'); }
-    else if (st.tomorrow) note.textContent = 'Поръчайте сега и ще доставим утре до офиса.';
-    else note.textContent = `Поръчки до ${s.order_until}. Доставяме до офиса.`;
+    date.textContent = dayLabel(st.forDate);
+    title.textContent = st.tomorrow ? 'Утре готвим' : 'Днес готвим';
+    $('#menuH').textContent = st.tomorrow ? 'Менюто за утре' : 'Днешното меню';
+    if (st.why === 'late') { note.innerHTML = `Онлайн поръчките за днес приключиха в ${esc(s.order_until)}. Обадете се на <a class="num" href="${telHref(s.phone)}">${esc(s.phone)}</a>, може още да успеем.`; note.classList.add('is-warn'); go.textContent = 'Виж менюто'; }
+    else if (st.why === 'off') { note.innerHTML = `Днес приемаме поръчки само по телефона: <a class="num" href="${telHref(s.phone)}">${esc(s.phone)}</a>.`; note.classList.add('is-warn'); callGo(); }
+    else if (st.tomorrow) note.textContent = 'Поръчайте сега и ще доставим утре до дома или офиса.';
+    else note.textContent = `Поръчки до ${s.order_until}, доставка до дома и офиса.`;
   }
   renderTray(st);
   renderTerms();
   renderBasket();
+}
+// The three circles: a main dish, a soup and a salad from today's menu that have a photo, topped up from the other
+// dishes with a photo, and from the restaurant's own photos when today has fewer than three.
+const HERO_FALLBACK = [['img/butche.jpg', 'Пилешко бутче с ориз'], ['img/brokoli.jpg', 'Крем супа от броколи'], ['img/chushki.jpg', 'Мариновани печени чушки'], ['img/kyufteta.jpg', 'Кюфтета по Чирпански'], ['img/sarmi.jpg', 'Зелеви сърми']];
+function heroPicks(st) {
+  const withPic = st.why === 'stale' ? [] : onMenu().filter((d) => d.photo).sort(bySort), pick = [];
+  ['Основни', 'Супи', 'Салати'].forEach((c) => { const d = withPic.find((x) => x.category === c && !pick.includes(x)); if (d) pick.push(d); });
+  withPic.forEach((d) => { if (pick.length < 3 && !pick.includes(d)) pick.push(d); });
+  const out = pick.slice(0, 3).map((d) => [d.photo, d.name]);
+  HERO_FALLBACK.forEach((f) => { if (out.length < 3 && !out.some((o) => o[0] === f[0])) out.push(f); });
+  return out;
+}
+let heroKey = '';
+function renderHeroPics(st) {
+  const picks = heroPicks(st), key = picks.map((p) => p[0]).join('|');
+  if (key === heroKey) return; heroKey = key;
+  $('#heroPics').innerHTML = picks.map(([src, name], i) => `<img src="${esc(src)}" alt="${esc(name)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="600" height="600">`).join('');
 }
 
 function qtyHtml(id, q, disabled, label) {
@@ -982,13 +1105,31 @@ function dishRow(d, q, disabled) {
       ${qtyHtml(d.id, q, disabled, d.name)}
     </div>`;
 }
+function photoCard(d, q, disabled) {
+  return `<div class="pcard${q ? ' in-cart' : ''}" data-dish="${d.id}">
+      <img class="pcard-pic" src="${esc(d.photo)}" alt="${esc(d.name)}" loading="lazy" width="208" height="208">
+      <div class="pcard-body">
+        <p class="pcard-name">${esc(d.name)}</p>
+        ${d.portion ? `<p class="pcard-portion">${esc(d.portion)}</p>` : ''}
+        ${d.description ? `<p class="dish-desc">${esc(d.description)}</p>` : ''}
+        <div class="pcard-buy"><span class="pcard-price">${money(d.price)}</span>${qtyHtml(d.id, q, disabled, d.name)}</div>
+      </div>
+    </div>`;
+}
+const siteDish = (d, q, disabled) => (d.photo ? photoCard : dishRow)(d, q, disabled);
 function renderTray(st) {
-  const tray = $('#tray');
-  if (st.why === 'stale') { tray.hidden = true; return; }
+  const tray = $('#tray'), menu = $('#menu');
+  if (st.why === 'stale') { menu.hidden = true; return; }
   const list = onMenu();
-  tray.hidden = false;
-  if (!list.length) { tray.innerHTML = `<div class="empty-menu"><b>Менюто още се подрежда.</b><span class="muted">Опитайте след малко или се обадете на ${esc(S().phone)}.</span></div>`; return; }
-  tray.innerHTML = groups(list).map((g) => `<div class="cat"><h3 class="cat-name">${esc(g.cat)}</h3>${g.items.map((d) => dishRow(d, state.cart[d.id] || 0, !st.open)).join('')}</div>`).join('');
+  menu.hidden = false;
+  if (!list.length) { tray.innerHTML = `<div class="mcat empty-menu"><b>Менюто още се подрежда.</b><span class="muted">Опитайте след малко или се обадете на ${esc(S().phone)}.</span></div>`; return; }
+  tray.innerHTML = groups(list).map((g) => {
+    const pics = g.items.filter((d) => d.photo), rest = g.items.filter((d) => !d.photo), q = (d) => state.cart[d.id] || 0;
+    return `<div class="mcat"><h3 class="mcat-h">${esc(g.cat)}</h3>
+      ${pics.length ? `<div class="pcards">${pics.map((d) => photoCard(d, q(d), !st.open)).join('')}</div>` : ''}
+      ${rest.length ? `<div class="rows">${rest.map((d) => dishRow(d, q(d), !st.open)).join('')}</div>` : ''}
+    </div>`;
+  }).join('');
 }
 function renderTerms() {
   const s = S(), rows = [];
@@ -1017,7 +1158,7 @@ function setQty(id, q) {
   q = Math.max(0, Math.min(50, q));
   if (q) state.cart[id] = q; else delete state.cart[id];
   saveCart();
-  $$(`[data-dish="${id}"]`, $('#tray')).forEach((row) => { row.outerHTML = dishRow(dishById(id), q, !ordering().open); });
+  $$(`[data-dish="${id}"]`, $('#tray')).forEach((row) => { row.outerHTML = siteDish(dishById(id), q, !ordering().open); });
   renderBasket();
   if (!$('#checkout').hidden) { if (cartCount()) renderCheckoutLines(); else closeSheet('checkout'); }
 }
@@ -1225,7 +1366,7 @@ function renderAdminDishes() {
       <h4>${esc(g.cat)} <small>${g.items.filter((d) => d.available).length} от ${g.items.length}</small></h4>
       ${g.items.map((d) => `<div class="adm-dish${d.available ? '' : ' off'}">
           <label class="switch"><input type="checkbox" id="av-${d.id}" data-toggle="${d.id}" ${d.available ? 'checked' : ''} aria-label="${esc(d.name)} в менюто"><span></span></label>
-          <button type="button" class="info" data-edit="${d.id}"><b>${esc(d.name)}</b><span>${[d.portion, money(d.price)].filter(Boolean).map(esc).join(', ')}</span></button>
+          <button type="button" class="info" data-edit="${d.id}">${d.photo ? `<img class="thumb" src="${esc(d.photo)}" alt="" loading="lazy">` : ''}<b>${esc(d.name)}</b><span>${[d.portion, money(d.price)].filter(Boolean).map(esc).join(', ')}</span></button>
           <button type="button" class="btn btn-ghost btn-sm" data-edit="${d.id}" aria-label="Промени ${esc(d.name)}">Промени</button>
         </div>`).join('')}
       ${q ? '' : `<button type="button" class="btn btn-sm btn-ghost add-dish" data-new="${esc(g.cat)}">+ Добави в ${esc(g.cat.toLocaleLowerCase('bg'))}</button>`}
@@ -1270,7 +1411,29 @@ $('#toImage').addEventListener('click', async () => {
 });
 
 /* dish editor */
-let editing = null, delArmed = 0;
+let editing = null, delArmed = 0, dishPhoto = undefined, dishPhotoBlob = null;   // undefined = photo unchanged
+function paintDishPhoto(src) {
+  $('#d-photo-img').hidden = !src; $('#d-photo-none').hidden = !!src; $('#d-photo-clear').hidden = !src;
+  if (src) $('#d-photo-img').src = src;
+}
+function shrinkBlob(file, size) {   // square, centred crop: it is shown in a circle
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const s = Math.min(img.width, img.height), k = Math.min(1, size / s), [c, x] = layer(s * k, s * k);
+      x.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob((b) => b ? res({ blob: b, url: c.toDataURL('image/jpeg', 0.84) }) : rej(new Error('Снимката не се обработи.')), 'image/jpeg', 0.84);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Това не е снимка.')); };
+    img.src = url;
+  });
+}
+$('#d-photo').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const r = await shrinkBlob(f, 640); dishPhotoBlob = r.blob; dishPhoto = r.url; paintDishPhoto(r.url); }
+  catch (x) { toast(x.message, true); }
+});
+$('#d-photo-clear').addEventListener('click', () => { dishPhoto = ''; dishPhotoBlob = null; paintDishPhoto(''); });
 function openDish(d, cat) {
   editing = d ? d.id : null;
   $('#dsTitle').textContent = d ? 'Промени ястие' : 'Ново ястие';
@@ -1280,6 +1443,8 @@ function openDish(d, cat) {
   $('#d-price').value = d ? String(d.price).replace('.', ',') : ''; $('#d-desc').value = d ? (d.description || '') : '';
   $('#d-sort').value = d ? (d.sort || 0) : (state.dishes.filter((x) => x.category === (cat || 'Основни')).length + 1);
   $('#d-on').checked = d ? !!d.available : true;
+  dishPhoto = undefined; dishPhotoBlob = null; paintDishPhoto(d ? d.photo : '');
+  $('#d-photo-field').hidden = !api.photosReady(state.dishes);
   const del = $('#d-delete'); del.hidden = !d; del.textContent = 'Изтрий'; del.classList.remove('is-armed'); clearTimeout(delArmed); delArmed = 0;
   $$('#dishForm .field').forEach((f) => f.classList.remove('is-bad'));
   openSheet('dishSheet');
@@ -1292,12 +1457,16 @@ $('#dishForm').addEventListener('submit', async (e) => {
   if (!name || !priceRaw) return;
   const x = { id: editing || undefined, name, category: $('#d-cat').value, portion: $('#d-portion').value.trim(), price: Math.round(price * 100) / 100,
     description: $('#d-desc').value.trim(), sort: parseInt($('#d-sort').value, 10) || 0, available: $('#d-on').checked };
+  const btn = $('#dishForm [type=submit]');
   try {
+    if (btn) btn.disabled = true;
+    if (dishPhoto !== undefined) x.photo = dishPhotoBlob ? await api.uploadPhoto(dishPhotoBlob) : '';
     const saved = await api.saveDish(x);
     const i = state.dishes.findIndex((d) => d.id === saved.id);
     if (i >= 0) state.dishes[i] = saved; else state.dishes.push(saved);
     closeSheet('dishSheet'); renderAdminDishes(); toast(`${name} е запазено.`);
   } catch (err) { toast('Не се запази: ' + err.message, true); }
+  finally { if (btn) btn.disabled = false; }
 });
 $('#d-delete').addEventListener('click', async (e) => {
   const b = e.currentTarget;
