@@ -114,6 +114,11 @@ a{ color:var(--brand); }
 .nb-head .nb-wrap{ display:flex; align-items:center; gap:12px 18px; flex-wrap:wrap; padding-block:18px 6px; }
 .nb-logo{ width:76px; height:76px; object-fit:contain; flex:none; }
 /* dark mode: the black default logo turns white; a logo uploaded in the admin sits on a light round plate instead */
+.acct-btn{ display:flex; align-items:center; gap:8px; height:46px; padding:0 16px 0 12px; flex:none; border-radius:23px; border:2px solid var(--line); background:var(--plate); color:var(--ink); font:700 15px/1 var(--f-body); cursor:pointer; max-width:220px; }
+.acct-btn svg{ width:22px; height:22px; fill:currentColor; flex:none; }
+.acct-btn span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.au-mail summary{ cursor:pointer; color:var(--brand); font-weight:700; padding:8px 0; text-align:center; }
+.au-mail .form{ margin-top:10px; }
 .theme-btn{ margin-left:auto; width:46px; height:46px; flex:none; display:grid; place-items:center; border-radius:50%; border:2px solid var(--line); background:var(--plate); color:var(--ink); cursor:pointer; }
 .theme-btn svg{ width:22px; height:22px; fill:currentColor; stroke:currentColor; }
 .theme-btn .i-moon{ stroke:none; }
@@ -191,7 +196,9 @@ a{ color:var(--brand); }
   .nb-tag{ font-size:19px; }
 }
 @media (max-width:480px){
-  .nb-tag{ display:none; }   /* the logo already says "Храна с душа!"; keeps logo, switch and phone on one line */
+  .nb-tag{ display:none; }
+  .acct-btn{ width:46px; padding:0; justify-content:center; }
+  .acct-btn span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }   /* the logo already says "Храна с душа!"; keeps logo, switch and phone on one line */
   .nb-head .nb-wrap{ gap:10px; }
   .nb-phone{ font-size:19px; padding:8px 12px; }
   .hero{ padding-block:12px 28px; }
@@ -406,6 +413,7 @@ body.in-admin::before{ background:var(--plate); }
         <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
         <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
+      <button type="button" class="acct-btn" id="acctBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-4.3 4.2-6.8 8.5-6.8s7.7 2.5 8.5 6.8z"/></svg><span id="acctLabel">Вход</span></button>
       <a class="nb-phone num" id="callTop" href="#"><span class="sr-only">Поръчай на тел.: </span><span id="callTopNo"></span></a>
     </div>
   </header>
@@ -637,7 +645,26 @@ body.in-admin::before{ background:var(--plate); }
 <div class="sheet" id="authSheet" hidden role="dialog" aria-modal="true" aria-labelledby="auTitle">
   <div class="sheet-panel">
     <div class="sheet-head"><h2 id="auTitle" tabindex="-1">Вход</h2><button type="button" class="x" data-close aria-label="Затвори">×</button></div>
-    <div class="auth-box" id="authBoxSheet"></div>
+    <div id="auOut">
+      <p class="muted" style="margin-bottom:14px">Влез, за да запазим адреса и данните ти за следващата поръчка. Без регистрация.</p>
+      <div id="authBoxSheet"></div>
+      <p class="muted or-line" id="auOr" hidden>или</p>
+      <details class="au-mail"><summary>Вход с имейл и парола</summary>
+        <form class="form" id="auForm" novalidate>
+          <div class="field"><label for="au-email">Имейл</label><input id="au-email" type="email" autocomplete="username" required></div>
+          <div class="field"><label for="au-pass">Парола</label><input id="au-pass" type="password" autocomplete="current-password" required></div>
+          <p class="notice is-bad" id="auErr" hidden></p>
+          <button class="btn btn-primary btn-wide" type="submit" id="auBtn">Влез</button>
+        </form>
+      </details>
+    </div>
+    <div id="auIn" hidden>
+      <p id="auWho" style="margin-bottom:14px"></p>
+      <div class="auth-box">
+        <a class="btn btn-primary btn-wide" href="#admin" id="auAdmin" hidden>Админ панел</a>
+        <button type="button" class="btn btn-wide" id="auOutBtn">Изход</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1432,10 +1459,35 @@ function readDraft(p) {
   return { name: v('name'), phone: v('phone'), company: v('company'), address: v('address'), note: v('note'), eik: v('eik'), invoice: !!($(`#${p}-invoice`) || {}).checked };
 }
 async function refreshAdminLink() {
-  let ok = false;
-  if (LIVE) { try { ok = !!(await api.session()) && await api.isAdmin(); } catch (e) {} }
-  state.admin = ok; $('#footAdmin').hidden = !ok;
+  let ok = false, u = null;
+  if (LIVE) { try { u = await api.user(); ok = !!u && await api.isAdmin(); } catch (e) {} }
+  state.admin = ok; state.user = u; $('#footAdmin').hidden = !ok;
+  const who = u ? (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || u.email || 'Профил' : '';
+  $('#acctLabel').textContent = u ? who.split(' ')[0] : 'Вход';
+  $('#acctBtn').setAttribute('aria-label', u ? `Профил: ${who}` : 'Вход');
 }
+// the header button: sign in (signed out) or the profile with "Изход" and, for staff, "Админ панел"
+$('#acctBtn').addEventListener('click', async () => {
+  const u = state.user;
+  $('#auOut').hidden = !!u; $('#auIn').hidden = !u; $('#auErr').hidden = true;
+  $('#auTitle').textContent = u ? 'Профил' : 'Вход';
+  if (u) { $('#auWho').innerHTML = `Влезли сте като <b>${esc(u.email || 'клиент')}</b>.`; $('#auAdmin').hidden = !state.admin; }
+  else { const list = await providers(); $('#authBoxSheet').innerHTML = list.length ? authButtons(list) : ''; $('#auOr').hidden = !list.length; }
+  openSheet('authSheet');
+});
+$('#authBoxSheet').addEventListener('click', (e) => { const b = e.target.closest('[data-oauth]'); if (b) goOAuth(b.dataset.oauth); });
+$('#auForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); const btn = $('#auBtn'), er = $('#auErr'); er.hidden = true; btn.disabled = true;
+  try {
+    if (!LIVE) throw new Error('В демо версията входът не работи.');
+    await api.signIn($('#au-email').value.trim(), $('#au-pass').value);
+    await refreshAdminLink(); closeSheet('authSheet');
+    toast(state.admin ? 'Влязохте. Админ панелът е в профила.' : 'Влязохте.');
+  } catch (err) { er.textContent = /invalid/i.test(err.message) ? 'Грешен имейл или парола.' : err.message; er.hidden = false; }
+  finally { btn.disabled = false; }
+});
+$('#auOutBtn').addEventListener('click', async () => { await api.signOut(); await refreshAdminLink(); closeSheet('authSheet'); toast('Излязохте.'); });
+$('#auAdmin').addEventListener('click', () => closeSheet('authSheet'));
 $('#authBoxAdmin').addEventListener('click', (e) => { const b = e.target.closest('[data-oauth]'); if (b) { store.set('dm_resume', 'admin'); goOAuth(b.dataset.oauth); } });
 
 async function enterAdmin() {
