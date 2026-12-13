@@ -1,2 +1,2 @@
 Bahar Foods site
-version: 2026-12-13 sign-in button in the header
+version: 2026-12-13 register with email, forgotten password

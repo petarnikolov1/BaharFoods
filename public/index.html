@@ -119,6 +119,11 @@ a{ color:var(--brand); }
 .acct-btn span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .au-mail summary{ cursor:pointer; color:var(--brand); font-weight:700; padding:8px 0; text-align:center; }
 .au-mail .form{ margin-top:10px; }
+.au-seg{ display:grid; grid-template-columns:1fr 1fr; margin-top:6px; }
+.au-seg button{ text-align:center; justify-content:center; }
+.linkish{ background:none; border:0; padding:0; color:var(--brand); font-weight:700; text-decoration:underline; cursor:pointer; font-size:15px; }
+.au-forgot{ justify-self:center; margin-top:4px; }
+.acct .acct-mail{ justify-self:start; }
 .theme-btn{ margin-left:auto; width:46px; height:46px; flex:none; display:grid; place-items:center; border-radius:50%; border:2px solid var(--line); background:var(--plate); color:var(--ink); cursor:pointer; }
 .theme-btn svg{ width:22px; height:22px; fill:currentColor; stroke:currentColor; }
 .theme-btn .i-moon{ stroke:none; }
@@ -646,17 +651,30 @@ body.in-admin::before{ background:var(--plate); }
   <div class="sheet-panel">
     <div class="sheet-head"><h2 id="auTitle" tabindex="-1">Вход</h2><button type="button" class="x" data-close aria-label="Затвори">×</button></div>
     <div id="auOut">
-      <p class="muted" style="margin-bottom:14px">Влез, за да запазим адреса и данните ти за следващата поръчка. Без регистрация.</p>
+      <p class="muted" style="margin-bottom:14px">Влез, за да запазим адреса и данните ти за следващата поръчка.</p>
       <div id="authBoxSheet"></div>
       <p class="muted or-line" id="auOr" hidden>или</p>
-      <details class="au-mail"><summary>Вход с имейл и парола</summary>
+      <details class="au-mail" id="auMail"><summary>С имейл и парола</summary>
+        <div class="seg au-seg" role="group" aria-label="Вход или регистрация">
+          <button type="button" data-aumode="in" aria-pressed="true">Вход</button>
+          <button type="button" data-aumode="up" aria-pressed="false">Регистрация</button>
+        </div>
         <form class="form" id="auForm" novalidate>
           <div class="field"><label for="au-email">Имейл</label><input id="au-email" type="email" autocomplete="username" required></div>
-          <div class="field"><label for="au-pass">Парола</label><input id="au-pass" type="password" autocomplete="current-password" required></div>
+          <div class="field"><label for="au-pass">Парола <small id="auPassHint" hidden>поне 8 знака</small></label><input id="au-pass" type="password" autocomplete="current-password" required></div>
           <p class="notice is-bad" id="auErr" hidden></p>
+          <p class="notice" id="auMsg" hidden></p>
           <button class="btn btn-primary btn-wide" type="submit" id="auBtn">Влез</button>
+          <button type="button" class="linkish au-forgot" id="auForgot">Забравена парола?</button>
         </form>
       </details>
+    </div>
+    <div id="auNew" hidden>
+      <form class="form" id="auNewForm" novalidate>
+        <div class="field"><label for="au-new">Нова парола <small>поне 8 знака</small></label><input id="au-new" type="password" autocomplete="new-password" required></div>
+        <p class="notice is-bad" id="auNewErr" hidden></p>
+        <button class="btn btn-primary btn-wide" type="submit">Запази паролата</button>
+      </form>
     </div>
     <div id="auIn" hidden>
       <p id="auWho" style="margin-bottom:14px"></p>
@@ -839,6 +857,14 @@ function liveApi() {
       if (error) fail(error);
     },
     async user() { const s = await api.session(); return s ? s.user : null; },
+    async signUp(email, password) {   // returns true when signed in straight away (no e-mail confirmation in Supabase)
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+      if (error) fail(error);
+      if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) throw new Error('exists');
+      return !!data.session;
+    },
+    async resetPassword(email) { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (error) fail(error); },
+    async newPassword(password) { const { error } = await sb.auth.updateUser({ password }); if (error) fail(error); },
     async saveDetails(d) { await sb.auth.updateUser({ data: { saved: d } }); },   // on the customer's own login, nowhere else
   };
   return api;
@@ -1349,13 +1375,13 @@ async function renderAcct(u) {
     box.hidden = false; return;
   }
   const list = await providers();
-  if (!list.length) { box.hidden = true; return; }   // nothing switched on in Supabase yet: order as a guest
-  box.innerHTML = `<p><b>Влез по желание</b>, за да запазим адреса и данните ти за следващата поръчка. Без регистрация.</p>${authButtons(list)}`;
+  box.innerHTML = `<p><b>Влез по желание</b>, за да запазим адреса и данните ти за следващата поръчка.</p>${list.length ? authButtons(list) : ''}<button type="button" class="linkish acct-mail" data-aumail>С имейл и парола или регистрация</button>`;
   box.hidden = false;
 }
 $('#coAcct').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-oauth]');
   if (b) { store.set('dm_draft', readDraft('co')); store.set('dm_resume', 'checkout'); goOAuth(b.dataset.oauth); }
+  if (e.target.closest('[data-aumail]')) openAuth(true);
   if (e.target.closest('#coSignOut')) { await api.signOut(); renderAcct(null); refreshAdminLink(); }
 });
 $('#coLines').addEventListener('click', (e) => {
@@ -1467,24 +1493,69 @@ async function refreshAdminLink() {
   $('#acctBtn').setAttribute('aria-label', u ? `Профил: ${who}` : 'Вход');
 }
 // the header button: sign in (signed out) or the profile with "Изход" and, for staff, "Админ панел"
-$('#acctBtn').addEventListener('click', async () => {
+let auMode = 'in';
+function setAuMode(m) {
+  auMode = m; $$('[data-aumode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.aumode === m)));
+  $('#auBtn').textContent = m === 'up' ? 'Регистрирай се' : 'Влез';
+  $('#au-pass').autocomplete = m === 'up' ? 'new-password' : 'current-password';
+  $('#auPassHint').hidden = m !== 'up'; $('#auForgot').hidden = m === 'up'; $('#auErr').hidden = true; $('#auMsg').hidden = true;
+}
+$$('[data-aumode]').forEach((b) => b.addEventListener('click', () => setAuMode(b.dataset.aumode)));
+async function openAuth(mailOpen) { await showAuthSheet(); if (mailOpen) { $('#auMail').open = true; $('#au-email').focus(); } }
+async function afterSignIn() {
+  await refreshAdminLink(); closeSheet('authSheet');
+  if (!$('#checkout').hidden) {   // signed in from the order form: show who, and fill empty fields from the login
+    renderAcct(state.user);
+    const sv = state.user && state.user.user_metadata && state.user.user_metadata.saved;
+    if (sv) ['name', 'phone', 'company', 'address', 'note', 'eik'].forEach((k) => { const el = $('#co-' + k); if (el && !el.value && sv[k]) el.value = sv[k]; });
+  }
+  toast(state.admin ? 'Влязохте. Админ панелът е в профила.' : 'Влязохте.');
+}
+$('#acctBtn').addEventListener('click', () => showAuthSheet());
+async function showAuthSheet() {
   const u = state.user;
-  $('#auOut').hidden = !!u; $('#auIn').hidden = !u; $('#auErr').hidden = true;
+  $('#auOut').hidden = !!u; $('#auIn').hidden = !u; $('#auNew').hidden = true; $('#auErr').hidden = true; $('#auMsg').hidden = true; setAuMode(auMode);
   $('#auTitle').textContent = u ? 'Профил' : 'Вход';
   if (u) { $('#auWho').innerHTML = `Влезли сте като <b>${esc(u.email || 'клиент')}</b>.`; $('#auAdmin').hidden = !state.admin; }
   else { const list = await providers(); $('#authBoxSheet').innerHTML = list.length ? authButtons(list) : ''; $('#auOr').hidden = !list.length; }
   openSheet('authSheet');
-});
+}
 $('#authBoxSheet').addEventListener('click', (e) => { const b = e.target.closest('[data-oauth]'); if (b) goOAuth(b.dataset.oauth); });
+const AU_ERR = (m) => /invalid login/i.test(m) ? 'Грешен имейл или парола.'
+  : /not confirmed/i.test(m) ? 'Имейлът още не е потвърден. Отворете писмото от нас и натиснете връзката в него.'
+  : m === 'exists' || /already registered/i.test(m) ? 'Този имейл вече има профил. Изберете „Вход“.'
+  : /password/i.test(m) && /(6|8|short|least)/i.test(m) ? 'Паролата е твърде къса: поне 8 знака.'
+  : /rate limit|too many/i.test(m) ? 'Твърде много опити. Опитайте след малко.'
+  : /signups? not allowed|disabled/i.test(m) ? 'Регистрацията с имейл е изключена в момента.'
+  : /valid email|invalid.*email/i.test(m) ? 'Проверете имейла.' : m;
 $('#auForm').addEventListener('submit', async (e) => {
-  e.preventDefault(); const btn = $('#auBtn'), er = $('#auErr'); er.hidden = true; btn.disabled = true;
+  e.preventDefault(); const btn = $('#auBtn'), er = $('#auErr'), msg = $('#auMsg'); er.hidden = true; msg.hidden = true;
+  const email = $('#au-email').value.trim(), pass = $('#au-pass').value;
+  if (!/^\S+@\S+\.\S+$/.test(email)) { er.textContent = 'Напишете имейл.'; er.hidden = false; return; }
+  if (auMode === 'up' && pass.length < 8) { er.textContent = 'Паролата трябва да е поне 8 знака.'; er.hidden = false; return; }
+  btn.disabled = true;
   try {
     if (!LIVE) throw new Error('В демо версията входът не работи.');
-    await api.signIn($('#au-email').value.trim(), $('#au-pass').value);
-    await refreshAdminLink(); closeSheet('authSheet');
-    toast(state.admin ? 'Влязохте. Админ панелът е в профила.' : 'Влязохте.');
-  } catch (err) { er.textContent = /invalid/i.test(err.message) ? 'Грешен имейл или парола.' : err.message; er.hidden = false; }
+    if (auMode === 'up') {
+      const inNow = await api.signUp(email, pass);
+      if (inNow) await afterSignIn();
+      else { msg.textContent = `Изпратихме писмо до ${email}. Натиснете връзката в него, за да потвърдите профила.`; msg.hidden = false; }
+    } else { await api.signIn(email, pass); await afterSignIn(); }
+  } catch (err) { er.textContent = AU_ERR(String(err.message)); er.hidden = false; }
   finally { btn.disabled = false; }
+});
+$('#auForgot').addEventListener('click', async () => {
+  const email = $('#au-email').value.trim(), er = $('#auErr'), msg = $('#auMsg'); er.hidden = true; msg.hidden = true;
+  if (!/^\S+@\S+\.\S+$/.test(email)) { er.textContent = 'Напишете имейла си горе и натиснете пак.'; er.hidden = false; return; }
+  try { if (!LIVE) throw new Error('В демо версията това не работи.'); await api.resetPassword(email); msg.textContent = `Ако има профил с ${email}, ще получите писмо с връзка за нова парола.`; msg.hidden = false; }
+  catch (err) { er.textContent = AU_ERR(String(err.message)); er.hidden = false; }
+});
+function askNewPassword() { $('#auOut').hidden = true; $('#auIn').hidden = true; $('#auNew').hidden = false; $('#auTitle').textContent = 'Нова парола'; openSheet('authSheet'); }
+$('#auNewForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); const er = $('#auNewErr'), v = $('#au-new').value; er.hidden = true;
+  if (v.length < 8) { er.textContent = 'Поне 8 знака.'; er.hidden = false; return; }
+  try { await api.newPassword(v); closeSheet('authSheet'); await refreshAdminLink(); toast('Паролата е сменена. Влезли сте.'); }
+  catch (err) { er.textContent = AU_ERR(String(err.message)); er.hidden = false; }
 });
 $('#auOutBtn').addEventListener('click', async () => { await api.signOut(); await refreshAdminLink(); closeSheet('authSheet'); toast('Излязохте.'); });
 $('#auAdmin').addEventListener('click', () => closeSheet('authSheet'));
@@ -2179,6 +2250,7 @@ window.addEventListener('hashchange', route);
   refreshAdminLink();
   if (resume === 'checkout' && cartCount() && !$('#site').hidden) openCheckout();
   if (LIVE) sb.auth.onAuthStateChange((ev) => {
+    if (ev === 'PASSWORD_RECOVERY') { setTimeout(askNewPassword, 0); return; }
     if (ev !== 'SIGNED_IN' && ev !== 'SIGNED_OUT') return;
     setTimeout(() => { if (location.hash === '#admin') enterAdmin(); refreshAdminLink(); }, 0);   // not inside the callback: supabase-js would wait on it
   });
