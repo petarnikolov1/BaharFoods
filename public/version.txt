@@ -1,2 +1,2 @@
 Bahar Foods site
-version: 2026-12-13 sign-in at checkout (Google, Apple), remember details on this device, no staff login link
+version: 2026-12-13 light/dark switch, white logo in dark mode

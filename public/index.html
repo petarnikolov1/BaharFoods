@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="bg">
 <head>
+<script>try { var t = JSON.parse(localStorage.getItem('dm_theme')); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bahar Foods</title>
@@ -103,17 +104,30 @@ a{ color:var(--brand); }
 .empty-menu{ padding:28px 4px; display:grid; gap:10px; }
 
 /* ───── customer site: the notebook page (header, today's three dishes in circles, the menu, "или ела на място") ───── */
-#site{ --paper:#F6F3EC; --paper-line:#E4DED2; --red:#B02A2A; --green:#2F5E34; --card-2:#FAF7F1; --dots:#D6CDC6;
+#site{ --visit-bg:#EEEFEF; --paper:#F6F3EC; --paper-line:#E4DED2; --red:#B02A2A; --green:#2F5E34; --card-2:#FAF7F1; --dots:#D6CDC6;
   background:var(--paper); background-image:repeating-linear-gradient(0deg, transparent 0 39px, var(--paper-line) 39px 40px); min-height:100vh; }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #site{ --paper:#171412; --paper-line:#241F1C; --red:#F2928A; --green:#86C08C; --card-2:#2A2422; --dots:#4A403C; } }
-:root[data-theme="dark"] #site{ --paper:#171412; --paper-line:#241F1C; --red:#F2928A; --green:#86C08C; --card-2:#2A2422; --dots:#4A403C; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #site{ --paper:#171412; --paper-line:#241F1C; --red:#F2928A; --green:#86C08C; --card-2:#2A2422; --dots:#4A403C; --visit-bg:#211D1B; } }
+:root[data-theme="dark"] #site{ --paper:#171412; --paper-line:#241F1C; --red:#F2928A; --green:#86C08C; --card-2:#2A2422; --dots:#4A403C; --visit-bg:#211D1B; }
 .nb-wrap{ width:100%; max-width:1120px; margin:0 auto; padding-left:max(18px, env(safe-area-inset-left,0px)); padding-right:max(18px, env(safe-area-inset-right,0px)); }
 .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 .hand{ font-family:"Pangolin","Comic Sans MS",cursive; font-weight:400; }
 .nb-head .nb-wrap{ display:flex; align-items:center; gap:12px 18px; flex-wrap:wrap; padding-block:18px 6px; }
 .nb-logo{ width:76px; height:76px; object-fit:contain; flex:none; }
+/* dark mode: the black default logo turns white; a logo uploaded in the admin sits on a light round plate instead */
+.theme-btn{ margin-left:auto; width:46px; height:46px; flex:none; display:grid; place-items:center; border-radius:50%; border:2px solid var(--line); background:var(--plate); color:var(--ink); cursor:pointer; }
+.theme-btn svg{ width:22px; height:22px; fill:currentColor; stroke:currentColor; }
+.theme-btn .i-moon{ stroke:none; }
+.theme-btn .i-sun{ display:none; }
+:root[data-theme="dark"] .theme-btn .i-sun{ display:block; } :root[data-theme="dark"] .theme-btn .i-moon{ display:none; }
+:root[data-theme="dark"] .nb-logo.is-default{ filter:brightness(0) invert(1); }
+:root[data-theme="dark"] .nb-logo.is-custom{ background:#F6F3EC; border-radius:50%; padding:6px; }
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .theme-btn .i-sun{ display:block; } :root:not([data-theme="light"]) .theme-btn .i-moon{ display:none; }
+  :root:not([data-theme="light"]) .nb-logo.is-default{ filter:brightness(0) invert(1); }
+  :root:not([data-theme="light"]) .nb-logo.is-custom{ background:#F6F3EC; border-radius:50%; padding:6px; }
+}
 .nb-tag{ font:400 22px/1.2 "Pangolin",cursive; color:var(--green); }
-.nb-phone{ margin-left:auto; font:400 22px/1 "Pangolin",cursive; color:var(--red); text-decoration:none; border:2px solid var(--red); padding:10px 16px; border-radius:14px; white-space:nowrap; }
+.nb-phone{ font:400 22px/1 "Pangolin",cursive; color:var(--red); text-decoration:none; border:2px solid var(--red); padding:10px 16px; border-radius:14px; white-space:nowrap; }
 .nb-phone:hover{ background:var(--red); color:var(--paper); }
 .hero{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(340px,100%), 1fr)); gap:28px 48px; align-items:center; padding-block:24px 40px; }
 .hero-text{ display:flex; flex-direction:column; gap:14px; min-width:0; }
@@ -162,19 +176,23 @@ a{ color:var(--brand); }
 .terms dt{ color:var(--ink-2); font-weight:600; }
 .terms dd{ margin:0; font-weight:600; }
 @media (max-width:480px){ .terms dl{ grid-template-columns:minmax(0,1fr); gap:0; } .terms dd{ margin-bottom:10px; } }
-.visit{ background:#EEEFEF; color:#151515; }
+.visit{ background:var(--visit-bg); color:var(--ink); }
 .visit-in{ max-width:1200px; margin:0 auto; padding:56px max(18px, env(safe-area-inset-right,0px)) 56px max(18px, env(safe-area-inset-left,0px)); display:grid; grid-template-columns:repeat(auto-fit, minmax(min(320px,100%), 1fr)); gap:32px; align-items:center; }
 .visit-pic{ width:100%; height:auto; aspect-ratio:4 / 3; object-fit:cover; border-radius:18px; display:block; }
 .visit-text{ display:grid; gap:14px; }
 .visit-text h2{ font:900 36px/1.1 var(--f-display); }
-.visit-text p{ font-size:18px; line-height:1.55; color:#444; }
-.visit-text .visit-sign{ font-weight:700; color:#151515; }
+.visit-text p{ font-size:18px; line-height:1.55; color:var(--ink-2); }
+.visit-text .visit-sign{ font-weight:700; color:var(--ink); }
 .site-foot{ background:var(--plate); border-top:1px solid var(--line); }
 .site-foot .nb-wrap{ padding-block:24px 120px; display:flex; flex-wrap:wrap; gap:10px 24px; color:var(--ink-2); font-size:15px; }
 .site-foot a{ color:var(--red); }
 @media (max-width:560px){
   .nb-logo{ width:60px; height:60px; }
   .nb-tag{ font-size:19px; }
+}
+@media (max-width:480px){
+  .nb-tag{ display:none; }   /* the logo already says "Храна с душа!"; keeps logo, switch and phone on one line */
+  .nb-head .nb-wrap{ gap:10px; }
   .nb-phone{ font-size:19px; padding:8px 12px; }
   .hero{ padding-block:12px 28px; }
   .hero-lede{ font-size:17px; }
@@ -384,6 +402,10 @@ body.in-admin::before{ background:var(--plate); }
       <img class="nb-logo" id="brandLogo" alt="" hidden>
       <h1 class="sr-only" id="brandName">…</h1>
       <p class="nb-tag" id="brandTag"></p>
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="Тъмен режим" aria-pressed="false">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
       <a class="nb-phone num" id="callTop" href="#"><span class="sr-only">Поръчай на тел.: </span><span id="callTopNo"></span></a>
     </div>
   </header>
@@ -1035,6 +1057,13 @@ function ordering() {
 const logoSrc = () => S().logo || DEFAULT_LOGO;
 function fee(sub) { const s = S(); return num(s.free_from) > 0 && sub >= num(s.free_from) ? 0 : num(s.delivery_fee); }
 
+/* ───────── light / dark switch (starts from the phone's setting; the choice is remembered) ───────── */
+const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+function paintThemeBtn() { const d = isDark(), b = $('#themeBtn'); b.setAttribute('aria-pressed', String(d)); b.setAttribute('aria-label', d ? 'Светъл режим' : 'Тъмен режим'); b.title = b.getAttribute('aria-label'); }
+$('#themeBtn').addEventListener('click', () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; store.set('dm_theme', t); paintThemeBtn(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintThemeBtn);
+paintThemeBtn();
+
 /* ───────── toasts ───────── */
 function toast(msg, bad) {
   const el = document.createElement('div'); el.className = 'toast' + (bad ? ' is-bad' : ''); el.textContent = msg;
@@ -1068,7 +1097,7 @@ function renderSite() {
   document.title = s.name + ' — обедно меню';
   $('#demoStrip').hidden = !api.demo;
   const logo = logoSrc(), bl = $('#brandLogo');
-  bl.hidden = !logo; if (logo) { bl.src = logo; bl.alt = s.name; }
+  bl.hidden = !logo; if (logo) { bl.src = logo; bl.alt = s.name; bl.classList.toggle('is-default', logo === DEFAULT_LOGO); bl.classList.toggle('is-custom', logo !== DEFAULT_LOGO); }
   $('#brandName').textContent = s.name;
   $('#brandTag').textContent = s.tagline || ''; $('#brandTag').hidden = !s.tagline;
   $('#callTop').href = telHref(s.phone); $('#callTopNo').textContent = s.phone;
