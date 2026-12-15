@@ -216,13 +216,24 @@ a{ color:var(--brand); }
   .visit-in{ padding-block:36px; }
   .visit-text h2{ font-size:30px; }
 }
+/* "Виж поръчката": docked at the bottom as soon as something is in the basket; a floating bar on wide screens */
 .basket-bar{ position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--ink); color:var(--ground); padding-bottom:env(safe-area-inset-bottom,0px);
-  box-shadow:0 -8px 24px -12px rgba(0,0,0,.4); }
+  box-shadow:0 -8px 24px -12px rgba(0,0,0,.4); animation:bar-in .25s ease-out; }
 .basket-bar .wrap{ display:flex; align-items:center; gap:16px; padding-block:12px; }
+@media (min-width:700px){
+  .basket-bar{ left:50%; right:auto; bottom:20px; width:min(620px, calc(100% - 40px)); transform:translateX(-50%); border-radius:20px; box-shadow:0 14px 40px -10px rgba(0,0,0,.45); }
+  .basket-bar .wrap{ max-width:none; padding:12px 12px 12px 24px; }
+  .basket-bar .btn{ border-radius:14px; }
+}
+.basket-bar.bump .basket-sum b{ animation:bump .35s ease-out; }
+@keyframes bump{ 40%{ transform:scale(1.15); } }
+@keyframes bar-in{ from{ opacity:0; translate:0 24px; } }
+@media (prefers-reduced-motion:reduce){ .basket-bar, .basket-bar.bump .basket-sum b{ animation:none; } }
+.qty button.add-word{ width:auto; padding:0 16px; font-size:16px; gap:6px; display:flex; }
 .basket-sum{ display:grid; line-height:1.2; }
 .basket-sum small{ opacity:.75; font-weight:600; }
 .basket-sum b{ font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; }
-.basket-bar .btn{ margin-left:auto; background:var(--brand); border-color:var(--brand); color:var(--on-brand); min-height:48px; padding:0 26px; font-size:17px; }
+.basket-bar .btn{ margin-left:auto; background:var(--brand); border-color:var(--brand); color:var(--on-brand); min-height:52px; padding:0 22px; font-size:17px; font-weight:800; white-space:nowrap; }
 
 /* sheets (checkout, thanks, dish editor, phone order) */
 .sheet{ position:fixed; inset:0; z-index:40; background:var(--scrim); display:flex; align-items:flex-end; justify-content:center; }
@@ -467,7 +478,7 @@ body.in-admin::before{ background:var(--plate); }
   <div class="basket-bar" id="basketBar" hidden>
     <div class="wrap">
       <div class="basket-sum"><small id="basketCount"></small><b id="basketTotal"></b></div>
-      <button type="button" class="btn" id="openCheckout">Поръчай</button>
+      <button type="button" class="btn" id="openCheckout">Виж поръчката <span aria-hidden="true">→</span></button>
     </div>
   </div>
 </div>
@@ -1210,7 +1221,8 @@ function renderHeroPics(st) {
   $('#heroPics').innerHTML = picks.map(([src, name], i) => `<img src="${esc(src)}" alt="${esc(name)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="600" height="600">`).join('');
 }
 
-function qtyHtml(id, q, disabled, label) {
+function qtyHtml(id, q, disabled, label, word) {
+  if (!q && word) return `<div class="qty"><button type="button" class="fill add-word" data-add="${id}" aria-label="Добави ${esc(label)}" ${disabled ? 'disabled' : ''}><span aria-hidden="true">+</span> Добави</button></div>`;
   if (!q) return `<div class="qty"><button type="button" class="fill" data-add="${id}" aria-label="Добави ${esc(label)}" ${disabled ? 'disabled' : ''}>+</button></div>`;
   return `<div class="qty"><button type="button" data-dec="${id}" aria-label="Едно по-малко">−</button><output class="num" aria-label="Брой">${q}</output><button type="button" class="fill" data-add="${id}" aria-label="Още едно" ${disabled ? 'disabled' : ''}>+</button></div>`;
 }
@@ -1230,7 +1242,7 @@ function photoCard(d, q, disabled) {
         <p class="pcard-name">${esc(d.name)}</p>
         ${d.portion ? `<p class="pcard-portion">${esc(d.portion)}</p>` : ''}
         ${d.description ? `<p class="dish-desc">${esc(d.description)}</p>` : ''}
-        <div class="pcard-buy"><span class="pcard-price">${money(d.price)}</span>${qtyHtml(d.id, q, disabled, d.name)}</div>
+        <div class="pcard-buy"><span class="pcard-price">${money(d.price)}</span>${qtyHtml(d.id, q, disabled, d.name, true)}</div>
       </div>
     </div>`;
 }
@@ -1284,8 +1296,10 @@ function renderBasket() {
   const n = cartCount(), st = ordering();
   $('#basketBar').hidden = !n || !st.open;
   if (!n) return;
-  $('#basketCount').textContent = plural(n, 'порция', 'порции');
-  $('#basketTotal').textContent = money(cartSum());
+  $('#basketCount').textContent = plural(n, 'порция', 'порции') + ' в поръчката';
+  const t = money(cartSum()), b = $('#basketTotal');
+  if (b.textContent && b.textContent !== t) { const bar = $('#basketBar'); bar.classList.remove('bump'); void bar.offsetWidth; bar.classList.add('bump'); }
+  b.textContent = t;
 }
 $('#tray').addEventListener('click', (e) => {
   const a = e.target.closest('[data-add]'), m = e.target.closest('[data-dec]');

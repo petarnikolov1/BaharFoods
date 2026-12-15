@@ -1,2 +1,2 @@
 Bahar Foods site
-version: 2026-12-13 register with email, forgotten password
+version: 2026-12-15 "Виж поръчката" bar at the bottom, "Добави" on photo cards
