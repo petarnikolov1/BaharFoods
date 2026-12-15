@@ -7,6 +7,7 @@ puts it live, and asks before touching the database.
 - `public/index.html` — the whole site: customer menu and ordering, and the staff area at `/#admin`
   (inline CSS and JS, the logo embedded as base64, about 190 KB). Customer texts are in Bulgarian.
 - `supabase/migrations/NNN_name.sql` — every database change, numbered in the order it was applied.
+- `tests/smoke.py` — quick checks of the whole site in demo mode with headless Chrome.
 - `wrangler.jsonc` — tells Cloudflare to publish only `public/` (never the notes or the SQL).
 - Live site: Cloudflare Worker `baharfoods` (Workers Builds, connected to this repo). Every push to `main`
   redeploys it in a minute or two, and Cloudflare posts a check run on the commit.
@@ -20,7 +21,8 @@ puts it live, and asks before touching the database.
 
 ## Every change
 1. **Make and test it.** Page changes: run the page in headless Chrome (Playwright) at phone and desktop width;
-   demo mode (empty keys) runs fully in the browser, so test there. SQL: on a fresh local Postgres, run every file
+   demo mode (empty keys) runs fully in the browser, so test there. Run `python3 tests/smoke.py` (all pop-ups, basket,
+   order, theme, admin pop-ups, phone and desktop); it must end with 0 failed. Add a check there for each new feature. SQL: on a fresh local Postgres, run every file
    in `supabase/migrations` in order, then the new one; re-run it to be sure it is safe twice.
 2. **Database change?** Write `supabase/migrations/<next number>_<snake_name>.sql`. Tell the owner in plain words
    what it changes and ask with AskUserQuestion ("Apply to the database" / "Not yet"). Only after a yes:

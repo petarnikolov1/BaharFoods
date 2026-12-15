@@ -1,0 +1,146 @@
+"""Quick checks of the whole site in demo mode (no database), at phone and desktop width.
+
+    python3 tests/smoke.py            # serves public/ on a local port in demo mode and runs every check
+
+What it checks: no script errors; nothing wider than the screen; the three round photos are round; adding and
+removing dishes and the "Виж поръчката" bar; every pop-up freezes the page behind it (wheel, touch swipe,
+keyboard), keeps it frozen while another pop-up sits on top, and puts the page back where it was when closed;
+Escape and the × close the top pop-up; focus goes back to the button that opened it; the order form refuses empty
+details; a full demo order ends on "Поръчката е приета"; the light/dark switch is remembered; the admin pop-ups.
+"""
+import asyncio, functools, http.server, pathlib, re, shutil, socketserver, sys, tempfile, threading
+from playwright.async_api import async_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent / 'public'
+fails, passes = [], 0
+
+def check(cond, what):
+    global passes
+    if cond: passes += 1
+    else: fails.append(what); print('  FAIL', what)
+
+def serve():
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    shutil.copytree(ROOT, tmp / 'p')
+    idx = tmp / 'p' / 'index.html'
+    idx.write_text(re.sub(r"^const SUPABASE_URL = '.*';", "const SUPABASE_URL = '';", idx.read_text(), count=1, flags=re.M))  # demo mode
+    h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp / 'p'))
+    h.log_message = lambda *a: None
+    srv = socketserver.TCPServer(('127.0.0.1', 0), h)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return f'http://127.0.0.1:{srv.server_address[1]}/'
+
+async def frozen(pg, opener, sheet, label, close='x'):
+    """Scroll the page, open a pop-up, try to scroll the page behind it, close it, check the page is back."""
+    await pg.evaluate("window.scrollTo(0, Math.min(700, document.body.scrollHeight - innerHeight - 10))")
+    y0 = await pg.evaluate("scrollY"); top0 = await pg.evaluate("document.querySelector('#menu').getBoundingClientRect().top")
+    await opener(); await pg.wait_for_selector(f'#{sheet}:not([hidden])'); await pg.wait_for_timeout(150)
+    vw, vh = await pg.evaluate("[innerWidth, innerHeight]")
+    await pg.mouse.move(vw / 2, 30); await pg.mouse.wheel(0, 600)                       # wheel over the dark backdrop
+    await pg.mouse.move(vw / 2, vh - 60); await pg.mouse.wheel(0, 600)                  # wheel over the pop-up
+    await pg.evaluate("window.scrollBy(0, 400)")                                         # what a swipe ends up asking for
+    await pg.keyboard.press('PageDown'); await pg.keyboard.press('End')
+    await pg.wait_for_timeout(150)
+    top1 = await pg.evaluate("document.querySelector('#menu').getBoundingClientRect().top")
+    check(abs(top1 - top0) < 2, f'{label}: page behind stays still ({top0:.0f} → {top1:.0f})')
+    if close == 'x': await pg.click(f'#{sheet} [data-close]')
+    elif close == 'esc': await pg.keyboard.press('Escape')
+    await pg.wait_for_timeout(150)
+    check(await pg.evaluate(f"document.querySelector('#{sheet}').hidden"), f'{label}: closes ({close})')
+    check(abs(await pg.evaluate("scrollY") - y0) < 2, f'{label}: page back at the same place after closing')
+    check(not await pg.evaluate("document.body.classList.contains('locked')"), f'{label}: page unfrozen after closing')
+
+async def run(b, base, name, w, h, mobile):
+    print(f'— {name} {w}×{h}')
+    ctx = await b.new_context(viewport={'width': w, 'height': h}, is_mobile=mobile, has_touch=mobile)
+    pg = await ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    await pg.goto(base); await pg.wait_for_selector('#tray .mcat'); await pg.wait_for_timeout(300)
+
+    sw = await pg.evaluate("document.documentElement.scrollWidth"); check(sw <= w, f'no sideways scrolling (page {sw}px wide)')
+    pics = await pg.evaluate("[...document.querySelectorAll('#heroPics img')].map(i => [i.naturalWidth, Math.round(i.getBoundingClientRect().width), Math.round(i.getBoundingClientRect().height)])")
+    check(len(pics) == 3 and all(p[0] > 0 and abs(p[1] - p[2]) <= 1 for p in pics), f'three round photos load and are round {pics}')
+
+    # basket
+    check(await pg.is_hidden('#basketBar'), 'no bar while the basket is empty')
+    await pg.evaluate("document.querySelector('.pcard [data-add]').click()"); await pg.evaluate("document.querySelector('.rows [data-add]').click()")
+    check(await pg.is_visible('#basketBar'), '"Виж поръчката" bar shows after adding')
+    check('2 порции' in await pg.inner_text('#basketCount'), 'bar counts 2 portions')
+    first = await pg.evaluate("document.querySelector('.rows [data-dish]').dataset.dish")
+    await pg.evaluate(f"document.querySelector('[data-dish=\"{first}\"] [data-dec]').click()")
+    check('1 порция' in await pg.inner_text('#basketCount'), '− takes one away')
+    bar = await pg.evaluate("(() => { const r = document.querySelector('#basketBar').getBoundingClientRect(); return [r.bottom, innerHeight]; })()")
+    check(abs(bar[0] - bar[1]) <= 24, f'bar sits at the bottom of the screen {bar}')
+
+    # every customer pop-up freezes the page
+    async def open_checkout(): await pg.click('#openCheckout')
+    await frozen(pg, open_checkout, 'checkout', 'order form', 'x')
+    await frozen(pg, open_checkout, 'checkout', 'order form', 'esc')
+    async def open_auth(): await pg.evaluate("document.querySelector('#acctBtn').focus({preventScroll:true}); document.querySelector('#acctBtn').click()")   # a tap, without scrolling to it first
+    await frozen(pg, open_auth, 'authSheet', 'sign-in window', 'x')
+    check(await pg.evaluate("document.activeElement && document.activeElement.id") == 'acctBtn', 'focus back on the sign-in button')
+
+    # sign-in on top of the order form: still frozen when the top one closes
+    await pg.evaluate("window.scrollTo(0, 600)"); y0 = await pg.evaluate("scrollY")
+    await pg.click('#openCheckout'); await pg.wait_for_timeout(150)
+    await pg.click('#coAcct [data-aumail]'); await pg.wait_for_selector('#authSheet:not([hidden])')
+    check(await pg.is_visible('#au-email'), 'email form opens from the order form')
+    await pg.keyboard.press('Escape'); await pg.wait_for_timeout(100)
+    check(await pg.is_visible('#checkout') and await pg.is_hidden('#authSheet'), 'Escape closes only the top window')
+    check(await pg.evaluate("document.body.classList.contains('locked')"), 'page still frozen under the order form')
+    await pg.mouse.wheel(0, 500); await pg.wait_for_timeout(100)
+    await pg.click('#checkout [data-close]'); await pg.wait_for_timeout(150)
+    check(abs(await pg.evaluate("scrollY") - y0) < 2, 'page back in place after closing both')
+
+    # the order form refuses empty details, then a full demo order
+    await pg.click('#openCheckout'); await pg.wait_for_timeout(150)
+    for k in ['name', 'phone', 'address']:
+        await pg.fill(f'#co-{k}', '')
+    await pg.click('#coSend'); await pg.wait_for_timeout(200)
+    check(await pg.is_hidden('#thanks'), 'empty form is not sent')
+    await pg.fill('#co-name', 'Тест Тестов'); await pg.fill('#co-phone', '0888123456'); await pg.fill('#co-address', 'бул. Прага 10, ет. 2')
+    await pg.click('#coSend'); await pg.wait_for_timeout(700)
+    check(await pg.is_visible('#thanks'), 'demo order goes through to "Поръчката е приета"')
+    check(await pg.evaluate("document.body.classList.contains('locked')"), 'page frozen under "Поръчката е приета"')
+    await pg.click('#thanks [data-close]'); await pg.wait_for_timeout(150)
+    check(not await pg.evaluate("document.body.classList.contains('locked')"), 'page unfrozen after "Поръчката е приета"')
+    check(await pg.is_hidden('#basketBar'), 'basket empty after the order')
+
+    # light / dark switch
+    before = await pg.evaluate("document.documentElement.dataset.theme || ''")
+    await pg.click('#themeBtn'); after = await pg.evaluate("document.documentElement.dataset.theme")
+    await pg.reload(); await pg.wait_for_timeout(300)
+    check(after in ('light', 'dark') and after != before and await pg.evaluate("document.documentElement.dataset.theme") == after, 'light/dark choice is remembered')
+
+    # small widths: header on one line, no sideways scrolling
+    if mobile:
+        await pg.set_viewport_size({'width': 320, 'height': 640}); await pg.wait_for_timeout(200)
+        check(await pg.evaluate("document.documentElement.scrollWidth") <= 320, 'no sideways scrolling at 320px')
+        tops = await pg.evaluate("['#brandLogo','#themeBtn','#acctBtn','#callTop'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top))")
+        check(max(tops) - min(tops) < 40, f'header on one line at 320px {tops}')
+        await pg.set_viewport_size({'width': w, 'height': h})
+
+    # admin pop-ups (demo opens the admin without a login)
+    await pg.goto(base + '#admin'); await pg.wait_for_timeout(500)
+    async def open_dish(): await pg.evaluate("document.querySelector('#newDish').click()")
+    await frozen(pg, open_dish, 'dishSheet', 'admin dish editor', 'x')
+    await pg.click('#tab-orders'); await pg.wait_for_timeout(150)
+    async def open_phone(): await pg.evaluate("document.querySelector('#phoneOrder').click()")
+    await frozen(pg, open_phone, 'phoneSheet', 'admin phone order', 'esc')
+    await pg.goto(base); await pg.wait_for_timeout(200)
+    check(await pg.is_visible('#site') and not await pg.evaluate("document.body.classList.contains('locked')"), 'leaving the admin leaves no frozen page')
+
+    check(not errs, f'no script errors {errs}')
+    await ctx.close()
+
+async def main():
+    base = serve()
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        await run(b, base, 'phone', 390, 760, True)
+        await run(b, base, 'desktop', 1280, 800, False)
+        await b.close()
+    print(f'\n{passes} passed, {len(fails)} failed')
+    sys.exit(1 if fails else 0)
+
+asyncio.run(main())
