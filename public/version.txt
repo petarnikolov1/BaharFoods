@@ -1,2 +1,2 @@
 Bahar Foods site
-version: 2026-12-15 "Виж поръчката" bar at the bottom, "Добави" on photo cards
+version: 2026-12-15 "Вход или регистрация с имейл" button
