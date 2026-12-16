@@ -214,18 +214,6 @@ a{ color:var(--brand); }
 @media (max-width:560px){
   .nb-logo{ width:60px; height:60px; }
   .nb-tag{ font-size:19px; }
-}
-@media (max-width:480px){
-  .nb-tag{ display:none; }
-  .acct-btn{ width:46px; padding:0; justify-content:center; }
-  .acct-btn span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
-}
-@media (max-width:360px){   /* small phones: logo, switch, sign-in and phone still on one line */
-  .nb-logo{ width:48px; height:48px; }
-  .theme-btn, .acct-btn{ width:40px; height:40px; }
-  .nb-phone{ font-size:16px; padding:7px 10px; border-radius:12px; }
-  .nb-head .nb-wrap{ gap:8px; padding-left:max(12px, env(safe-area-inset-left,0px)); padding-right:max(12px, env(safe-area-inset-right,0px)); }   /* the logo already says "Храна с душа!"; keeps logo, switch and phone on one line */
-  .nb-head .nb-wrap{ gap:10px; }
   .nb-phone{ font-size:19px; padding:8px 12px; }
   .hero{ padding-block:12px 28px; }
   .hero-lede{ font-size:17px; }
@@ -236,6 +224,18 @@ a{ color:var(--brand); }
   .pcard-pic{ width:84px; height:84px; }
   .visit-in{ padding-block:36px; }
   .visit-text h2{ font-size:30px; }
+}
+@media (max-width:480px){   /* the logo already says "Храна с душа!"; keeps logo, switch, sign-in and phone on one line */
+  .nb-tag{ display:none; }
+  .nb-head .nb-wrap{ gap:10px; }
+  .acct-btn{ width:46px; padding:0; justify-content:center; }
+  .acct-btn span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+}
+@media (max-width:360px){   /* small phones */
+  .nb-logo{ width:48px; height:48px; }
+  .theme-btn, .acct-btn{ width:40px; height:40px; }
+  .nb-phone{ font-size:16px; padding:7px 10px; border-radius:12px; }
+  .nb-head .nb-wrap{ gap:8px; padding-left:max(12px, env(safe-area-inset-left,0px)); padding-right:max(12px, env(safe-area-inset-right,0px)); }
 }
 /* "Виж поръчката": docked at the bottom as soon as something is in the basket; a floating bar on wide screens */
 .basket-bar{ position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--ink); color:var(--ground); padding-bottom:env(safe-area-inset-bottom,0px);
@@ -446,6 +446,19 @@ body.in-admin::before{ background:var(--plate); }
 .mv{ display:grid; gap:2px; }
 .mv button{ width:34px; height:24px; border-radius:8px; border:1.5px solid var(--line); background:var(--plate); color:var(--ink); font-size:13px; line-height:1; cursor:pointer; display:grid; place-items:center; }
 .mv button:disabled{ opacity:.3; cursor:default; }
+/* text editing on the page */
+.edit-fab{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-inset-bottom,0px)); z-index:25; min-height:48px; padding:0 18px; border-radius:24px; border:0;
+  background:#B02A2A; color:#FFFFFF; font:700 15px/1 var(--f-body); box-shadow:0 10px 26px rgba(0,0,0,.25); cursor:pointer; }
+body.has-bar .edit-fab{ bottom:calc(96px + env(safe-area-inset-bottom,0px)); }
+@media (min-width:700px){ body.has-bar .edit-fab{ bottom:20px; } }
+.edit-bar{ position:fixed; left:0; right:0; top:0; z-index:30; display:flex; align-items:center; gap:12px; padding:10px max(14px, env(safe-area-inset-right,0px)) 10px max(14px, env(safe-area-inset-left,0px));
+  background:#B02A2A; color:#FFFFFF; font-size:14px; line-height:1.35; box-shadow:0 6px 18px rgba(0,0,0,.2); }
+.edit-bar .btn{ margin-left:auto; flex:none; background:#FFFFFF; color:#B02A2A; border-color:#FFFFFF; }
+body.editing #site{ padding-top:58px; }
+.tx-editable{ outline:2px dashed rgba(176,42,42,.55); outline-offset:3px; border-radius:4px; }
+.tx-pen{ display:inline-grid; place-items:center; width:28px; height:28px; margin-left:6px; vertical-align:middle; border-radius:50%;
+  background:#B02A2A; color:#FFFFFF; font:400 15px/1 var(--f-body); letter-spacing:0; text-transform:none; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.25); flex:none; }
+.tx-pen:hover, .tx-pen:focus-visible{ background:#7E1C1C; outline:2px solid #FFFFFF; }
 .dish-pic-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; }
 .dish-pic{ width:84px; height:84px; border-radius:50%; overflow:hidden; display:grid; place-items:center; border:1.5px dashed var(--line); color:var(--ink-2); font-size:13px; flex:none; background:var(--ground); }
 .dish-pic img{ width:100%; height:100%; object-fit:cover; }
@@ -616,6 +629,7 @@ body.in-admin::before{ background:var(--plate); }
         <div class="panel">
           <h3>Текстовете на сайта</h3>
           <p class="hint" style="margin-bottom:12px">Всичко, което клиентите четат: заглавия, бутони, полета, съобщения. Думите във <b>{скоби}</b> сайтът попълва сам (телефон, час, сума): оставете ги. Празно поле връща първоначалния текст.</p>
+          <p style="margin-bottom:12px"><button type="button" class="btn btn-primary" id="txOnPage">✎ Редактирай направо на сайта</button></p>
           <div class="field"><label for="txSearch">Търси текст</label><input id="txSearch" type="search" placeholder="Например: Поръчай"></div>
           <p class="hint" id="txCount" style="margin-top:8px"></p>
         </div>
@@ -729,6 +743,24 @@ body.in-admin::before{ background:var(--plate); }
   </div>
 </div>
 
+<button type="button" class="edit-fab" id="editFab" hidden>✎ Редактирай текстовете</button>
+<div class="edit-bar" id="editBar" hidden role="status">
+  <span>✎ <b>Редакция:</b> натиснете молива до текст.</span>
+  <button type="button" class="btn btn-sm" id="editDone">Готово</button>
+</div>
+<div class="sheet" id="txSheet" hidden role="dialog" aria-modal="true" aria-labelledby="txeTitle">
+  <div class="sheet-panel">
+    <div class="sheet-head"><h2 id="txeTitle" tabindex="-1">Промени текста</h2><button type="button" class="x" data-close aria-label="Затвори">×</button></div>
+    <form class="form" id="txeForm" novalidate>
+      <div class="field"><label for="txe">Нов текст</label><textarea id="txe" rows="3"></textarea></div>
+      <p class="hint" id="txeVars" hidden>Думите във <b>{скоби}</b> сайтът попълва сам (телефон, час, сума). Оставете ги.</p>
+      <p class="hint">Първоначален текст: <span id="txeDef"></span></p>
+      <p class="notice is-bad" id="txeErr" hidden></p>
+      <button class="btn btn-primary btn-wide" type="submit" id="txeSave">Запази</button>
+      <button type="button" class="btn btn-ghost btn-wide" id="txeReset">Върни първоначалния текст</button>
+    </form>
+  </div>
+</div>
 <div class="sheet" id="authSheet" hidden role="dialog" aria-modal="true" aria-labelledby="auTitle">
   <div class="sheet-panel">
     <div class="sheet-head"><h2 id="auTitle" tabindex="-1" data-tx-skip>Вход</h2><button type="button" class="x" data-close aria-label="Затвори">×</button></div>
@@ -762,6 +794,7 @@ body.in-admin::before{ background:var(--plate); }
       <p id="auWho" style="margin-bottom:14px"></p>
       <div class="auth-box">
         <a class="btn btn-primary btn-wide" href="#admin" id="auAdmin" hidden>Админ панел</a>
+        <button type="button" class="btn btn-wide" id="auEdit" hidden>✎ Редактирай текстовете</button>
         <button type="button" class="btn btn-wide" id="auOutBtn">Изход</button>
       </div>
     </div>
@@ -1013,10 +1046,13 @@ const txOver = (k) => { let o = {}; try { o = (state.settings && state.settings.
 const txDefault = (k) => (TX[k] ? TX[k][1] : k.startsWith('page.') ? k.split('.').slice(2).join('.').replace(/#\d+$/, '') : k);
 // T('hero.call', { телефон: '0896…' }) → the text, with the staff's change if any. html: true escapes the text itself,
 // so values in vars may carry markup (a phone link).
+const txShown = new Map();   // text as shown on the page → its key (for the pens in edit mode)
 function T(k, vars, html) {
   let t = txOver(k) ?? txDefault(k);
   if (html) t = esc(t);
-  return t.replace(/\{([^{}]+)\}/g, (m, n) => (vars && n in vars ? vars[n] : m));
+  const out = t.replace(/\{([^{}]+)\}/g, (m, n) => (vars && n in vars ? vars[n] : m));
+  const shown = (html ? plainOf(out) : out).trim(); if (shown) txShown.set(shown, k);
+  return out;
 }
 const telLink = (p) => `<a class="num" href="${telHref(p)}">${esc(p)}</a>`;
 
@@ -1551,7 +1587,7 @@ function setQty(id, q) {
 }
 function renderBasket() {
   const n = cartCount(), st = ordering();
-  $('#basketBar').hidden = !n || !st.open;
+  $('#basketBar').hidden = !n || !st.open; document.body.classList.toggle('has-bar', !$('#basketBar').hidden);
   if (!n) return;
   $('#basketCount').textContent = T(n === 1 ? 'basket.count1' : 'basket.countN', { брой: n });
   const t = money(cartSum()), b = $('#basketTotal');
@@ -1763,6 +1799,7 @@ async function refreshAdminLink() {
   let ok = false, u = null;
   if (LIVE) { try { u = await api.user(); ok = !!u && await api.isAdmin(); } catch (e) {} }
   state.admin = ok; state.user = u; $('#footAdmin').hidden = !ok;
+  paintEditFab(); if (editMode && !canEdit()) setEditMode(false);
   const who = u ? (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || u.email || 'Профил' : '';
   $('#acctLabel').textContent = u ? who.split(' ')[0] : T('acct.signIn');
   $('#acctBtn').setAttribute('aria-label', u ? `${T('au.profile')}: ${who}` : T('acct.signIn'));
@@ -1791,7 +1828,7 @@ async function showAuthSheet() {
   const u = state.user;
   $('#auOut').hidden = !!u; $('#auIn').hidden = !u; $('#auNew').hidden = true; $('#auErr').hidden = true; $('#auMsg').hidden = true; setAuMode(auMode);
   $('#auTitle').textContent = T(u ? 'au.profile' : 'au.title');
-  if (u) { $('#auWho').innerHTML = T('au.who', { имейл: `<b>${esc(u.email || 'клиент')}</b>` }, true); $('#auAdmin').hidden = !state.admin; }
+  if (u) { $('#auWho').innerHTML = T('au.who', { имейл: `<b>${esc(u.email || 'клиент')}</b>` }, true); $('#auAdmin').hidden = !state.admin; $('#auEdit').hidden = !state.admin; }
   else { const list = await providers(); $('#authBoxSheet').innerHTML = list.length ? authButtons(list) : ''; $('#auOr').hidden = !list.length; }
   openSheet('authSheet');
 }
@@ -2598,6 +2635,105 @@ $('#settingsForm').addEventListener('submit', async (e) => {
 $('#resetDemo').addEventListener('click', async () => { api.reset(); seen = new Set(); store.del('dm_seen'); store.del('dm_last_order'); await refreshData(); fillSettings(); toast('Демото започва отначало с примерни ястия и поръчки.'); startOrderWatch(); });
 
 /* ════════════════════════════════════════════════════════════════
+   TEXT EDITING ON THE PAGE (staff only)
+   "✎ Редактирай текстовете" turns on edit mode: every text on the page gets a pen. The pen opens a small editor;
+   saving shows the change at once. Texts the script writes are found through what T() last produced (txShown);
+   texts written in the page's HTML through pageTexts.
+   ════════════════════════════════════════════════════════════════ */
+let editMode = false, decorating = false, decoTimer = 0, txEditKey = null;
+const EDIT_ROOTS = ['#site', '#checkout', '#authSheet', '#thanks'];
+const canEdit = () => state.admin || api.demo;
+function plainOf(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent; }
+function makePen(k) {
+  const p = document.createElement('span');
+  p.className = 'tx-pen'; p.dataset.txk = k; p.setAttribute('role', 'button'); p.tabIndex = 0;
+  p.setAttribute('aria-label', 'Промени този текст'); p.textContent = '✎';
+  return p;
+}
+function clearPens() { $$('.tx-pen').forEach((p) => p.remove()); $$('.tx-editable').forEach((e) => e.classList.remove('tx-editable')); }
+function decorate() {
+  if (!editMode) return;
+  decorating = true;
+  clearPens(); if (!pageTexts) collectPageTexts();
+  const byNode = new Map(pageTexts.map((p) => [p.node, p.key])), marked = new Set();
+  const skip = (el) => !el || el.closest('script,style,.tx-pen,.edit-bar,.edit-fab,[hidden],.demo-strip,#heroPics,.sr-only') || el.offsetWidth < 4;   // nothing for text that is hidden or squeezed away
+  EDIT_ROOTS.forEach((sel) => {
+    const root = $(sel); if (!root || root.hidden) return;
+    // 1. a whole element that is one text with a link or bold part inside (e.g. "… обадете се на 0896 687878")
+    root.querySelectorAll('p, h1, h2, h3, h4, dd, dt, span, b, label, legend, a, button, div, small, li').forEach((el) => {
+      if (skip(el) || !el.firstElementChild) return;
+      const k = txShown.get(el.textContent.trim()); if (!k) return;
+      if ([...el.children].some((c) => c.textContent.trim() === el.textContent.trim())) return;   // a deeper element says the same
+      if ([...marked].some((m) => m.contains(el) || el.contains(m))) return;
+      el.classList.add('tx-editable'); el.appendChild(makePen(k)); marked.add(el);
+    });
+    // 2. single pieces of text
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) nodes.push(n);
+    nodes.forEach((n) => {
+      const t = n.nodeValue.trim(), el = n.parentElement;
+      if (!t || !/[А-Яа-яA-Za-z]/.test(t) || skip(el) || [...marked].some((m) => m.contains(n))) return;
+      const k = byNode.get(n) || txShown.get(t); if (!k) return;
+      el.classList.add('tx-editable'); n.after(makePen(k));
+    });
+  });
+  decoObserver.takeRecords(); decorating = false;
+}
+const decoObserver = new MutationObserver(() => { if (!editMode || decorating) return; clearTimeout(decoTimer); decoTimer = setTimeout(decorate, 120); });
+function setEditMode(on) {
+  if (on && !canEdit()) { toast('Само за персонала.', true); return; }
+  editMode = on; document.body.classList.toggle('editing', on); $('#editBar').hidden = !on;
+  if (on) { renderSite(); decorate(); decoObserver.observe(document.body, { subtree: true, childList: true, characterData: true }); toast('Натиснете ✎ до текста, който искате да промените.'); }
+  else { decoObserver.disconnect(); clearPens(); }
+  paintEditFab();
+}
+function paintEditFab() { $('#editFab').hidden = !canEdit() || editMode || !$('#admin').hidden; }
+$('#editFab').addEventListener('click', () => setEditMode(true));
+$('#editDone').addEventListener('click', () => setEditMode(false));
+$('#auEdit').addEventListener('click', () => { closeSheet('authSheet'); setEditMode(true); });
+$('#txOnPage').addEventListener('click', () => { location.hash = '#menu'; setTimeout(() => { window.scrollTo(0, 0); setEditMode(true); }, 150); });
+// a pen sits inside labels, links and buttons: catch the tap before they react to it
+document.addEventListener('click', (e) => {
+  const p = e.target.closest && e.target.closest('.tx-pen'); if (!p) return;
+  e.preventDefault(); e.stopPropagation(); openTxEdit(p.dataset.txk);
+}, true);
+document.addEventListener('keydown', (e) => {
+  const p = e.target.closest && e.target.closest('.tx-pen'); if (!p || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault(); e.stopPropagation(); openTxEdit(p.dataset.txk);
+}, true);
+function openTxEdit(k) {
+  txEditKey = k; const def = txDefault(k), cur = txOver(k) ?? def;
+  $('#txeDef').textContent = def; $('#txe').value = cur; $('#txeErr').hidden = true;
+  $('#txeVars').hidden = !/\{[^{}]+\}/.test(def);
+  $('#txeReset').hidden = cur === def;
+  openSheet('txSheet'); setTimeout(() => { $('#txe').focus(); $('#txe').select(); }, 50);
+}
+async function saveTx(k, value) {
+  const texts = { ...(S().texts || {}) }, def = txDefault(k);
+  if (!value.trim() || value === def) delete texts[k]; else texts[k] = value;
+  const data = { ...S(), texts };
+  await api.saveSettings(data); state.settings = data;
+  refreshShownTexts();
+}
+function refreshShownTexts() {   // draw everything that is open again, with the new texts
+  applyPageTexts(); renderSite();
+  if (!$('#checkout').hidden) { const d = readDraft('co'); $('#coFields').innerHTML = orderFields('co', d); wireOrderFields('co'); renderCheckoutLines(); api.user().then(renderAcct).catch(() => renderAcct(null)); }
+  if (!$('#authSheet').hidden) { setAuMode(auMode); $('#auTitle').textContent = T(state.user ? 'au.profile' : 'au.title'); }
+  if (!$('#thanks').hidden && trackId) paintTracking();
+  if (!$('#admin').hidden && tab === 'texts') renderTexts();
+}
+$('#txeForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); const btn = $('#txeSave'); btn.disabled = true;
+  try { await saveTx(txEditKey, $('#txe').value); closeSheet('txSheet'); toast('Текстът е сменен.'); }
+  catch (err) { $('#txeErr').textContent = 'Не се запази: ' + err.message; $('#txeErr').hidden = false; }
+  finally { btn.disabled = false; }
+});
+$('#txeReset').addEventListener('click', async () => {
+  try { await saveTx(txEditKey, ''); closeSheet('txSheet'); toast('Върнат е първоначалният текст.'); }
+  catch (err) { $('#txeErr').textContent = 'Не се запази: ' + err.message; $('#txeErr').hidden = false; }
+});
+
+/* ════════════════════════════════════════════════════════════════
    5. START
    ════════════════════════════════════════════════════════════════ */
 async function refreshData() {
@@ -2608,9 +2744,10 @@ async function refreshData() {
 function route() {
   $$('.sheet:not([hidden])').forEach((el) => closeSheet(el.id));
   const m = location.hash.match(/^#admin(?:\/(menu|image|orders|texts|settings))?$/);   // #admin/orders opens that tab (link in the staff email)
-  if (!m) { leaveAdmin(); return; }
+  if (!m) { leaveAdmin(); paintEditFab(); return; }
+  if (editMode) setEditMode(false);
   if (m[1]) { tab = m[1]; store.set('dm_tab', m[1]); history.replaceState(null, '', location.pathname + location.search + '#admin'); }
-  enterAdmin();
+  enterAdmin(); paintEditFab();
 }
 window.addEventListener('hashchange', route);
 (async function start() {

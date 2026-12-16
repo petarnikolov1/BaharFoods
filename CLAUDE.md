@@ -51,6 +51,7 @@ puts it live, and asks before touching the database.
 - Every text customers see goes through `T('key')` (list `TX` in `public/index.html`) or is picked up from the page
   markup by `collectPageTexts()`. Staff changes are saved in `settings.data.texts`. A new customer text: add it to `TX`
   and use `T()`; never hard-code Bulgarian text in the customer part of the script.
+  Staff edit texts right on the page ("✎ Редактирай текстовете": a pen next to each text) or in Админ › Текстове.
 - Pictures: `settings.data.visit_photo`, `settings.data.hero_photos` (3 fallbacks for the round photos), dish `photo`.
 - Dish order inside a category: `dishes.sort`, changed with ▲ ▼ in the admin.
 
