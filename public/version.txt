@@ -1,2 +1,2 @@
 Bahar Foods site
-version: 2026-12-16 photo cards: only a "+" button
+version: 2026-12-16 photo cards: price on one line, buttons stay inside the card

@@ -73,6 +73,19 @@ async def run(b, base, name, w, h, mobile):
     words = await pg.evaluate("[...document.querySelectorAll('#tray [data-add]')].filter(b => b.textContent.trim() !== '+').length")
     check(words == 0, f'every add button is only "+" ({words} with words)')
 
+    # every price on one line, and the "− 2 +" buttons inside their card, at this width and at 320px
+    async def fits(tag):
+        for k in range(2): await pg.evaluate("document.querySelectorAll('.pcard [data-add]').forEach(b => b.click())")
+        bad = await pg.evaluate('''[...document.querySelectorAll('.pcard')].map(c => { const r = c.getBoundingClientRect(), q = c.querySelector('.qty').getBoundingClientRect(), p = c.querySelector('.pcard-price'), lh = parseFloat(getComputedStyle(p).lineHeight) || 24;
+            return (q.right > r.right + 1 || q.left < r.left - 1 || q.bottom > r.bottom + 1) ? 'buttons outside ' + c.dataset.dish : (p.getBoundingClientRect().height > lh * 1.5 ? 'price on two lines ' + c.dataset.dish : ''); }).filter(Boolean)''')
+        check(not bad, f'{tag}: prices on one line, buttons inside the card {bad[:3]}')
+        await pg.evaluate("Object.keys(localStorage).length; document.querySelectorAll('.pcard [data-dec]').forEach(b => { b.click(); })")
+        await pg.evaluate("document.querySelectorAll('.pcard [data-dec]').forEach(b => { b.click(); })")
+    await fits(f'{w}px')
+    if mobile:
+        await pg.set_viewport_size({'width': 320, 'height': 640}); await pg.wait_for_timeout(200)
+        await fits('320px'); await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(200)
+
     # basket
     check(await pg.is_hidden('#basketBar'), 'no bar while the basket is empty')
     await pg.evaluate("document.querySelector('.pcard [data-add]').click()"); await pg.evaluate("document.querySelector('.rows [data-add]').click()")
