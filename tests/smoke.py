@@ -62,6 +62,9 @@ async def run(b, base, name, w, h, mobile):
     sw = await pg.evaluate("document.documentElement.scrollWidth"); check(sw <= w, f'no sideways scrolling (page {sw}px wide)')
     tops = await pg.evaluate("['#brandLogo','#themeBtn','#acctBtn','#callTop'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return Math.round(r.top + r.height / 2); })")
     check(max(tops) - min(tops) < 12, f'header on one line at {w}px {tops}')
+    end = await pg.evaluate("""(() => { scrollTo(0, 1e6); const f = document.querySelector('.site-foot').getBoundingClientRect();
+      const r = { gap: Math.round(innerHeight - f.bottom), page: getComputedStyle(document.documentElement).backgroundColor, pad: parseFloat(getComputedStyle(document.querySelector('.foot-base')).paddingBottom) }; scrollTo(0, 0); return r; })()""")
+    check(end['gap'] <= 1 and end['page'] in ('rgb(47, 94, 52)', 'rgb(35, 64, 42)') and end['pad'] <= 30, f'page ends with the green footer, green past it, no empty space {end}')
     nav = await pg.evaluate("""(() => { const h = document.querySelector('.nb-head'), f = document.querySelector('.site-foot');
       const links = [...document.querySelectorAll('.nb-nav a')];
       return { head: getComputedStyle(h).backgroundColor, foot: getComputedStyle(f).backgroundColor,

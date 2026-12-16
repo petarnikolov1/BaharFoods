@@ -58,7 +58,10 @@
 }
 *,*::before,*::after{ box-sizing:border-box; }
 [hidden]{ display:none !important; }
-html{ -webkit-text-size-adjust:100%; }
+html{ -webkit-text-size-adjust:100%; background:#2F5E34; }   /* green past the footer when the page bounces */
+:root[data-theme="dark"]{ background:#23402A; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ background:#23402A; } }
+html:has(body.in-admin){ background:var(--ground); }
 body{ margin:0; background:var(--ground); color:var(--ink); font:400 16px/1.5 var(--f-body); }
 /* page frozen under an open sheet: position:fixed is the only lock iPhone Safari obeys (overflow:hidden alone lets the page scroll) */
 html.locked, body.locked{ overflow:hidden; }
@@ -233,8 +236,8 @@ a{ color:var(--brand); }
 .site-foot a{ color:#F6F3EC; }
 .foot-nav{ display:grid; justify-items:start; }
 .foot-nav a{ font-weight:400; padding:0; }
-.foot-base{ border-top:1px solid rgba(255,255,255,.2); padding-block:16px 120px; font-size:13px; color:#B9CDB2; }
-@media (min-width:700px){ .foot-base{ padding-bottom:28px; } }
+.foot-base{ border-top:1px solid rgba(255,255,255,.2); padding-block:16px calc(20px + env(safe-area-inset-bottom,0px)); font-size:13px; color:#B9CDB2; }
+@media (max-width:699px){ body.has-bar .foot-base{ padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)); } }   /* room for the "Виж поръчката" bar only when it shows */
 @media (max-width:760px){ .foot-grid{ grid-template-columns:minmax(0,1fr); gap:26px; padding-block:34px 22px; } }
 @media (max-width:560px){
   .nb-logo{ width:60px; height:60px; }
@@ -405,6 +408,9 @@ input:focus,select:focus,textarea:focus{ border-color:var(--brand); outline:none
 
 /* ───── admin ───── */
 body::before{ content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:30; background:var(--ground); }
+body:not(.in-admin)::before{ background:#2F5E34; }   /* the strip under the phone's clock matches the green bar */
+:root[data-theme="dark"] body:not(.in-admin)::before{ background:#23402A; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body:not(.in-admin)::before{ background:#23402A; } }
 body.in-admin::before{ background:var(--plate); }
 .adm-head{ position:sticky; top:env(safe-area-inset-top,0px); z-index:25; background:var(--plate); border-bottom:1px solid var(--line); }
 .adm-head .wrap{ display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; padding-block:10px; }
