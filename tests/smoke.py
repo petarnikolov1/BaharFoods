@@ -65,6 +65,8 @@ async def run(b, base, name, w, h, mobile):
     end = await pg.evaluate("""(() => { scrollTo(0, 1e6); const f = document.querySelector('.site-foot').getBoundingClientRect();
       const r = { gap: Math.round(innerHeight - f.bottom), page: getComputedStyle(document.documentElement).backgroundColor, body: getComputedStyle(document.body).backgroundColor, pad: parseFloat(getComputedStyle(document.querySelector('.foot-base')).paddingBottom) }; scrollTo(0, 0); return r; })()""")
     check(end['gap'] <= 1 and end['page'] in ('rgb(47, 94, 52)', 'rgb(35, 64, 42)') and end['body'] == end['page'] and end['pad'] <= 30, f'page ends with the green footer, green past it, no empty space {end}')
+    plus = await pg.evaluate("""[...document.querySelectorAll('.mcat')].map(c => [...new Set([...c.querySelectorAll('[data-add]')].map(b => Math.round(b.getBoundingClientRect().right)))])""")
+    check(all(len(x) <= 1 for x in plus), f'every + in a category sits in one column {plus}')
     nav = await pg.evaluate("""(() => { const h = document.querySelector('.nb-head'), f = document.querySelector('.site-foot');
       const links = [...document.querySelectorAll('.nb-nav a')];
       return { head: getComputedStyle(h).backgroundColor, foot: getComputedStyle(f).backgroundColor,

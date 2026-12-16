@@ -1,1 +1,1 @@
-2026-12-16 green page background so iPhone Safari bars are green
+2026-12-16 + buttons in one column on phones
