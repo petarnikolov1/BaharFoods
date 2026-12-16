@@ -61,6 +61,15 @@ async def run(b, base, name, w, h, mobile):
     pics = await pg.evaluate("[...document.querySelectorAll('#heroPics img')].map(i => [i.naturalWidth, Math.round(i.getBoundingClientRect().width), Math.round(i.getBoundingClientRect().height)])")
     check(len(pics) == 3 and all(p[0] > 0 and abs(p[1] - p[2]) <= 1 for p in pics), f'three round photos load and are round {pics}')
 
+    # adding a dish must not move its name or price (the place for "− 2 +" is kept)
+    pos = '''(sel) => { const r = document.querySelector(sel); const n = r.querySelector('.dish-name, .pcard-name').getBoundingClientRect(), p = r.querySelector('.dish-price, .pcard-price').getBoundingClientRect(); return [Math.round(n.left), Math.round(n.width), Math.round(p.left), Math.round(p.top - r.getBoundingClientRect().top)]; }'''
+    for sel in ['.rows .dish', '.pcard']:
+        before = await pg.evaluate(f"({pos})('{sel}')")
+        await pg.evaluate(f"document.querySelector('{sel} [data-add]').click()")
+        after = await pg.evaluate(f"({pos})('{sel}')")
+        check(before == after, f'{sel}: name and price stay put after adding {before} → {after}')
+        await pg.evaluate(f"document.querySelector('{sel} [data-dec]').click()")
+
     # basket
     check(await pg.is_hidden('#basketBar'), 'no bar while the basket is empty')
     await pg.evaluate("document.querySelector('.pcard [data-add]').click()"); await pg.evaluate("document.querySelector('.rows [data-add]').click()")

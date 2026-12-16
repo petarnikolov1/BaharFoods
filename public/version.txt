@@ -1,2 +1,2 @@
 Bahar Foods site
-version: 2026-12-15 page behind pop-ups no longer scrolls (iPhone); header fits 320px; tests/smoke.py
+version: 2026-12-16 option A: the place for "− 2 +" is always kept, adding a dish moves nothing
