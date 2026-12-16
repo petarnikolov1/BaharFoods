@@ -1,2 +1,2 @@
 Bahar Foods site
-version: 2026-12-16 computer layout: menu as the daily sheet, basket as a note (design 2)
+version: 2026-12-16 computer layout: menu sheet centred and straight, note not tilted

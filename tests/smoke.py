@@ -112,8 +112,10 @@ async def run(b, base, name, w, h, mobile):
         check(bar[1] - bar[0] < 60 and bar[3] - bar[2] < 60 and bar[4] < 280, f'basket is a note in the bottom-right corner {bar}')
         items = await pg.evaluate("[...document.querySelectorAll('#basketItems li')].map(li => li.textContent)")
         check(len(items) == 1 and await pg.is_visible('.basket-title'), f'the note lists the chosen dishes {items}')
-        sheet = await pg.evaluate("(() => { const m = document.querySelector('#menu'), c = getComputedStyle(document.querySelector('#tray')); return [getComputedStyle(m).borderTopWidth, c.columnCount, Math.round(m.getBoundingClientRect().right)]; })()")
-        check(sheet[0] == '10px' and sheet[1] == '2' and sheet[2] < bar[2] - 200, f'menu is the daily sheet in 2 columns, clear of the note {sheet}')
+        sheet = await pg.evaluate('''(() => { const m = document.querySelector('#menu'), r = m.getBoundingClientRect(), n = document.querySelector('#basketBar').getBoundingClientRect();
+            const tilted = [m, document.querySelector('#terms'), document.querySelector('#basketBar')].filter(e => getComputedStyle(e).transform !== 'none');
+            return { top: getComputedStyle(m).borderTopWidth, centred: Math.abs(r.left - (innerWidth - r.right)) <= 2, clear: r.right <= n.left - 8, tilted: tilted.map(e => e.id) }; })()''')
+        check(sheet['top'] == '10px' and sheet['centred'] and sheet['clear'] and not sheet['tilted'], f'menu sheet is centred, straight and clear of the note {sheet}')
     if w < 1100:
         check(await pg.is_hidden('.basket-title') and await pg.is_hidden('#menuCall'), 'phones keep their layout (no note title, no sheet header)')
 

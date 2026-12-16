@@ -241,16 +241,17 @@ a{ color:var(--brand); }
 /* ───── wide screens (design 2, "Дневното меню"): the menu is the daily sheet, taped on the notebook, in columns;
    the basket is a yellow note at the side. Phones and tablets are unchanged. ───── */
 @media (min-width:1100px){
-  #menu.menu, #terms.terms{ width:auto; max-width:none; margin-left:max(0px, calc((100vw - 1120px) / 2)); margin-right:max(270px, calc((100vw - 1120px) / 2)); }
+  /* centred, and narrow enough that the note in the right margin never covers it */
+  #menu.menu, #terms.terms{ width:min(1120px, calc(100vw - 560px)); max-width:none; margin-left:auto; margin-right:auto; }
   #menu.menu{ position:relative; margin-top:6px; margin-bottom:0; padding:42px 48px 18px; background:var(--plate); border-top:10px solid var(--green);
-    box-shadow:0 24px 50px rgba(60,40,20,.14); transform:rotate(-.4deg); }
+    box-shadow:0 24px 50px rgba(60,40,20,.14); }
   #menu.menu::before, #menu.menu::after{ content:""; position:absolute; top:-22px; width:110px; height:30px; background:rgba(242,214,140,.8); pointer-events:none; }
   #menu.menu::before{ left:56px; transform:rotate(-4deg); }
   #menu.menu::after{ right:56px; transform:rotate(5deg); }
-  .menu-head{ display:flex; align-items:baseline; justify-content:space-between; gap:20px; margin-bottom:26px; padding-bottom:14px; border-bottom:2px solid var(--ink); }
+  .menu-head{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 20px; margin-bottom:26px; padding-bottom:14px; border-bottom:2px solid var(--ink); }
   .menu-head .menu-h{ margin:0; font-size:46px; }
   .menu-call{ display:block; font:400 22px/1.2 "Pangolin",cursive; color:var(--red); text-align:right; }
-  .menu-cats{ display:block; columns:2; column-gap:44px; }
+  .menu-cats{ display:block; columns:1; column-gap:44px; }
   .mcat{ break-inside:avoid; background:none; box-shadow:none; border-radius:0; padding:0 0 26px; }
   .mcat-h{ display:inline-block; margin-bottom:10px; padding-bottom:8px; font-size:34px;
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8'%3E%3Cpath d='M2 5 Q 30 1 60 4 T 118 3' fill='none' stroke='%23B02A2A' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") left bottom / 120px 8px no-repeat; }
@@ -261,14 +262,14 @@ a{ color:var(--brand); }
   .rows{ columns:1; }
   #tray .qty{ width:108px; }
   #tray .qty button{ width:36px; height:36px; }
-  #terms.terms{ margin-top:0; padding:16px 48px 48px; transform:rotate(-.4deg); }
+  #terms.terms{ margin-top:0; padding:16px 48px 48px; }
   .terms-card{ background:none; box-shadow:none; padding:16px 0 0; border-top:2px dashed var(--line); border-radius:0; }
   .terms h3{ display:none; }
   .terms dl{ display:flex; flex-wrap:wrap; gap:6px 22px; }
   .terms dt{ font-weight:400; } .terms dt::after{ content:":"; }
   .terms dd{ font-weight:600; margin-right:10px; }
   /* the basket: a yellow note stuck at the side */
-  #basketBar.basket-bar{ left:auto; right:28px; bottom:28px; top:auto; width:230px; transform:rotate(2deg); border-radius:2px; background:#FFF6C9; color:#24211D;
+  #basketBar.basket-bar{ left:auto; right:28px; bottom:28px; top:auto; width:230px; transform:none; border-radius:2px; background:#FFF6C9; color:#24211D;
     box-shadow:0 14px 30px rgba(60,40,20,.22); animation:none; }
   #basketBar .wrap{ display:grid; gap:8px; padding:20px 22px; max-width:none; }
   .basket-title{ display:block; font:400 26px/1.1 "Pangolin",cursive; }
@@ -284,8 +285,9 @@ a{ color:var(--brand); }
   .visit-pic{ width:380px; aspect-ratio:6 / 5; border-radius:0; border:16px solid #FFFFFF; border-bottom-width:48px; box-shadow:0 16px 40px rgba(60,40,20,.18); transform:rotate(-3deg); }
   .visit-text h2{ font:400 54px/1.05 "Pangolin",cursive; }
 }
-@media (min-width:1600px){ .menu-cats{ columns:3; } }
-@media (min-width:1100px) and (prefers-reduced-motion:reduce){ #menu.menu, #terms.terms, .basket-bar, .visit-pic{ transform:none; } }
+@media (min-width:1320px){ .menu-cats{ columns:2; } }   /* the sheet is wide enough for two columns */
+@media (min-width:1900px){ .menu-cats{ columns:3; } }
+@media (min-width:1100px) and (prefers-reduced-motion:reduce){ .visit-pic{ transform:none; } }
 /* "Виж поръчката": docked at the bottom as soon as something is in the basket; a floating bar on wide screens */
 .basket-bar{ position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--ink); color:var(--ground); padding-bottom:env(safe-area-inset-bottom,0px);
   box-shadow:0 -8px 24px -12px rgba(0,0,0,.4); animation:bar-in .25s ease-out; }
