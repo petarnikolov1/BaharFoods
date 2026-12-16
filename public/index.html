@@ -241,7 +241,6 @@ a{ color:var(--brand); }
 @keyframes bump{ 40%{ transform:scale(1.15); } }
 @keyframes bar-in{ from{ opacity:0; translate:0 24px; } }
 @media (prefers-reduced-motion:reduce){ .basket-bar, .basket-bar.bump .basket-sum b{ animation:none; } }
-.qty button.add-word{ width:auto; padding:0 16px; font-size:16px; gap:6px; display:flex; }
 /* the place for "− 2 +" is always kept, so adding a dish never moves its name or price */
 #tray .qty{ width:120px; flex:none; justify-content:flex-end; }
 .pick .qty{ width:104px; flex:none; justify-content:flex-end; }
@@ -1247,8 +1246,7 @@ function renderHeroPics(st) {
   $('#heroPics').innerHTML = picks.map(([src, name], i) => `<img src="${esc(src)}" alt="${esc(name)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="600" height="600">`).join('');
 }
 
-function qtyHtml(id, q, disabled, label, word) {
-  if (!q && word) return `<div class="qty"><button type="button" class="fill add-word" data-add="${id}" aria-label="Добави ${esc(label)}" ${disabled ? 'disabled' : ''}><span aria-hidden="true">+</span> Добави</button></div>`;
+function qtyHtml(id, q, disabled, label) {
   if (!q) return `<div class="qty"><button type="button" class="fill" data-add="${id}" aria-label="Добави ${esc(label)}" ${disabled ? 'disabled' : ''}>+</button></div>`;
   return `<div class="qty"><button type="button" data-dec="${id}" aria-label="Едно по-малко">−</button><output class="num" aria-label="Брой">${q}</output><button type="button" class="fill" data-add="${id}" aria-label="Още едно" ${disabled ? 'disabled' : ''}>+</button></div>`;
 }
@@ -1268,7 +1266,7 @@ function photoCard(d, q, disabled) {
         <p class="pcard-name">${esc(d.name)}</p>
         ${d.portion ? `<p class="pcard-portion">${esc(d.portion)}</p>` : ''}
         ${d.description ? `<p class="dish-desc">${esc(d.description)}</p>` : ''}
-        <div class="pcard-buy"><span class="pcard-price">${money(d.price)}</span>${qtyHtml(d.id, q, disabled, d.name, true)}</div>
+        <div class="pcard-buy"><span class="pcard-price">${money(d.price)}</span>${qtyHtml(d.id, q, disabled, d.name)}</div>
       </div>
     </div>`;
 }

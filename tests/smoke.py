@@ -70,6 +70,9 @@ async def run(b, base, name, w, h, mobile):
         check(before == after, f'{sel}: name and price stay put after adding {before} → {after}')
         await pg.evaluate(f"document.querySelector('{sel} [data-dec]').click()")
 
+    words = await pg.evaluate("[...document.querySelectorAll('#tray [data-add]')].filter(b => b.textContent.trim() !== '+').length")
+    check(words == 0, f'every add button is only "+" ({words} with words)')
+
     # basket
     check(await pg.is_hidden('#basketBar'), 'no bar while the basket is empty')
     await pg.evaluate("document.querySelector('.pcard [data-add]').click()"); await pg.evaluate("document.querySelector('.rows [data-add]').click()")
