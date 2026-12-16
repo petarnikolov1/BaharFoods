@@ -269,6 +269,8 @@ async def run(b, base, name, w, h, mobile):
     await pg.goto(base + '#menu'); await pg.wait_for_timeout(300)
     check(await pg.is_visible('#site') and not await pg.evaluate("document.body.classList.contains('locked')"), 'leaving the admin leaves no frozen page')
 
+    src = (ROOT / 'index.html').read_text()
+    check("prompt: 'select_account'" in src, 'Google sign-in always shows the account chooser')
     check(not errs, f'no script errors {errs}')
     await ctx.close()
 

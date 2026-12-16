@@ -1137,7 +1137,10 @@ function liveApi() {
       catch (e) { return []; }
     },
     async oauth(provider) {
-      const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname } });
+      const { error } = await sb.auth.signInWithOAuth({ provider, options: {
+        redirectTo: location.origin + location.pathname,
+        queryParams: provider === 'google' ? { prompt: 'select_account' } : undefined,   // always let people pick which Google account
+      } });
       if (error) fail(error);
     },
     async user() { const s = await api.session(); return s ? s.user : null; },

@@ -1,2 +1,2 @@
 Bahar Foods site
-version: 2026-12-16 a deleted order no longer stays on the customer page
+version: 2026-12-16 Google sign-in lets people choose the account
