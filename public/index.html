@@ -253,10 +253,12 @@ a{ color:var(--brand); }
 .hero-pics > .hp:nth-child(1){ left:2%; top:0; width:60%; z-index:2; }
 .hero-pics > .hp:nth-child(2){ right:0; top:12%; width:44%; }
 .hero-pics > .hp:nth-child(3){ left:40%; bottom:0; width:40%; }
-/* the dish's name, in light text over the photo once the circles have opened into cards */
-.hp-name{ position:absolute; left:0; right:0; bottom:0; padding:36px 16px 14px; background:linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.66)); color:#FFFFFF; text-align:left;
-  font:600 18px/1.25 var(--f-body); text-shadow:0 1px 3px rgba(0,0,0,.5); opacity:0; transition:opacity .4s ease; pointer-events:none; }
-.hp-name::after{ content:"\00a0+"; font-weight:800; color:#B7DEA5; }
+/* the label once the circles have opened into cards (canvas: label 10 "подпис с клонка", variant 2 at 70%):
+   weight · price in small light-green capitals, the name in see-through handwriting, a green branch under it */
+.hp-name{ position:absolute; left:0; right:0; bottom:0; padding:56px 16px 12px; background:linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.5)); text-align:left; opacity:0; transition:opacity .4s ease; pointer-events:none; }
+.hp-meta{ display:block; font:700 11px/1.2 var(--f-body); letter-spacing:.22em; text-transform:uppercase; color:#B7DEA5; opacity:.9; text-shadow:0 1px 3px rgba(0,0,0,.5); }
+.hp-title{ display:block; margin-top:4px; font:400 25px/1.05 "Pangolin",cursive; color:#FFFFFF; opacity:.7; text-shadow:0 2px 6px rgba(0,0,0,.5); }
+.hp-swash{ display:block; width:190px; height:18px; margin-top:2px; }
 @media (max-width:760px){   /* phones: the three circles turn and open into three cards, biggest on top (hero animation) */
   .hero-pics.is-cards{ aspect-ratio:auto; height:auto !important; display:flex; flex-direction:column; align-items:center; gap:14px; }
   .hero-pics.is-cards > .hp{ position:relative; left:auto; right:auto; top:auto; bottom:auto; aspect-ratio:4 / 3; border-radius:18px; z-index:auto; }
@@ -1752,7 +1754,7 @@ function renderHeroPics(st) {
     const d = id ? dishById(id) : menu.find((x) => x.name === name), did = d ? d.id : '';
     const label = d ? T('hero.picAdd', { ястие: d.name }) : T('hero.goLate');
     return `<button type="button" class="hp" data-dish-id="${esc(did)}" aria-label="${esc(label)}"><img src="${esc(src)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="600" height="600">`
-      + (d ? `<span class="hp-name" aria-hidden="true">${esc(d.name)}</span>` : '') + `</button>`;
+      + (d ? `<span class="hp-name" aria-hidden="true"><span class="hp-meta">${esc([d.portion, money(d.price)].filter(Boolean).join(' · '))}</span><span class="hp-title">${esc(d.name)}</span>${HP_SWASH}</span>` : '') + `</button>`;
   }).join('') + (logo ? `<span class="hero-stamp" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : '');
   heroCardsArm();
   navBranch(picks.map((p) => p[0]));
@@ -1769,6 +1771,7 @@ function navBranch(pics) {
     + `<path d="M80 236 C 76 180, 86 120, 80 14" fill="none" stroke="#B7DEA5" stroke-width="3" stroke-linecap="round"/>`
     + `<path d="M80 14 C 74 6, 78 0, 84 -2 C 86 6, 84 10, 80 14 Z" fill="#B7DEA5"/>${ls.map((l) => l.body).join('')}</svg>`;
 }
+const HP_SWASH = '<svg class="hp-swash" viewBox="0 0 190 18"><path d="M4 12 C 60 4, 120 4, 160 10" fill="none" stroke="#B7DEA5" stroke-width="2.4" stroke-linecap="round"/><path d="M160 10 C 166 3, 176 1, 184 4 C 178 9, 170 11, 160 10 Z" fill="#B7DEA5"/><path d="M146 9 C 150 3, 156 1, 161 2 C 158 6, 152 9, 146 9 Z" fill="#B7DEA5"/></svg>';
 /* phones: once the reader has scrolled the three circles well up the screen, they turn around their middle (biggest to the top,
    middle one in the middle, smallest at the bottom) and open into three cards of the same size that show the whole photo and the
    dish's name. Scrolling back up plays it in reverse: the cards shrink into circles and turn back into place. */
