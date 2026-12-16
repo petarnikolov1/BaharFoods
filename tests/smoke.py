@@ -105,8 +105,17 @@ async def run(b, base, name, w, h, mobile):
     first = await pg.evaluate("document.querySelector('.rows [data-dish]').dataset.dish")
     await pg.evaluate(f"document.querySelector('[data-dish=\"{first}\"] [data-dec]').click()")
     check('1 порция' in await pg.inner_text('#basketCount'), '− takes one away')
-    bar = await pg.evaluate("(() => { const r = document.querySelector('#basketBar').getBoundingClientRect(); return [r.bottom, innerHeight]; })()")
-    check(abs(bar[0] - bar[1]) <= 24, f'bar sits at the bottom of the screen {bar}')
+    bar = await pg.evaluate("(() => { const r = document.querySelector('#basketBar').getBoundingClientRect(); return [r.bottom, innerHeight, r.right, innerWidth, Math.round(r.width)]; })()")
+    if w < 1100:
+        check(abs(bar[0] - bar[1]) <= 24, f'bar sits at the bottom of the screen {bar}')
+    else:   # design 2 on a computer: the basket is a yellow note at the side, the menu a taped sheet in columns
+        check(bar[1] - bar[0] < 60 and bar[3] - bar[2] < 60 and bar[4] < 280, f'basket is a note in the bottom-right corner {bar}')
+        items = await pg.evaluate("[...document.querySelectorAll('#basketItems li')].map(li => li.textContent)")
+        check(len(items) == 1 and await pg.is_visible('.basket-title'), f'the note lists the chosen dishes {items}')
+        sheet = await pg.evaluate("(() => { const m = document.querySelector('#menu'), c = getComputedStyle(document.querySelector('#tray')); return [getComputedStyle(m).borderTopWidth, c.columnCount, Math.round(m.getBoundingClientRect().right)]; })()")
+        check(sheet[0] == '10px' and sheet[1] == '2' and sheet[2] < bar[2] - 200, f'menu is the daily sheet in 2 columns, clear of the note {sheet}')
+    if w < 1100:
+        check(await pg.is_hidden('.basket-title') and await pg.is_hidden('#menuCall'), 'phones keep their layout (no note title, no sheet header)')
 
     # every customer pop-up freezes the page
     async def open_checkout(): await pg.click('#openCheckout')
