@@ -161,6 +161,64 @@ async def run(b, base, name, w, h, mobile):
     await pg.click('#tab-orders'); await pg.wait_for_timeout(150)
     async def open_phone(): await pg.evaluate("document.querySelector('#phoneOrder').click()")
     await frozen(pg, open_phone, 'phoneSheet', 'admin phone order', 'esc')
+    # admin: every customer text can be changed, and the change shows on the site
+    await pg.goto(base + '#admin/texts'); await pg.wait_for_timeout(500)
+    tabs_fit = await pg.evaluate("(() => { const t = document.querySelector('#tabs .tabs') || document.querySelector('.tabs'); return [...t.querySelectorAll('.tab')].every(b => { const r = b.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1; }); })()")
+    check(tabs_fit, 'all admin tabs fit on the screen')
+    n_tx = await pg.evaluate("document.querySelectorAll('#txList [data-tx]').length")
+    check(n_tx > 120, f'Текстове tab lists all customer texts ({n_tx})')
+    async def set_tx(default, new):
+        ok = await pg.evaluate('''([d, v]) => { const it = [...document.querySelectorAll('#txList [data-tx]')].find(x => x.querySelector('.tx-def').textContent === d);
+            if (!it) return false; const t = it.querySelector('textarea'); t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); return true; }''', [default, new])
+        check(ok, f'text "{default}" is in the list')
+    await set_tx('Поръчай обяд', 'Поръчай сега')            # a button the script writes
+    await set_tx('Или ела на място', 'Заповядай на място')    # a heading in the page
+    await set_tx('Име', 'Вашето име')                         # a label in the order form
+    await set_tx('Изпрати поръчката, {сума}', 'Готово, изпрати ({сума})')   # a text with a value in it
+    await pg.click('#saveTexts'); await pg.wait_for_timeout(300)
+    await pg.goto(base + '#menu'); await pg.wait_for_timeout(500)
+    check((await pg.inner_text('#heroGo')).strip() == 'Поръчай сега', 'changed button text shows on the site')
+    check((await pg.inner_text('#visitH')).strip() == 'Заповядай на място', 'changed heading shows on the site')
+    await pg.evaluate("document.querySelector('.rows [data-add]').click()"); await pg.evaluate("document.querySelector('#openCheckout').click()"); await pg.wait_for_timeout(300)
+    check((await pg.inner_text('label[for=co-name]')).strip() == 'Вашето име', 'changed form label shows in the order form')
+    send = (await pg.inner_text('#coSend')).strip()
+    check(send.startswith('Готово, изпрати (') and '€' in send, f'a changed text keeps its filled-in value ({send})')
+    await pg.keyboard.press('Escape'); await pg.evaluate("document.querySelector('.rows [data-dec]').click()")
+    await pg.goto(base + '#admin/texts'); await pg.wait_for_timeout(400)
+    for _ in range(10):   # one "Върни първоначалния" per changed text
+        if not await pg.evaluate("(() => { const b = document.querySelector('#txList [data-txreset]'); if (b) b.click(); return !!b; })()"): break
+    await pg.click('#saveTexts'); await pg.wait_for_timeout(300)
+    await pg.goto(base + '#menu'); await pg.wait_for_timeout(400)
+    check((await pg.inner_text('#heroGo')).strip() == 'Поръчай обяд' and (await pg.inner_text('#visitH')).strip() == 'Или ела на място', '"Върни първоначалния" brings the texts back')
+
+    # admin: ▲ ▼ move a dish inside its category, and the site follows
+    await pg.goto(base + '#admin/menu'); await pg.wait_for_timeout(400)
+    cat, names = await pg.evaluate('''(() => { for (const c of document.querySelectorAll('#admDishes .adm-cat')) { const on = [...c.querySelectorAll('.adm-dish:not(.off) .info b')].map(b => b.textContent);
+        if (on.length >= 2) return [c.querySelector('h4').firstChild.textContent.trim(), [...c.querySelectorAll('.adm-dish .info b')].map(b => b.textContent)]; } return [null, []]; })()''')
+    first_on = await pg.evaluate(f'''[...document.querySelectorAll('#admDishes .adm-cat')].find(c => c.querySelector('h4').firstChild.textContent.trim() === {cat!r}).querySelector('.adm-dish:not(.off) [data-move][data-dir="1"]').dataset.move''')
+    await pg.click(f'[data-move="{first_on}"][data-dir="1"]'); await pg.wait_for_timeout(300)
+    after = await pg.evaluate(f'''[...[...document.querySelectorAll('#admDishes .adm-cat')].find(c => c.querySelector('h4').firstChild.textContent.trim() === {cat!r}).querySelectorAll('.adm-dish .info b')].map(b => b.textContent)''')
+    first_name = await pg.evaluate(f"document.querySelector('.info[data-edit=\"{first_on}\"] b').textContent")
+    moved = names[:]; i = names.index(first_name); moved[i], moved[i + 1] = moved[i + 1], moved[i]
+    check(after == moved, f'▼ moves the dish one place down in {cat}')
+    check(await pg.is_disabled(f'#admDishes .adm-cat:first-child .adm-dish:first-of-type [data-dir="-1"]'), '▲ is off for the first dish')
+    await pg.goto(base + '#menu'); await pg.wait_for_timeout(400)
+    site_order = await pg.evaluate(f'''(() => {{ const c = [...document.querySelectorAll('#tray .mcat')].find(x => x.querySelector('.mcat-h').textContent.trim() === {cat!r}); return c ? [...c.querySelectorAll('.pcard-name, .dish-name')].map(x => x.textContent) : []; }})()''')
+    adm_on = [n for n in after if n in site_order]
+    check(sorted(site_order) == sorted(adm_on) and [n for n in after if n in site_order] == [n for n in sorted(site_order, key=after.index)], 'the site shows the new order')
+    check(after.index(site_order[0]) <= after.index(site_order[-1]) if site_order else False, 'site order follows the admin order')
+
+    # admin: the "Или ела на място" picture can be replaced
+    await pg.goto(base + '#admin/settings'); await pg.wait_for_timeout(400)
+    await pg.set_input_files('#s-visit', str(ROOT / 'img' / 'butche.jpg')); await pg.wait_for_timeout(500)
+    await pg.set_input_files('#s-hero-0', str(ROOT / 'img' / 'sarmi.jpg')); await pg.wait_for_timeout(500)
+    await pg.click('#saveSettings'); await pg.wait_for_timeout(400)
+    await pg.goto(base + '#menu'); await pg.wait_for_timeout(400)
+    check((await pg.get_attribute('#visitPic', 'src')).startswith('data:image/jpeg'), 'new "Или ела на място" picture shows on the site')
+    await pg.goto(base + '#admin/settings'); await pg.wait_for_timeout(400)
+    check((await pg.get_attribute('#s-hero .hero-slot img', 'src') or '').startswith('data:image'), 'round photo slot is saved')
+    await pg.click('#s-visit-reset'); await pg.click('[data-hero-clear="0"]'); await pg.click('#saveSettings'); await pg.wait_for_timeout(300)
+
     await pg.goto(base); await pg.wait_for_timeout(200)
     await pg.goto(base + '#admin/orders'); await pg.wait_for_timeout(500)
     check(await pg.is_visible('[data-pane="orders"]') and await pg.evaluate("location.hash") == '#admin', 'link #admin/orders opens the Поръчки tab')

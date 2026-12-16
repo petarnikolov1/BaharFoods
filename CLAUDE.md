@@ -47,6 +47,13 @@ puts it live, and asks before touching the database.
 - Dishes, prices, today's menu, settings, logo and orders are the restaurant's live data, changed in the admin.
   Don't overwrite them from migrations, and never delete orders or dishes in bulk unless the owner says so.
 
+## Texts, pictures and dish order (all live data, changed in the admin)
+- Every text customers see goes through `T('key')` (list `TX` in `public/index.html`) or is picked up from the page
+  markup by `collectPageTexts()`. Staff changes are saved in `settings.data.texts`. A new customer text: add it to `TX`
+  and use `T()`; never hard-code Bulgarian text in the customer part of the script.
+- Pictures: `settings.data.visit_photo`, `settings.data.hero_photos` (3 fallbacks for the round photos), dish `photo`.
+- Dish order inside a category: `dishes.sort`, changed with ▲ ▼ in the admin.
+
 ## Order emails (migration 003)
 Every new order sends an email to the customer (if the order has an email) and to every staff email, through Brevo.
 It is off until `public.private_config` has `brevo_api_key` and `mail_from` (the sender verified in Brevo). The owner

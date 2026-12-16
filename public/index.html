@@ -326,6 +326,7 @@ body.in-admin::before{ background:var(--plate); }
 .tabs{ display:flex; gap:4px; width:100%; overflow-x:auto; }
 .tab{ position:relative; flex:1 1 auto; min-height:44px; padding:0 8px; font-size:15px; border:0; border-radius:10px; background:transparent; font-weight:700; color:var(--ink-2); }
 .tab[aria-selected="true"]{ background:var(--brand-tint); color:var(--brand); }
+@media (max-width:460px){ .tabs{ gap:0; } .tab{ padding:0 5px; font-size:14px; letter-spacing:-.01em; } }   /* five tabs fit on a phone */
 .badge{ display:inline-grid; place-items:center; min-width:22px; height:22px; padding:0 6px; border-radius:999px; background:var(--bad); color:#fff; font-size:12px; font-weight:800; margin-left:6px; vertical-align:2px; }
 .adm-main{ padding-block:18px 120px; display:grid; gap:18px; }
 .panel{ background:var(--plate); border:1px solid var(--line); border-radius:16px; padding:16px; display:grid; gap:12px; }
@@ -342,7 +343,7 @@ body.in-admin::before{ background:var(--plate); }
 .adm-cat{ display:grid; gap:2px; }
 .adm-cat h4{ display:flex; align-items:baseline; gap:10px; font:800 20px/1.2 var(--f-display); text-transform:uppercase; letter-spacing:.05em; color:var(--brand); padding:10px 0 4px; }
 .adm-cat h4 small{ font:600 13px var(--f-body); color:var(--ink-2); text-transform:none; letter-spacing:0; }
-.adm-dish{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center; padding:6px 0; border-top:1px solid var(--line); }
+.adm-dish{ display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:10px; align-items:center; padding:6px 0; border-top:1px solid var(--line); }
 .adm-dish .info{ min-width:0; background:none; border:0; padding:6px 0; text-align:left; display:grid; gap:1px; }
 .adm-dish .info b{ font-weight:700; }
 .adm-dish .info span{ color:var(--ink-2); font-size:14px; font-variant-numeric:tabular-nums; }
@@ -426,6 +427,21 @@ body.in-admin::before{ background:var(--plate); }
 .pic-box{ display:grid; place-items:center; min-height:150px; padding:10px; border-radius:12px; border:1.5px dashed var(--line); background:#fff; }
 .pic-box img{ max-height:180px; max-width:100%; object-fit:contain; }
 .file-in{ position:absolute; width:1px; height:1px; opacity:0; }
+.wide-pic{ width:100%; max-width:360px; aspect-ratio:4 / 3; height:auto; }
+.wide-pic img{ width:100%; height:100%; object-fit:cover; }
+.hero-slots{ display:flex; flex-wrap:wrap; gap:16px; }
+.hero-slot{ display:grid; justify-items:center; gap:6px; }
+.hero-slot .dish-pic{ width:96px; height:96px; }
+.save-bar{ position:sticky; bottom:0; display:flex; gap:10px; padding:12px 0 max(12px, env(safe-area-inset-bottom,0px)); background:var(--ground); z-index:2; }
+.tx-group h4{ margin:0 0 10px; }
+.tx-item{ display:grid; gap:4px; padding:10px 0; border-top:1px solid var(--line); }
+.tx-item .tx-def{ font-size:13px; color:var(--ink-2); }
+.tx-item textarea{ min-height:44px; resize:vertical; }
+.tx-item.changed textarea{ border-color:var(--brand); box-shadow:0 0 0 1px var(--brand); }
+.tx-item .tx-reset{ justify-self:start; font-size:13px; }
+.mv{ display:grid; gap:2px; }
+.mv button{ width:34px; height:24px; border-radius:8px; border:1.5px solid var(--line); background:var(--plate); color:var(--ink); font-size:13px; line-height:1; cursor:pointer; display:grid; place-items:center; }
+.mv button:disabled{ opacity:.3; cursor:default; }
 .dish-pic-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; }
 .dish-pic{ width:84px; height:84px; border-radius:50%; overflow:hidden; display:grid; place-items:center; border:1.5px dashed var(--line); color:var(--ink-2); font-size:13px; flex:none; background:var(--ground); }
 .dish-pic img{ width:100%; height:100%; object-fit:cover; }
@@ -448,25 +464,25 @@ body.in-admin::before{ background:var(--plate); }
         <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
         <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
-      <button type="button" class="acct-btn" id="acctBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-4.3 4.2-6.8 8.5-6.8s7.7 2.5 8.5 6.8z"/></svg><span id="acctLabel">Вход</span></button>
-      <a class="nb-phone num" id="callTop" href="#"><span class="sr-only">Поръчай на тел.: </span><span id="callTopNo"></span></a>
+      <button type="button" class="acct-btn" id="acctBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-4.3 4.2-6.8 8.5-6.8s7.7 2.5 8.5 6.8z"/></svg><span id="acctLabel" data-tx-skip>Вход</span></button>
+      <a class="nb-phone num" id="callTop" href="#"><span class="sr-only" data-tx-skip>Поръчай на тел.: </span><span id="callTopNo"></span></a>
     </div>
   </header>
   <main>
     <section class="hero nb-wrap" aria-live="polite">
       <div class="hero-text">
         <p class="hero-date" id="menuDate"></p>
-        <h2 class="hero-title" id="menuTitle">Зареждане на менюто…</h2>
+        <h2 class="hero-title" id="menuTitle" data-tx-skip>Зареждане на менюто…</h2>
         <p class="hero-lede" id="heroLede"></p>
         <p class="hero-note" id="menuNote"></p>
         <p class="hero-days" id="brandDays"></p>
-        <div class="hero-cta"><a class="btn btn-primary btn-big" id="heroGo" href="#menu">Поръчай обяд</a></div>
+        <div class="hero-cta"><a class="btn btn-primary btn-big" id="heroGo" href="#menu" data-tx-skip>Поръчай обяд</a></div>
         <button type="button" class="track-pill" id="trackPill" hidden></button>
       </div>
       <div class="hero-pics" id="heroPics" aria-hidden="true"></div>
     </section>
     <section class="menu nb-wrap" id="menu" hidden aria-labelledby="menuH">
-      <h2 class="menu-h" id="menuH">Днешното меню</h2>
+      <h2 class="menu-h" id="menuH" data-tx-skip>Днешното меню</h2>
       <div class="menu-cats" id="tray"></div>
     </section>
     <section class="terms nb-wrap" id="terms" hidden>
@@ -477,7 +493,7 @@ body.in-admin::before{ background:var(--plate); }
     </section>
     <section class="visit" aria-labelledby="visitH">
       <div class="visit-in">
-        <img class="visit-pic" src="img/krem_supa.jpg" alt="Крем супа с крутони в купичка за вкъщи" loading="lazy" width="1100" height="1363">
+        <img class="visit-pic" id="visitPic" src="img/krem_supa.jpg" alt="Крем супа с крутони в купичка за вкъщи" loading="lazy" width="1100" height="1363">
         <div class="visit-text">
           <h2 id="visitH">Или ела на място</h2>
           <p id="visitText"></p>
@@ -512,6 +528,7 @@ body.in-admin::before{ background:var(--plate); }
         <button class="tab" role="tab" id="tab-menu" data-tab="menu" aria-selected="true">Меню</button>
         <button class="tab" role="tab" id="tab-image" data-tab="image" aria-selected="false">Снимка</button>
         <button class="tab" role="tab" id="tab-orders" data-tab="orders" aria-selected="false">Поръчки<span class="badge" id="ordBadge" hidden></span></button>
+        <button class="tab" role="tab" id="tab-texts" data-tab="texts" aria-selected="false">Текстове</button>
         <button class="tab" role="tab" id="tab-settings" data-tab="settings" aria-selected="false">Настройки</button>
       </nav>
     </div>
@@ -590,6 +607,18 @@ body.in-admin::before{ background:var(--plate); }
     </section>
 
     <!-- tab: settings -->
+    <section data-pane="texts" role="tabpanel" aria-labelledby="tab-texts" hidden>
+      <form class="adm-main" style="padding:0" id="textsForm" novalidate>
+        <div class="panel">
+          <h3>Текстовете на сайта</h3>
+          <p class="hint" style="margin-bottom:12px">Всичко, което клиентите четат: заглавия, бутони, полета, съобщения. Думите във <b>{скоби}</b> сайтът попълва сам (телефон, час, сума): оставете ги. Празно поле връща първоначалния текст.</p>
+          <div class="field"><label for="txSearch">Търси текст</label><input id="txSearch" type="search" placeholder="Например: Поръчай"></div>
+          <p class="hint" id="txCount" style="margin-top:8px"></p>
+        </div>
+        <div id="txList"></div>
+        <div class="save-bar"><button type="submit" class="btn btn-primary grow" id="saveTexts">Запази текстовете</button></div>
+      </form>
+    </section>
     <section data-pane="settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
       <form class="adm-main" style="padding:0" id="settingsForm" novalidate>
         <div class="panel">
@@ -627,6 +656,25 @@ body.in-admin::before{ background:var(--plate); }
                 <button type="button" class="btn btn-sm btn-ghost" id="s-photo-clear">Махни</button>
               </div>
               <p class="hint">Например ястие от Instagram. Избледнява към менюто, както зеленчуците в Canva.</p>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Снимки на сайта</h3>
+          <p class="hint" style="margin-bottom:12px">Снимките на ястията се сменят от „Меню“ › „Промени“ на всяко ястие.</p>
+          <div class="settings-grid">
+            <div class="field wide">
+              <span class="lbl">Снимка в „Или ела на място“</span>
+              <div class="pic-box wide-pic"><img id="s-visit-img" alt="Снимката долу на сайта"></div>
+              <div class="row">
+                <label class="btn btn-sm" for="s-visit">Качи снимка</label><input type="file" id="s-visit" accept="image/*" class="file-in">
+                <button type="button" class="btn btn-sm btn-ghost" id="s-visit-reset">Върни първоначалната</button>
+              </div>
+            </div>
+            <div class="field wide">
+              <span class="lbl">Трите кръгли снимки горе <small>когато днешните ястия нямат снимки</small></span>
+              <div class="hero-slots" id="s-hero"></div>
+              <p class="hint">Първо се показват снимки на днешните ястия: основно, супа, салата. Тези тук запълват празните места.</p>
             </div>
           </div>
         </div>
@@ -671,7 +719,7 @@ body.in-admin::before{ background:var(--plate); }
       <div id="coFields"></div>
       <label class="check"><input type="checkbox" id="co-remember" checked> Запомни данните ми на това устройство</label>
       <p class="notice is-bad" id="coErr" hidden></p>
-      <button type="submit" class="btn btn-primary btn-wide" id="coSend" style="min-height:54px;font-size:17px">Изпрати поръчката</button>
+      <button type="submit" class="btn btn-primary btn-wide" id="coSend" style="min-height:54px;font-size:17px" data-tx-skip>Изпрати поръчката</button>
       <p class="or-call">Предпочитате по телефона? Обадете се на <b class="num" id="coPhone"></b></p>
     </form>
   </div>
@@ -679,7 +727,7 @@ body.in-admin::before{ background:var(--plate); }
 
 <div class="sheet" id="authSheet" hidden role="dialog" aria-modal="true" aria-labelledby="auTitle">
   <div class="sheet-panel">
-    <div class="sheet-head"><h2 id="auTitle" tabindex="-1">Вход</h2><button type="button" class="x" data-close aria-label="Затвори">×</button></div>
+    <div class="sheet-head"><h2 id="auTitle" tabindex="-1" data-tx-skip>Вход</h2><button type="button" class="x" data-close aria-label="Затвори">×</button></div>
     <div id="auOut">
       <p class="muted" style="margin-bottom:14px">Влез, за да запазим адреса и данните ти за следващата поръчка.</p>
       <div id="authBoxSheet"></div>
@@ -694,7 +742,7 @@ body.in-admin::before{ background:var(--plate); }
           <div class="field"><label for="au-pass">Парола <small id="auPassHint" hidden>поне 8 знака</small></label><input id="au-pass" type="password" autocomplete="current-password" required></div>
           <p class="notice is-bad" id="auErr" hidden></p>
           <p class="notice" id="auMsg" hidden></p>
-          <button class="btn btn-primary btn-wide" type="submit" id="auBtn">Влез</button>
+          <button class="btn btn-primary btn-wide" type="submit" id="auBtn" data-tx-skip>Влез</button>
           <button type="button" class="linkish au-forgot" id="auForgot">Забравена парола?</button>
         </form>
       </details>
@@ -718,7 +766,7 @@ body.in-admin::before{ background:var(--plate); }
 
 <div class="sheet" id="thanks" hidden role="dialog" aria-modal="true" aria-labelledby="thTitle">
   <div class="sheet-panel">
-    <div class="sheet-head"><h2 id="thTitle" tabindex="-1">Поръчката е приета</h2><button type="button" class="x" data-close aria-label="Затвори">×</button></div>
+    <div class="sheet-head"><h2 id="thTitle" tabindex="-1" data-tx-skip>Поръчката е приета</h2><button type="button" class="x" data-close aria-label="Затвори">×</button></div>
     <div id="thBody"></div>
   </div>
 </div>
@@ -828,6 +876,168 @@ const STATUS = {
   cancelled: { admin: 'Отказана', cust: 'Отказана' },
 };
 const FLOW = ['new', 'cooking', 'on_way', 'delivered'];
+/* ───────── every text customers see, editable in the admin (tab "Текстове") ─────────
+   TX: key → [group, default]. Words in {braces} are filled in by the site. Changes are saved in settings.texts
+   ({ key: text }); an empty change means the default. Texts written in the page's HTML are picked up by
+   collectPageTexts() below, so they need no entry here. */
+const TX = {
+  'hero.lede': ['Горе и начало', 'Всеки ден менюто е различно. Едно остава същото: истинският домашен вкус, пресните съставки и любовта, с която готвим на {адрес}.'],
+  'hero.days': ['Горе и начало', 'Доставка: {дни}'],
+  'hero.go': ['Горе и начало', 'Поръчай обяд'],
+  'hero.goLate': ['Горе и начало', 'Виж менюто'],
+  'hero.call': ['Горе и начало', 'Обади се: {телефон}'],
+  'hero.today': ['Горе и начало', 'Днес готвим'],
+  'hero.tomorrow': ['Горе и начало', 'Утре готвим'],
+  'hero.note': ['Горе и начало', 'Поръчки до {час}, доставка до дома и офиса.'],
+  'hero.noteTomorrow': ['Горе и начало', 'Поръчайте сега и ще доставим утре до дома или офиса.'],
+  'hero.late': ['Горе и начало', 'Онлайн поръчките за днес приключиха в {час}. Обадете се на {телефон}, може още да успеем.'],
+  'hero.off': ['Горе и начало', 'Днес приемаме поръчки само по телефона: {телефон}.'],
+  'hero.restTitle': ['Горе и начало', 'Днес почиваме'],
+  'hero.restNote': ['Горе и начало', 'Доставяме {дни}. Менюто за понеделник излиза в понеделник сутрин{viber}.'],
+  'hero.soonTitle': ['Горе и начало', 'Менюто идва скоро'],
+  'hero.soonNote': ['Горе и начало', 'Публикуваме го всяка сутрин{viber}. Междувременно се обадете на {телефон}.'],
+  'hero.viber': ['Горе и начало', ' и в {канала ни във Viber}'],
+  'hero.viberLink': ['Горе и начало', 'канала ни във Viber'],
+  'hero.loadFail': ['Горе и начало', 'Менюто не се зареди'],
+  'hero.loadFailNote': ['Горе и начало', 'Проверете връзката и опреснете страницата, или се обадете на {телефон}.'],
+  'theme.dark': ['Горе и начало', 'Тъмен режим'],
+  'theme.light': ['Горе и начало', 'Светъл режим'],
+  'acct.signIn': ['Горе и начало', 'Вход'],
+  'menu.today': ['Меню и кошница', 'Днешното меню'],
+  'menu.tomorrow': ['Меню и кошница', 'Менюто за утре'],
+  'menu.empty': ['Меню и кошница', 'Менюто още се подрежда.'],
+  'menu.emptyNote': ['Меню и кошница', 'Опитайте след малко или се обадете на {телефон}.'],
+  'basket.count1': ['Меню и кошница', '{брой} порция в поръчката'],
+  'basket.countN': ['Меню и кошница', '{брой} порции в поръчката'],
+  'terms.where': ['Доставка', 'Къде'],
+  'terms.fee': ['Доставка', 'Доставка'],
+  'terms.free': ['Доставка', 'Безплатна'],
+  'terms.freeFrom': ['Доставка', '{цена}, безплатна над {сума}'],
+  'terms.min': ['Доставка', 'Минимална поръчка'],
+  'terms.pay': ['Доставка', 'Плащане'],
+  'terms.payText': ['Доставка', 'В брой или с карта при доставка'],
+  'terms.until': ['Доставка', 'Поръчки за деня'],
+  'terms.untilText': ['Доставка', 'до {час}, по телефона и тук'],
+  'form.name': ['Поръчка', 'Име'],
+  'form.nameErr': ['Поръчка', 'Напишете име'],
+  'form.phone': ['Поръчка', 'Телефон'],
+  'form.phoneErr': ['Поръчка', 'Напишете телефон, за да можем да ви се обадим'],
+  'form.email': ['Поръчка', 'Имейл'],
+  'form.emailHint': ['Поръчка', 'по желание, за потвърждение'],
+  'form.emailErr': ['Поръчка', 'Проверете имейла'],
+  'form.company': ['Поръчка', 'Фирма или офис'],
+  'form.optional': ['Поръчка', 'по желание'],
+  'form.address': ['Поръчка', 'Адрес за доставка'],
+  'form.addressHint': ['Поръчка', 'ул. Граф Игнатиев 10, ет. 3, офис 5'],
+  'form.addressErr': ['Поръчка', 'Напишете адреса с етаж и офис'],
+  'form.when': ['Поръчка', 'Кога да доставим?'],
+  'form.note': ['Поръчка', 'Бележка'],
+  'form.noteHint': ['Поръчка', 'Например: без лук, звъннете от входа'],
+  'form.pay': ['Поръчка', 'Плащане при доставка'],
+  'form.cash': ['Поръчка', 'В брой'],
+  'form.card': ['Поръчка', 'С карта'],
+  'form.invoice': ['Поръчка', 'Нужна ми е фактура'],
+  'form.eik': ['Поръчка', 'ЕИК на фирмата'],
+  'co.dishes': ['Поръчка', 'Ястия'],
+  'co.fee': ['Поръчка', 'Доставка'],
+  'co.feeFree': ['Поръчка', 'безплатна'],
+  'co.total': ['Поръчка', 'Общо'],
+  'co.min': ['Поръчка', 'Минималната поръчка е {минимум}. Добавете още {остават}.'],
+  'co.forTomorrow': ['Поръчка', 'Тази поръчка е за утре, {ден}.'],
+  'co.send': ['Поръчка', 'Изпрати поръчката, {сума}'],
+  'co.sending': ['Поръчка', 'Изпращане…'],
+  'co.signedIn': ['Поръчка', 'Влезли сте като {имейл}. Данните ви се пазят за следващия път.'],
+  'co.signInOffer': ['Поръчка', 'Влез по желание, за да запазим адреса и данните ти за следващата поръчка.'],
+  'co.signOut': ['Поръчка', 'Изход'],
+  'co.goneAll': ['Поръчка', 'Ястията, които избрахте, вече ги няма в менюто. Изберете други.'],
+  'co.gone': ['Поръчка', '{ястия} свърши и го махнахме от поръчката. Проверете и изпратете отново.'],
+  'co.goneOne': ['Поръчка', 'Едно от ястията'],
+  'err.menu_closed': ['Грешки при поръчка', 'Менюто за днес още не е публикувано. Обадете се на {телефон}.'],
+  'err.ordering_off': ['Грешки при поръчка', 'В момента не приемаме онлайн поръчки. Обадете се на {телефон}.'],
+  'err.too_late': ['Грешки при поръчка', 'Поръчките за днес приключиха в {час}. Обадете се на {телефон}, може още да успеем.'],
+  'err.too_many': ['Грешки при поръчка', 'Получихме няколко поръчки от този телефон за кратко. Ако искате още една, обадете се на {телефон}.'],
+  'err.missing_fields': ['Грешки при поръчка', 'Попълнете име, телефон и адрес.'],
+  'err.empty': ['Грешки при поръчка', 'Изберете поне едно ястие.'],
+  'err.min_order': ['Грешки при поръчка', 'Минималната поръчка е {минимум}.'],
+  'err.other': ['Грешки при поръчка', 'Поръчката не стигна до нас ({код}). Опитайте пак или се обадете на {телефон}.'],
+  'th.checking': ['Потвърждение и проследяване', 'Проверяваме…'],
+  'th.accepted': ['Потвърждение и проследяване', 'Поръчката е приета'],
+  'th.yours': ['Потвърждение и проследяване', 'Вашата поръчка'],
+  'th.notFound': ['Потвърждение и проследяване', 'Не намираме тази поръчка. Обадете се на {телефон}.'],
+  'th.order': ['Потвърждение и проследяване', 'Поръчка'],
+  'th.today': ['Потвърждение и проследяване', 'днес'],
+  'th.tomorrow': ['Потвърждение и проследяване', 'утре, {ден}'],
+  'th.cancelled': ['Потвърждение и проследяване', 'Поръчката е отказана.'],
+  'th.delivery': ['Потвърждение и проследяване', 'Доставка'],
+  'th.toPay': ['Потвърждение и проследяване', 'За плащане'],
+  'th.help': ['Потвърждение и проследяване', 'Ако нещо не е наред, ще ви се обадим. Въпроси: {телефон}. Тази страница се обновява сама.'],
+  'th.back': ['Потвърждение и проследяване', 'Към менюто'],
+  'th.pill': ['Потвърждение и проследяване', 'Поръчка {код}'],
+  'th.pillOpen': ['Потвърждение и проследяване', 'Виж'],
+  'st.new': ['Потвърждение и проследяване', 'Приета'],
+  'st.cooking': ['Потвърждение и проследяване', 'Приготвя се'],
+  'st.on_way': ['Потвърждение и проследяване', 'На път към вас'],
+  'st.delivered': ['Потвърждение и проследяване', 'Доставена'],
+  'st.cancelled': ['Потвърждение и проследяване', 'Отказана'],
+  'au.title': ['Вход и профил', 'Вход'],
+  'au.profile': ['Вход и профил', 'Профил'],
+  'au.with': ['Вход и профил', 'Вход с {услуга}'],
+  'au.who': ['Вход и профил', 'Влезли сте като {имейл}.'],
+  'au.signIn': ['Вход и профил', 'Влез'],
+  'au.signUp': ['Вход и профил', 'Регистрирай се'],
+  'au.newPass': ['Вход и профил', 'Нова парола'],
+  'au.done': ['Вход и профил', 'Влязохте.'],
+  'au.doneAdmin': ['Вход и профил', 'Влязохте. Админ панелът е в профила.'],
+  'au.out': ['Вход и профил', 'Излязохте.'],
+  'au.sent': ['Вход и профил', 'Изпратихме писмо до {имейл}. Натиснете връзката в него, за да потвърдите профила.'],
+  'au.resetSent': ['Вход и профил', 'Ако има профил с {имейл}, ще получите писмо с връзка за нова парола.'],
+  'au.passChanged': ['Вход и профил', 'Паролата е сменена. Влезли сте.'],
+  'au.errLogin': ['Вход и профил', 'Грешен имейл или парола.'],
+  'au.errConfirm': ['Вход и профил', 'Имейлът още не е потвърден. Отворете писмото от нас и натиснете връзката в него.'],
+  'au.errExists': ['Вход и профил', 'Този имейл вече има профил. Изберете „Вход“.'],
+  'au.errShort': ['Вход и профил', 'Паролата е твърде къса: поне 8 знака.'],
+  'au.errMany': ['Вход и профил', 'Твърде много опити. Опитайте след малко.'],
+  'au.errOff': ['Вход и профил', 'Регистрацията с имейл е изключена в момента.'],
+  'au.errEmail': ['Вход и профил', 'Проверете имейла.'],
+  'au.needEmail': ['Вход и профил', 'Напишете имейл.'],
+  'au.needEmailTop': ['Вход и профил', 'Напишете имейла си горе и натиснете пак.'],
+  'au.need8': ['Вход и профил', 'Паролата трябва да е поне 8 знака.'],
+  'au.need8short': ['Вход и профил', 'Поне 8 знака.'],
+  'visit.text': ['Или ела на място', '{адрес}, всеки ден {работно време}. Седни на топло, хапни от днешните тави или вземи за вкъщи.'],
+};
+const txOver = (k) => { let o = {}; try { o = (state.settings && state.settings.texts) || {}; } catch (e) { /* before the settings exist */ } return typeof o[k] === 'string' && o[k].trim() ? o[k] : null; };
+const txDefault = (k) => (TX[k] ? TX[k][1] : k.startsWith('page.') ? k.split('.').slice(2).join('.').replace(/#\d+$/, '') : k);
+// T('hero.call', { телефон: '0896…' }) → the text, with the staff's change if any. html: true escapes the text itself,
+// so values in vars may carry markup (a phone link).
+function T(k, vars, html) {
+  let t = txOver(k) ?? txDefault(k);
+  if (html) t = esc(t);
+  return t.replace(/\{([^{}]+)\}/g, (m, n) => (vars && n in vars ? vars[n] : m));
+}
+const telLink = (p) => `<a class="num" href="${telHref(p)}">${esc(p)}</a>`;
+
+/* Texts written straight in the page (labels, headings, buttons): found once at start, keyed by where they stand, and
+   re-applied whenever the settings change. Text that the script rewrites later is skipped (data-tx-skip). */
+const PAGE_TEXT_ROOTS = [['#site', null], ['#checkout', 'Поръчка'], ['#authSheet', 'Вход и профил'], ['#thanks', 'Потвърждение и проследяване']];
+const PAGE_GROUPS = [['.nb-head', 'Горе и начало'], ['.hero', 'Горе и начало'], ['#menu', 'Меню и кошница'], ['.basket-bar', 'Меню и кошница'], ['#terms', 'Доставка'], ['.visit', 'Или ела на място'], ['.site-foot', 'Долу на страницата']];
+let pageTexts = null;   // [{ key, group, def, node, lead, trail }]
+function collectPageTexts() {
+  pageTexts = []; const seen = new Map();
+  PAGE_TEXT_ROOTS.forEach(([sel, grp]) => {
+    const root = $(sel), walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const raw = n.nodeValue, def = raw.trim();
+      if (!/[А-Яа-яA-Za-z]/.test(def) || n.parentElement.closest('script,style,svg,[data-tx-skip],.demo-strip')) continue;
+      let group = grp; if (!group) { const g = PAGE_GROUPS.find(([s]) => n.parentElement.closest(s)); if (!g) continue; group = g[1]; }
+      const base = 'page.' + group + '.' + def, i = (seen.get(base) || 0) + 1; seen.set(base, i);
+      pageTexts.push({ key: i > 1 ? base + '#' + i : base, group, def, node: n, lead: raw.match(/^\s*/)[0], trail: raw.match(/\s*$/)[0] });
+    }
+  });
+}
+function applyPageTexts() {
+  if (!pageTexts) collectPageTexts();
+  pageTexts.forEach((p) => { p.node.nodeValue = p.lead + (txOver(p.key) ?? p.def) + p.trail; });
+}
 
 /* ════════════════════════════════════════════════════════════════
    2. DATA — the same calls in two flavours: Supabase (live) and the browser (demo)
@@ -862,6 +1072,10 @@ function liveApi() {
       return sb.storage.from('dish-photos').getPublicUrl(path).data.publicUrl;
     },
     photosReady: (dishes) => !dishes.length || dishes.some((d) => 'photo' in d),
+    async setSorts(list) {
+      const res = await Promise.all(list.map((x) => sb.from('dishes').update({ sort: x.sort }).eq('id', x.id)));
+      const bad = res.find((r) => r.error); if (bad) fail(bad.error);
+    },
     async placeOrder(payload) { const { data, error } = await sb.rpc('place_order', { payload }); if (error) fail(error); return data; },
     async track(id) { const { data, error } = await sb.rpc('track_order', { order_id: id }); if (error) fail(error); return data; },
     async orders(date) {
@@ -1075,6 +1289,7 @@ function demoApi() {
     async deleteDish(id) { fresh(); db.dishes = db.dishes.filter((d) => d.id !== id); save(); },
     async uploadPhoto(blob) { return await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsDataURL(blob); }); },
     photosReady: () => true,
+    async setSorts(list) { fresh(); list.forEach((x) => { const d = db.dishes.find((y) => y.id === x.id); if (d) d.sort = x.sort; }); save(); },
     async placeOrder(p, asAdmin) { fresh();           // the same rules as place_order() in setup.sql
       const cfg = { ...DEFAULTS, ...db.settings }, t = today(), c = p.customer || {};
       if (!db.menu_date || db.menu_date < t) err('menu_closed');
@@ -1146,7 +1361,7 @@ const oid = (o) => (o && o.code) || ('№' + (o ? o.no : ''));
 
 /* ───────── light / dark switch (starts from the phone's setting; the choice is remembered) ───────── */
 const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-function paintThemeBtn() { const d = isDark(), b = $('#themeBtn'); b.setAttribute('aria-pressed', String(d)); b.setAttribute('aria-label', d ? 'Светъл режим' : 'Тъмен режим'); b.title = b.getAttribute('aria-label'); }
+function paintThemeBtn() { const d = isDark(), b = $('#themeBtn'); b.setAttribute('aria-pressed', String(d)); b.setAttribute('aria-label', T(d ? 'theme.light' : 'theme.dark')); b.title = b.getAttribute('aria-label'); }
 $('#themeBtn').addEventListener('click', () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; store.set('dm_theme', t); paintThemeBtn(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintThemeBtn);
 paintThemeBtn();
@@ -1199,39 +1414,42 @@ function renderSite() {
   $('#brandName').textContent = s.name;
   $('#brandTag').textContent = s.tagline || ''; $('#brandTag').hidden = !s.tagline;
   $('#callTop').href = telHref(s.phone); $('#callTopNo').textContent = s.phone;
-  $('#brandDays').textContent = s.delivery_days ? 'Доставка: ' + s.delivery_days.replace(/(\d)\s*([–-])\s*(\d)/g, '$1⁠$2⁠$3') : '';   // keep 11:00–15:00 on one line
+  $('#brandDays').textContent = s.delivery_days ? T('hero.days', { дни: s.delivery_days }).replace(/(\d)\s*([–-])\s*(\d)/g, '$1⁠$2⁠$3') : '';   // keep 11:00–15:00 on one line
   $('#brandDays').hidden = !s.delivery_days;
-  $('#heroLede').textContent = `Всеки ден менюто е различно. Едно остава същото: истинският домашен вкус, пресните съставки и любовта, с която готвим${s.address ? ' на ' + s.address : ''}.`;
-  $('#visitText').textContent = `${s.address ? cap(s.address) + ', ' : ''}${s.shop_hours ? 'всеки ден ' + s.shop_hours + '. ' : ''}Седни на топло, хапни от днешните тави или вземи за вкъщи.`;
+  $('#heroLede').textContent = T('hero.lede', { адрес: s.address || '' });
+  $('#visitText').textContent = T('visit.text', { адрес: cap(s.address || ''), 'работно време': s.shop_hours || '' });
+  const vp = S().visit_photo || 'img/krem_supa.jpg'; if ($('#visitPic').getAttribute('src') !== vp) $('#visitPic').src = vp;
+  applyPageTexts(); paintThemeBtn();
   $('#visitSign').textContent = s.tagline || ''; $('#visitSign').hidden = !s.tagline;
   $('#footName').textContent = '© ' + s.name; $('#footAddr').textContent = s.address || ''; $('#footAddr').hidden = !s.address; $('#footPhone').textContent = s.phone; $('#footPhone').href = telHref(s.phone);
   const vl = $('#viberLink'); vl.hidden = !s.viber; if (s.viber) vl.href = s.viber;
 
   const date = $('#menuDate'), title = $('#menuTitle'), note = $('#menuNote'), go = $('#heroGo');
   note.classList.remove('is-warn'); note.textContent = '';
-  go.textContent = 'Поръчай обяд'; go.href = '#menu'; go.hidden = false;
+  go.textContent = T('hero.go'); go.href = '#menu'; go.hidden = false;
   renderHeroPics(st);
   if (!state.loaded) { go.hidden = true; return; }
   const wd = new Date(today() + 'T12:00:00Z').getUTCDay();
-  const callGo = () => { go.textContent = 'Обади се: ' + s.phone; go.href = telHref(s.phone); };
+  const callGo = () => { go.textContent = T('hero.call', { телефон: s.phone }); go.href = telHref(s.phone); };
+  const viber = s.viber ? T('hero.viber', { 'канала ни във Viber': `<a href="${esc(s.viber)}" target="_blank" rel="noopener">${esc(T('hero.viberLink'))}</a>` }, true) : '';
   if (st.why === 'stale' && (wd === 0 || wd === 6)) {
     date.textContent = dayLabel(today());
-    title.textContent = 'Днес почиваме';
-    note.innerHTML = `Доставяме ${esc((s.delivery_days || 'понеделник – петък').toLocaleLowerCase('bg'))}. Менюто за понеделник излиза в понеделник сутрин${s.viber ? ', и в <a href="' + esc(s.viber) + '" target="_blank" rel="noopener">канала ни във Viber</a>' : ''}.`;
+    title.textContent = T('hero.restTitle');
+    note.innerHTML = T('hero.restNote', { дни: esc((s.delivery_days || 'понеделник – петък').toLocaleLowerCase('bg')), viber }, true);
     go.hidden = true;
   } else if (st.why === 'stale') {
     date.textContent = dayLabel(today());
-    title.textContent = 'Менюто идва скоро';
-    note.innerHTML = `Публикуваме го всяка сутрин${s.viber ? ' и в <a href="' + esc(s.viber) + '" target="_blank" rel="noopener">канала ни във Viber</a>' : ''}. Междувременно се обадете на <a class="num" href="${telHref(s.phone)}">${esc(s.phone)}</a>.`;
+    title.textContent = T('hero.soonTitle');
+    note.innerHTML = T('hero.soonNote', { viber, телефон: telLink(s.phone) }, true);
     callGo();
   } else {
     date.textContent = dayLabel(st.forDate);
-    title.textContent = st.tomorrow ? 'Утре готвим' : 'Днес готвим';
-    $('#menuH').textContent = st.tomorrow ? 'Менюто за утре' : 'Днешното меню';
-    if (st.why === 'late') { note.innerHTML = `Онлайн поръчките за днес приключиха в ${esc(s.order_until)}. Обадете се на <a class="num" href="${telHref(s.phone)}">${esc(s.phone)}</a>, може още да успеем.`; note.classList.add('is-warn'); go.textContent = 'Виж менюто'; }
-    else if (st.why === 'off') { note.innerHTML = `Днес приемаме поръчки само по телефона: <a class="num" href="${telHref(s.phone)}">${esc(s.phone)}</a>.`; note.classList.add('is-warn'); callGo(); }
-    else if (st.tomorrow) note.textContent = 'Поръчайте сега и ще доставим утре до дома или офиса.';
-    else note.textContent = `Поръчки до ${s.order_until}, доставка до дома и офиса.`;
+    title.textContent = T(st.tomorrow ? 'hero.tomorrow' : 'hero.today');
+    $('#menuH').textContent = T(st.tomorrow ? 'menu.tomorrow' : 'menu.today');
+    if (st.why === 'late') { note.innerHTML = T('hero.late', { час: esc(s.order_until), телефон: telLink(s.phone) }, true); note.classList.add('is-warn'); go.textContent = T('hero.goLate'); }
+    else if (st.why === 'off') { note.innerHTML = T('hero.off', { телефон: telLink(s.phone) }, true); note.classList.add('is-warn'); callGo(); }
+    else if (st.tomorrow) note.textContent = T('hero.noteTomorrow');
+    else note.textContent = T('hero.note', { час: s.order_until });
   }
   renderTray(st);
   renderTerms();
@@ -1245,7 +1463,8 @@ function heroPicks(st) {
   ['Основни', 'Супи', 'Салати'].forEach((c) => { const d = withPic.find((x) => x.category === c && !pick.includes(x)); if (d) pick.push(d); });
   withPic.forEach((d) => { if (pick.length < 3 && !pick.includes(d)) pick.push(d); });
   const out = pick.slice(0, 3).map((d) => [d.photo, d.name]);
-  HERO_FALLBACK.forEach((f) => { if (out.length < 3 && !out.some((o) => o[0] === f[0])) out.push(f); });
+  const own = (S().hero_photos || []).filter(Boolean).map((u) => [u, S().name]);   // pictures chosen in Настройки come first
+  [...own, ...HERO_FALLBACK].forEach((f) => { if (out.length < 3 && !out.some((o) => o[0] === f[0])) out.push(f); });
   return out;
 }
 let heroKey = '';
@@ -1285,7 +1504,7 @@ function renderTray(st) {
   if (st.why === 'stale') { menu.hidden = true; return; }
   const list = onMenu();
   menu.hidden = false;
-  if (!list.length) { tray.innerHTML = `<div class="mcat empty-menu"><b>Менюто още се подрежда.</b><span class="muted">Опитайте след малко или се обадете на ${esc(S().phone)}.</span></div>`; return; }
+  if (!list.length) { tray.innerHTML = `<div class="mcat empty-menu"><b>${esc(T('menu.empty'))}</b><span class="muted">${esc(T('menu.emptyNote', { телефон: S().phone }))}</span></div>`; return; }
   tray.innerHTML = groups(list).map((g) => {
     const pics = g.items.filter((d) => d.photo), rest = g.items.filter((d) => !d.photo), q = (d) => state.cart[d.id] || 0;
     return `<div class="mcat"><h3 class="mcat-h">${esc(g.cat)}</h3>
@@ -1296,12 +1515,12 @@ function renderTray(st) {
 }
 function renderTerms() {
   const s = S(), rows = [];
-  rows.push(['Къде', s.area || 'В центъра на града']);
+  rows.push([T('terms.where'), s.area || 'В центъра на града']);
   const f = num(s.delivery_fee), free = num(s.free_from);
-  rows.push(['Доставка', f > 0 ? `${money(f)}${free > 0 ? `, безплатна над ${money(free)}` : ''}` : 'Безплатна']);
-  if (num(s.min_order) > 0) rows.push(['Минимална поръчка', money(s.min_order)]);
-  rows.push(['Плащане', 'В брой или с карта при доставка']);
-  rows.push(['Поръчки за деня', `до ${s.order_until || '14:00'}, по телефона и тук`]);
+  rows.push([T('terms.fee'), f > 0 ? (free > 0 ? T('terms.freeFrom', { цена: money(f), сума: money(free) }) : money(f)) : T('terms.free')]);
+  if (num(s.min_order) > 0) rows.push([T('terms.min'), money(s.min_order)]);
+  rows.push([T('terms.pay'), T('terms.payText')]);
+  rows.push([T('terms.until'), T('terms.untilText', { час: s.order_until || '14:00' })]);
   $('#termsList').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
   $('#terms').hidden = !state.loaded;
 }
@@ -1329,7 +1548,7 @@ function renderBasket() {
   const n = cartCount(), st = ordering();
   $('#basketBar').hidden = !n || !st.open;
   if (!n) return;
-  $('#basketCount').textContent = plural(n, 'порция', 'порции') + ' в поръчката';
+  $('#basketCount').textContent = T(n === 1 ? 'basket.count1' : 'basket.countN', { брой: n });
   const t = money(cartSum()), b = $('#basketTotal');
   if (b.textContent && b.textContent !== t) { const bar = $('#basketBar'); bar.classList.remove('bump'); void bar.offsetWidth; bar.classList.add('bump'); }
   b.textContent = t;
@@ -1349,21 +1568,21 @@ function orderFields(p, given) {
   return `
     <div class="form">
       <div class="fields">
-        <div class="field"><label for="${p}-name">Име</label><input id="${p}-name" autocomplete="name" value="${esc(saved.name || '')}"><span class="err" hidden>Напишете име</span></div>
-        <div class="field"><label for="${p}-phone">Телефон</label><input id="${p}-phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(saved.phone || '')}"><span class="err" hidden>Напишете телефон, за да можем да ви се обадим</span></div>
-        <div class="field"><label for="${p}-email">Имейл <small>по желание, за потвърждение</small></label><input id="${p}-email" type="email" inputmode="email" autocomplete="email" value="${esc(saved.email || '')}"><span class="err" hidden>Проверете имейла</span></div>
-        <div class="field wide"><label for="${p}-company">Фирма или офис <small>по желание</small></label><input id="${p}-company" autocomplete="organization" value="${esc(saved.company || '')}"></div>
-        <div class="field wide"><label for="${p}-address">Адрес за доставка</label><input id="${p}-address" autocomplete="street-address" placeholder="ул. Граф Игнатиев 10, ет. 3, офис 5" value="${esc(saved.address || '')}"><span class="err" hidden>Напишете адреса с етаж и офис</span></div>
+        <div class="field"><label for="${p}-name">${esc(T('form.name'))}</label><input id="${p}-name" autocomplete="name" value="${esc(saved.name || '')}"><span class="err" hidden>${esc(T('form.nameErr'))}</span></div>
+        <div class="field"><label for="${p}-phone">${esc(T('form.phone'))}</label><input id="${p}-phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(saved.phone || '')}"><span class="err" hidden>${esc(T('form.phoneErr'))}</span></div>
+        <div class="field"><label for="${p}-email">${esc(T('form.email'))} <small>${esc(T('form.emailHint'))}</small></label><input id="${p}-email" type="email" inputmode="email" autocomplete="email" value="${esc(saved.email || '')}"><span class="err" hidden>${esc(T('form.emailErr'))}</span></div>
+        <div class="field wide"><label for="${p}-company">${esc(T('form.company'))} <small>${esc(T('form.optional'))}</small></label><input id="${p}-company" autocomplete="organization" value="${esc(saved.company || '')}"></div>
+        <div class="field wide"><label for="${p}-address">${esc(T('form.address'))}</label><input id="${p}-address" autocomplete="street-address" placeholder="${esc(T('form.addressHint'))}" value="${esc(saved.address || '')}"><span class="err" hidden>${esc(T('form.addressErr'))}</span></div>
       </div>
-      <fieldset class="field"><legend>Кога да доставим?</legend>
+      <fieldset class="field"><legend>${esc(T('form.when'))}</legend>
         <div class="chips">${slots.map((t, i) => `<label class="chip"><input type="radio" id="${p}-time-${i}" name="${p}-time" value="${esc(t)}" ${i === 0 ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div>
       </fieldset>
-      <div class="field"><label for="${p}-note">Бележка <small>по желание</small></label><textarea id="${p}-note" rows="2" placeholder="Например: без лук, звъннете от входа">${esc(saved.note || '')}</textarea></div>
-      <fieldset class="field"><legend>Плащане при доставка</legend>
-        <div class="chips"><label class="chip"><input type="radio" id="${p}-pay-cash" name="${p}-pay" value="cash" checked><span>В брой</span></label><label class="chip"><input type="radio" id="${p}-pay-card" name="${p}-pay" value="card"><span>С карта</span></label></div>
+      <div class="field"><label for="${p}-note">${esc(T('form.note'))} <small>${esc(T('form.optional'))}</small></label><textarea id="${p}-note" rows="2" placeholder="${esc(T('form.noteHint'))}">${esc(saved.note || '')}</textarea></div>
+      <fieldset class="field"><legend>${esc(T('form.pay'))}</legend>
+        <div class="chips"><label class="chip"><input type="radio" id="${p}-pay-cash" name="${p}-pay" value="cash" checked><span>${esc(T('form.cash'))}</span></label><label class="chip"><input type="radio" id="${p}-pay-card" name="${p}-pay" value="card"><span>${esc(T('form.card'))}</span></label></div>
       </fieldset>
-      <label class="check"><input type="checkbox" id="${p}-invoice" ${saved.invoice ? 'checked' : ''}> Нужна ми е фактура</label>
-      <div class="field" id="${p}-eik-wrap" ${saved.invoice ? '' : 'hidden'}><label for="${p}-eik">ЕИК на фирмата</label><input id="${p}-eik" inputmode="numeric" value="${esc(saved.eik || '')}"></div>
+      <label class="check"><input type="checkbox" id="${p}-invoice" ${saved.invoice ? 'checked' : ''}> ${esc(T('form.invoice'))}</label>
+      <div class="field" id="${p}-eik-wrap" ${saved.invoice ? '' : 'hidden'}><label for="${p}-eik">${esc(T('form.eik'))}</label><input id="${p}-eik" inputmode="numeric" value="${esc(saved.eik || '')}"></div>
     </div>`;
 }
 function wireOrderFields(p) {
@@ -1385,25 +1604,25 @@ function readOrderFields(p) {
   return { c, pay, ok: !bad.length };
 }
 const ERRORS = {
-  menu_closed: () => `Менюто за днес още не е публикувано. Обадете се на ${S().phone}.`,
-  ordering_off: () => `В момента не приемаме онлайн поръчки. Обадете се на ${S().phone}.`,
-  too_late: () => `Поръчките за днес приключиха в ${S().order_until}. Обадете се на ${S().phone}, може още да успеем.`,
-  too_many: () => `Получихме няколко поръчки от този телефон за кратко. Ако искате още една, обадете се на ${S().phone}.`,
-  missing_fields: () => 'Попълнете име, телефон и адрес.',
-  empty: () => 'Изберете поне едно ястие.',
-  min_order: () => `Минималната поръчка е ${money(S().min_order)}.`,
+  menu_closed: () => T('err.menu_closed', { телефон: S().phone }),
+  ordering_off: () => T('err.ordering_off', { телефон: S().phone }),
+  too_late: () => T('err.too_late', { час: S().order_until, телефон: S().phone }),
+  too_many: () => T('err.too_many', { телефон: S().phone }),
+  missing_fields: () => T('err.missing_fields'),
+  empty: () => T('err.empty'),
+  min_order: () => T('err.min_order', { минимум: money(S().min_order) }),
 };
-const errText = (e) => { const code = String(e && e.message || e).trim(); return ERRORS[code] ? ERRORS[code]() : `Поръчката не стигна до нас (${code}). Опитайте пак или се обадете на ${S().phone}.`; };
+const errText = (e) => { const code = String(e && e.message || e).trim(); return ERRORS[code] ? ERRORS[code]() : T('err.other', { код: code, телефон: S().phone }); };
 
 /* checkout */
 function renderCheckoutLines() {
   const lines = cartLines(), sub = cartSum(), f = fee(sub), st = ordering();
   $('#coLines').innerHTML = lines.map(({ d, qty }) => `<div class="line" data-dish="${d.id}"><span>${esc(d.name)}${d.portion ? ` <small class="muted">${esc(d.portion)}</small>` : ''}</span>${qtyHtml(d.id, qty, false, d.name)}<span class="line-total">${money(d.price * qty)}</span></div>`).join('');
-  $('#coTotals').innerHTML = `<div><span>Ястия</span><span>${money(sub)}</span></div><div><span>Доставка</span><span>${f ? money(f) : 'безплатна'}</span></div><div class="grand"><span>Общо</span><span>${money(sub + f)}</span></div>`;
+  $('#coTotals').innerHTML = `<div><span>${esc(T('co.dishes'))}</span><span>${money(sub)}</span></div><div><span>${esc(T('co.fee'))}</span><span>${f ? money(f) : esc(T('co.feeFree'))}</span></div><div class="grand"><span>${esc(T('co.total'))}</span><span>${money(sub + f)}</span></div>`;
   const min = num(S().min_order), m = $('#coMin');
-  m.hidden = !(min > 0 && sub < min); if (!m.hidden) m.textContent = `Минималната поръчка е ${money(min)}. Добавете още ${money(min - sub)}.`;
-  const fd = $('#coForDay'); fd.hidden = !st.tomorrow; if (st.tomorrow) fd.textContent = `Тази поръчка е за утре, ${dayLabel(st.forDate)}.`;
-  $('#coSend').textContent = `Изпрати поръчката, ${money(sub + f)}`;
+  m.hidden = !(min > 0 && sub < min); if (!m.hidden) m.textContent = T('co.min', { минимум: money(min), остават: money(min - sub) });
+  const fd = $('#coForDay'); fd.hidden = !st.tomorrow; if (st.tomorrow) fd.textContent = T('co.forTomorrow', { ден: dayLabel(st.forDate) });
+  $('#coSend').textContent = T('co.send', { сума: money(sub + f) });
   $('#coSend').disabled = !m.hidden;
 }
 async function openCheckout() {
@@ -1421,11 +1640,11 @@ $('#openCheckout').addEventListener('click', openCheckout);
 async function renderAcct(u) {
   const box = $('#coAcct');
   if (u) {
-    box.innerHTML = `<div class="acct-row"><p>Влезли сте като <b>${esc(u.email || (u.user_metadata && u.user_metadata.full_name) || 'клиент')}</b>. Данните ви се пазят за следващия път.</p><button type="button" class="linkish" id="coSignOut">Изход</button></div>`;
+    box.innerHTML = `<div class="acct-row"><p>${T('co.signedIn', { имейл: `<b>${esc(u.email || (u.user_metadata && u.user_metadata.full_name) || 'клиент')}</b>` }, true)}</p><button type="button" class="linkish" id="coSignOut">${esc(T('co.signOut'))}</button></div>`;
     box.hidden = false; return;
   }
   const list = await providers();
-  box.innerHTML = `<p><b>Влез по желание</b>, за да запазим адреса и данните ти за следващата поръчка.</p>${list.length ? authButtons(list) : ''}<button type="button" class="btn-oauth mail" data-aumail><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/></svg><span>Вход или регистрация с имейл</span></button>`;
+  box.innerHTML = `<p>${esc(T('co.signInOffer'))}</p>${list.length ? authButtons(list) : ''}<button type="button" class="btn-oauth mail" data-aumail><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/></svg><span>${esc(T('page.Вход и профил.Вход или регистрация с имейл'))}</span></button>`;
   box.hidden = false;
 }
 $('#coAcct').addEventListener('click', async (e) => {
@@ -1444,7 +1663,7 @@ $('#coForm').addEventListener('submit', async (e) => {
   const { c, pay, ok } = readOrderFields('co'); if (!ok) return;
   const u = await api.user().catch(() => null); if (u && u.email && !c.email) c.email = u.email;
   const btn = $('#coSend'), label = btn.textContent, errBox = $('#coErr'); errBox.hidden = true;
-  btn.disabled = true; btn.textContent = 'Изпращане…';
+  btn.disabled = true; btn.textContent = T('co.sending');
   try {
     const res = await api.placeOrder({ customer: c, items: cartLines().map((l) => ({ id: l.d.id, qty: l.qty })), payment: pay });
     const keep = { name: c.name, phone: c.phone, email: c.email || '', company: c.company, address: c.address, note: c.note || '', invoice: c.invoice, eik: c.eik };
@@ -1460,20 +1679,20 @@ $('#coForm').addEventListener('submit', async (e) => {
       await refreshData();                                   // (this also drops sold-out dishes from the basket)
       const names = before.filter((id) => !state.cart[id]).map((id) => (dishById(id) || {}).name).filter(Boolean);
       saveCart(); renderSite();
-      if (!cartCount()) { closeSheet('checkout'); toast('Ястията, които избрахте, вече ги няма в менюто. Изберете други.', true); return; }
+      if (!cartCount()) { closeSheet('checkout'); toast(T('co.goneAll'), true); return; }
       renderCheckoutLines();
-      errBox.textContent = `${names.length ? names.join(', ') : 'Едно от ястията'} свърши и го махнахме от поръчката. Проверете и изпратете отново.`;
+      errBox.textContent = T('co.gone', { ястия: names.length ? names.join(', ') : T('co.goneOne') });
     } else errBox.textContent = errText(err);
     errBox.hidden = false; errBox.scrollIntoView({ block: 'nearest' });
-  } finally { btn.disabled = false; if (btn.textContent === 'Изпращане…') btn.textContent = label; renderCheckoutLines(); }
+  } finally { btn.disabled = false; if (btn.textContent === T('co.sending')) btn.textContent = label; renderCheckoutLines(); }
 });
 
 /* order status for the customer */
 let trackTimer = 0, trackId = null;
 function stopTrackPoll() { clearInterval(trackTimer); trackTimer = 0; }
 async function showTracking(id, fresh) {
-  trackId = id; $('#thBody').innerHTML = '<p class="muted">Проверяваме…</p>';
-  $('#thTitle').textContent = fresh ? 'Поръчката е приета' : 'Вашата поръчка';
+  trackId = id; $('#thBody').innerHTML = `<p class="muted">${esc(T('th.checking'))}</p>`;
+  $('#thTitle').textContent = T(fresh ? 'th.accepted' : 'th.yours');
   openSheet('thanks');
   await paintTracking();
   stopTrackPoll(); trackTimer = setInterval(paintTracking, 30000);
@@ -1481,17 +1700,17 @@ async function showTracking(id, fresh) {
 async function paintTracking() {
   if (!trackId) return;
   let o = null; try { o = await api.track(trackId); } catch (e) {}
-  if (!o) { $('#thBody').innerHTML = `<p class="muted">Не намираме тази поръчка. Обадете се на ${esc(S().phone)}.</p>`; return; }
+  if (!o) { $('#thBody').innerHTML = `<p class="muted">${T('th.notFound', { телефон: telLink(S().phone) }, true)}</p>`; return; }
   const i = FLOW.indexOf(o.status), s = S();
-  const when = o.for_date > today() ? `утре, ${dayLabel(o.for_date)}` : 'днес';
+  const when = o.for_date > today() ? T('th.tomorrow', { ден: dayLabel(o.for_date) }) : T('th.today');
   $('#thBody').innerHTML = `
-    <p class="muted">Поръчка</p><p class="big-no num">${esc(oid(o))}</p>
+    <p class="muted">${esc(T('th.order'))}</p><p class="big-no num">${esc(oid(o))}</p>
     ${o.status === 'cancelled'
-      ? `<p class="notice is-bad" style="margin-top:14px">Поръчката е отказана.${o.cancel_reason ? ' ' + esc(o.cancel_reason) : ''}</p>`
-      : `<ol class="steps">${FLOW.map((k, j) => `<li class="${j < i || (o.status === 'delivered' && j === i) ? 'done' : j === i ? 'now' : ''}">${STATUS[k].cust}</li>`).join('')}</ol>`}
-    <div class="totals"><div><span>Доставка</span><span>${esc(when)}${o.delivery_time ? ', ' + esc(o.delivery_time) : ''}</span></div><div class="grand"><span>За плащане</span><span>${money(o.total)}</span></div></div>
-    <p class="muted">Ако нещо не е наред, ще ви се обадим. Въпроси: <a class="num" href="${telHref(s.phone)}">${esc(s.phone)}</a>. Тази страница се обновява сама.</p>
-    <button type="button" class="btn btn-wide" data-close style="margin-top:16px">Към менюто</button>`;
+      ? `<p class="notice is-bad" style="margin-top:14px">${esc(T('th.cancelled'))}${o.cancel_reason ? ' ' + esc(o.cancel_reason) : ''}</p>`
+      : `<ol class="steps">${FLOW.map((k, j) => `<li class="${j < i || (o.status === 'delivered' && j === i) ? 'done' : j === i ? 'now' : ''}">${esc(T('st.' + k))}</li>`).join('')}</ol>`}
+    <div class="totals"><div><span>${esc(T('th.delivery'))}</span><span>${esc(when)}${o.delivery_time ? ', ' + esc(o.delivery_time) : ''}</span></div><div class="grand"><span>${esc(T('th.toPay'))}</span><span>${money(o.total)}</span></div></div>
+    <p class="muted">${T('th.help', { телефон: telLink(s.phone) }, true)}</p>
+    <button type="button" class="btn btn-wide" data-close style="margin-top:16px">${esc(T('th.back'))}</button>`;
   renderTrackPill(o);
   if (o.status === 'delivered' || o.status === 'cancelled') stopTrackPoll();
 }
@@ -1499,7 +1718,7 @@ function renderTrackPill(o) {
   const last = store.get('dm_last_order', null), pill = $('#trackPill');
   if (!last || last.for_date < today()) { pill.hidden = true; return; }
   pill.hidden = false;
-  pill.innerHTML = `<span>Поръчка <b class="num">${esc(oid(last))}</b>${o ? ': ' + esc(STATUS[o.status].cust.toLocaleLowerCase('bg')) : ''}</span><span class="go">Виж</span>`;
+  pill.innerHTML = `<span>${T('th.pill', { код: `<b class="num">${esc(oid(last))}</b>` }, true)}${o ? ': ' + esc(T('st.' + o.status).toLocaleLowerCase('bg')) : ''}</span><span class="go">${esc(T('th.pillOpen'))}</span>`;
 }
 $('#trackPill').addEventListener('click', () => { const last = store.get('dm_last_order', null); if (last) showTracking(last.id, false); });
 
@@ -1515,6 +1734,7 @@ function selectTab(t) {
   if (t === 'image') renderImage();
   if (t === 'orders') loadOrders();
   if (t === 'settings') fillSettings();
+  if (t === 'texts') renderTexts();
   window.scrollTo({ top: 0 });
 }
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) selectTab(b.dataset.tab); });
@@ -1528,7 +1748,7 @@ const OAUTH = {
   google: ['Google', '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>'],
   apple: ['Apple', '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.6 1.3-.1 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.3 3-2.5 1-1.4 1.4-2.8 1.4-2.8s-2.4-1-2.4-4.2zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>'],
 };
-const authButtons = (list) => `<div class="auth-box">${list.map((k) => `<button type="button" class="btn-oauth ${k}" data-oauth="${k}">${OAUTH[k][1]}<span>Вход с ${OAUTH[k][0]}</span></button>`).join('')}</div>`;
+const authButtons = (list) => `<div class="auth-box">${list.map((k) => `<button type="button" class="btn-oauth ${k}" data-oauth="${k}">${OAUTH[k][1]}<span>${esc(T('au.with', { услуга: OAUTH[k][0] }))}</span></button>`).join('')}</div>`;
 async function goOAuth(provider) { try { await api.oauth(provider); } catch (e) { store.del('dm_resume'); toast(e.message, true); } }
 function readDraft(p) {
   const v = (k) => { const el = $(`#${p}-${k}`); return el ? el.value.trim() : ''; };
@@ -1539,14 +1759,14 @@ async function refreshAdminLink() {
   if (LIVE) { try { u = await api.user(); ok = !!u && await api.isAdmin(); } catch (e) {} }
   state.admin = ok; state.user = u; $('#footAdmin').hidden = !ok;
   const who = u ? (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || u.email || 'Профил' : '';
-  $('#acctLabel').textContent = u ? who.split(' ')[0] : 'Вход';
-  $('#acctBtn').setAttribute('aria-label', u ? `Профил: ${who}` : 'Вход');
+  $('#acctLabel').textContent = u ? who.split(' ')[0] : T('acct.signIn');
+  $('#acctBtn').setAttribute('aria-label', u ? `${T('au.profile')}: ${who}` : T('acct.signIn'));
 }
 // the header button: sign in (signed out) or the profile with "Изход" and, for staff, "Админ панел"
 let auMode = 'in';
 function setAuMode(m) {
   auMode = m; $$('[data-aumode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.aumode === m)));
-  $('#auBtn').textContent = m === 'up' ? 'Регистрирай се' : 'Влез';
+  $('#auBtn').textContent = T(m === 'up' ? 'au.signUp' : 'au.signIn');
   $('#au-pass').autocomplete = m === 'up' ? 'new-password' : 'current-password';
   $('#auPassHint').hidden = m !== 'up'; $('#auForgot').hidden = m === 'up'; $('#auErr').hidden = true; $('#auMsg').hidden = true;
 }
@@ -1559,55 +1779,55 @@ async function afterSignIn() {
     const sv = state.user && state.user.user_metadata && state.user.user_metadata.saved;
     if (sv) ['name', 'phone', 'company', 'address', 'note', 'eik'].forEach((k) => { const el = $('#co-' + k); if (el && !el.value && sv[k]) el.value = sv[k]; });
   }
-  toast(state.admin ? 'Влязохте. Админ панелът е в профила.' : 'Влязохте.');
+  toast(T(state.admin ? 'au.doneAdmin' : 'au.done'));
 }
 $('#acctBtn').addEventListener('click', () => showAuthSheet());
 async function showAuthSheet() {
   const u = state.user;
   $('#auOut').hidden = !!u; $('#auIn').hidden = !u; $('#auNew').hidden = true; $('#auErr').hidden = true; $('#auMsg').hidden = true; setAuMode(auMode);
-  $('#auTitle').textContent = u ? 'Профил' : 'Вход';
-  if (u) { $('#auWho').innerHTML = `Влезли сте като <b>${esc(u.email || 'клиент')}</b>.`; $('#auAdmin').hidden = !state.admin; }
+  $('#auTitle').textContent = T(u ? 'au.profile' : 'au.title');
+  if (u) { $('#auWho').innerHTML = T('au.who', { имейл: `<b>${esc(u.email || 'клиент')}</b>` }, true); $('#auAdmin').hidden = !state.admin; }
   else { const list = await providers(); $('#authBoxSheet').innerHTML = list.length ? authButtons(list) : ''; $('#auOr').hidden = !list.length; }
   openSheet('authSheet');
 }
 $('#authBoxSheet').addEventListener('click', (e) => { const b = e.target.closest('[data-oauth]'); if (b) goOAuth(b.dataset.oauth); });
-const AU_ERR = (m) => /invalid login/i.test(m) ? 'Грешен имейл или парола.'
-  : /not confirmed/i.test(m) ? 'Имейлът още не е потвърден. Отворете писмото от нас и натиснете връзката в него.'
-  : m === 'exists' || /already registered/i.test(m) ? 'Този имейл вече има профил. Изберете „Вход“.'
-  : /password/i.test(m) && /(6|8|short|least)/i.test(m) ? 'Паролата е твърде къса: поне 8 знака.'
-  : /rate limit|too many/i.test(m) ? 'Твърде много опити. Опитайте след малко.'
-  : /signups? not allowed|disabled/i.test(m) ? 'Регистрацията с имейл е изключена в момента.'
-  : /valid email|invalid.*email/i.test(m) ? 'Проверете имейла.' : m;
+const AU_ERR = (m) => /invalid login/i.test(m) ? T('au.errLogin')
+  : /not confirmed/i.test(m) ? T('au.errConfirm')
+  : m === 'exists' || /already registered/i.test(m) ? T('au.errExists')
+  : /password/i.test(m) && /(6|8|short|least)/i.test(m) ? T('au.errShort')
+  : /rate limit|too many/i.test(m) ? T('au.errMany')
+  : /signups? not allowed|disabled/i.test(m) ? T('au.errOff')
+  : /valid email|invalid.*email/i.test(m) ? T('au.errEmail') : m;
 $('#auForm').addEventListener('submit', async (e) => {
   e.preventDefault(); const btn = $('#auBtn'), er = $('#auErr'), msg = $('#auMsg'); er.hidden = true; msg.hidden = true;
   const email = $('#au-email').value.trim(), pass = $('#au-pass').value;
-  if (!/^\S+@\S+\.\S+$/.test(email)) { er.textContent = 'Напишете имейл.'; er.hidden = false; return; }
-  if (auMode === 'up' && pass.length < 8) { er.textContent = 'Паролата трябва да е поне 8 знака.'; er.hidden = false; return; }
+  if (!/^\S+@\S+\.\S+$/.test(email)) { er.textContent = T('au.needEmail'); er.hidden = false; return; }
+  if (auMode === 'up' && pass.length < 8) { er.textContent = T('au.need8'); er.hidden = false; return; }
   btn.disabled = true;
   try {
     if (!LIVE) throw new Error('В демо версията входът не работи.');
     if (auMode === 'up') {
       const inNow = await api.signUp(email, pass);
       if (inNow) await afterSignIn();
-      else { msg.textContent = `Изпратихме писмо до ${email}. Натиснете връзката в него, за да потвърдите профила.`; msg.hidden = false; }
+      else { msg.textContent = T('au.sent', { имейл: email }); msg.hidden = false; }
     } else { await api.signIn(email, pass); await afterSignIn(); }
   } catch (err) { er.textContent = AU_ERR(String(err.message)); er.hidden = false; }
   finally { btn.disabled = false; }
 });
 $('#auForgot').addEventListener('click', async () => {
   const email = $('#au-email').value.trim(), er = $('#auErr'), msg = $('#auMsg'); er.hidden = true; msg.hidden = true;
-  if (!/^\S+@\S+\.\S+$/.test(email)) { er.textContent = 'Напишете имейла си горе и натиснете пак.'; er.hidden = false; return; }
-  try { if (!LIVE) throw new Error('В демо версията това не работи.'); await api.resetPassword(email); msg.textContent = `Ако има профил с ${email}, ще получите писмо с връзка за нова парола.`; msg.hidden = false; }
+  if (!/^\S+@\S+\.\S+$/.test(email)) { er.textContent = T('au.needEmailTop'); er.hidden = false; return; }
+  try { if (!LIVE) throw new Error('В демо версията това не работи.'); await api.resetPassword(email); msg.textContent = T('au.resetSent', { имейл: email }); msg.hidden = false; }
   catch (err) { er.textContent = AU_ERR(String(err.message)); er.hidden = false; }
 });
-function askNewPassword() { $('#auOut').hidden = true; $('#auIn').hidden = true; $('#auNew').hidden = false; $('#auTitle').textContent = 'Нова парола'; openSheet('authSheet'); }
+function askNewPassword() { $('#auOut').hidden = true; $('#auIn').hidden = true; $('#auNew').hidden = false; $('#auTitle').textContent = T('au.newPass'); openSheet('authSheet'); }
 $('#auNewForm').addEventListener('submit', async (e) => {
   e.preventDefault(); const er = $('#auNewErr'), v = $('#au-new').value; er.hidden = true;
-  if (v.length < 8) { er.textContent = 'Поне 8 знака.'; er.hidden = false; return; }
-  try { await api.newPassword(v); closeSheet('authSheet'); await refreshAdminLink(); toast('Паролата е сменена. Влезли сте.'); }
+  if (v.length < 8) { er.textContent = T('au.need8short'); er.hidden = false; return; }
+  try { await api.newPassword(v); closeSheet('authSheet'); await refreshAdminLink(); toast(T('au.passChanged')); }
   catch (err) { er.textContent = AU_ERR(String(err.message)); er.hidden = false; }
 });
-$('#auOutBtn').addEventListener('click', async () => { await api.signOut(); await refreshAdminLink(); closeSheet('authSheet'); toast('Излязохте.'); });
+$('#auOutBtn').addEventListener('click', async () => { await api.signOut(); await refreshAdminLink(); closeSheet('authSheet'); toast(T('au.out')); });
 $('#auAdmin').addEventListener('click', () => closeSheet('authSheet'));
 $('#authBoxAdmin').addEventListener('click', (e) => { const b = e.target.closest('[data-oauth]'); if (b) { store.set('dm_resume', 'admin'); goOAuth(b.dataset.oauth); } });
 
@@ -1656,10 +1876,11 @@ function renderAdminDishes() {
   $('#admDishes').innerHTML = groups(all, !q).map((g) => `
     <div class="adm-cat">
       <h4>${esc(g.cat)} <small>${g.items.filter((d) => d.available).length} от ${g.items.length}</small></h4>
-      ${g.items.map((d) => `<div class="adm-dish${d.available ? '' : ' off'}">
+      ${g.items.map((d, i) => `<div class="adm-dish${d.available ? '' : ' off'}">
           <label class="switch"><input type="checkbox" id="av-${d.id}" data-toggle="${d.id}" ${d.available ? 'checked' : ''} aria-label="${esc(d.name)} в менюто"><span></span></label>
           <button type="button" class="info" data-edit="${d.id}">${d.photo ? `<img class="thumb" src="${esc(d.photo)}" alt="" loading="lazy">` : ''}<b>${esc(d.name)}</b><span>${[d.portion, money(d.price)].filter(Boolean).map(esc).join(', ')}</span></button>
           <button type="button" class="btn btn-ghost btn-sm" data-edit="${d.id}" aria-label="Промени ${esc(d.name)}">Промени</button>
+          ${q ? '<span></span>' : `<span class="mv"><button type="button" data-move="${d.id}" data-dir="-1" aria-label="${esc(d.name)} по-нагоре" ${i === 0 ? 'disabled' : ''}>▲</button><button type="button" data-move="${d.id}" data-dir="1" aria-label="${esc(d.name)} по-надолу" ${i === g.items.length - 1 ? 'disabled' : ''}>▼</button></span>`}
         </div>`).join('')}
       ${q ? '' : `<button type="button" class="btn btn-sm btn-ghost add-dish" data-new="${esc(g.cat)}">+ Добави в ${esc(g.cat.toLocaleLowerCase('bg'))}</button>`}
     </div>`).join('') || '<p class="muted">Няма такова ястие.</p>';
@@ -1679,7 +1900,21 @@ $('#admDishes').addEventListener('change', async (e) => {
   try { await api.setAvailable(d.id, on); }
   catch (err) { d.available = !on; box.checked = !on; box.closest('.adm-dish').classList.toggle('off', on); toast('Не се запази: ' + err.message, true); }
 });
+// ▲ ▼ : move a dish inside its category. The whole category is renumbered 10, 20, 30… and the changed ones saved.
+async function moveDish(id, dir) {
+  const d = dishById(id), list = state.dishes.filter((x) => x.category === d.category).sort(bySort);
+  const i = list.indexOf(d), j = i + dir; if (j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  const before = new Map(list.map((x) => [x.id, x.sort]));
+  list.forEach((x, k) => { x.sort = (k + 1) * 10; });
+  const changed = list.filter((x) => x.sort !== before.get(x.id));
+  renderAdminDishes();
+  const btn = $(`[data-move="${id}"][data-dir="${dir}"]`); if (btn && !btn.disabled) btn.focus({ preventScroll: true }); else { const o = $(`[data-move="${id}"]:not(:disabled)`); if (o) o.focus({ preventScroll: true }); }
+  try { await api.setSorts(changed.map((x) => ({ id: x.id, sort: x.sort }))); }
+  catch (err) { list.forEach((x) => { x.sort = before.get(x.id); }); renderAdminDishes(); toast('Редът не се запази: ' + err.message, true); }
+}
 $('#admDishes').addEventListener('click', (e) => {
+  const mv = e.target.closest('[data-move]'); if (mv) { moveDish(mv.dataset.move, Number(mv.dataset.dir)); return; }
   const ed = e.target.closest('[data-edit]'); if (ed) openDish(dishById(ed.dataset.edit));
   const nw = e.target.closest('[data-new]'); if (nw) openDish(null, nw.dataset.new);
 });
@@ -2239,13 +2474,89 @@ function fillSettings() {
   set('s-min', String(num(s.min_order)).replace('.', ',')); set('s-fee', String(num(s.delivery_fee)).replace('.', ',')); set('s-free', String(num(s.free_from)).replace('.', ','));
   set('s-slots', (s.slots || []).join('\n')); set('s-cars', (s.cars || []).join('\n')); set('s-cats', (s.categories || []).join('\n'));
   set('s-address', s.address); set('s-shophours', s.shop_hours); set('s-days', s.delivery_days); set('s-slogan', String(s.slogan || '').replace(/\\n/g, '\n'));
-  pendingLogo = undefined; pendingPhoto = undefined; paintPics();
+  pendingLogo = undefined; pendingPhoto = undefined; pendingVisit = undefined; pendingHero = [undefined, undefined, undefined]; paintPics();
 }
+let pendingVisit, pendingHero = [undefined, undefined, undefined];   // undefined = unchanged, '' = removed, { url, blob } = new
+function paintSitePics() {
+  const v = pendingVisit !== undefined ? (pendingVisit && pendingVisit.url) : S().visit_photo;
+  $('#s-visit-img').src = v || 'img/krem_supa.jpg';
+  const cur = S().hero_photos || [];
+  $('#s-hero').innerHTML = [0, 1, 2].map((i) => {
+    const src = pendingHero[i] !== undefined ? (pendingHero[i] && pendingHero[i].url) : cur[i];
+    return `<div class="hero-slot"><span class="dish-pic">${src ? `<img src="${esc(src)}" alt="">` : '<span>Няма</span>'}</span>
+      <label class="btn btn-sm" for="s-hero-${i}">Качи</label><input type="file" id="s-hero-${i}" data-hero="${i}" accept="image/*" class="file-in">
+      ${src ? `<button type="button" class="btn btn-sm btn-ghost" data-hero-clear="${i}">Махни</button>` : ''}</div>`;
+  }).join('');
+}
+$('#s-visit').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const url = await shrink(f, 1400, 'image/jpeg'); pendingVisit = { url, blob: await (await fetch(url)).blob() }; paintSitePics(); toast('Снимката е готова. Натиснете „Запази настройките“.'); }
+  catch (x) { toast(x.message, true); }
+});
+$('#s-visit-reset').addEventListener('click', () => { pendingVisit = ''; paintSitePics(); });
+$('#s-hero').addEventListener('change', async (e) => {
+  const inp = e.target.closest('[data-hero]'); if (!inp) return; const i = Number(inp.dataset.hero), f = inp.files[0]; inp.value = ''; if (!f) return;
+  try { const r = await shrinkBlob(f, 640); pendingHero[i] = { url: r.url, blob: r.blob }; paintSitePics(); toast('Снимката е готова. Натиснете „Запази настройките“.'); }
+  catch (x) { toast(x.message, true); }
+});
+$('#s-hero').addEventListener('click', (e) => { const b = e.target.closest('[data-hero-clear]'); if (b) { pendingHero[Number(b.dataset.heroClear)] = ''; paintSitePics(); } });
+async function savedPic(p, old) {   // a new picture goes to the photo folder (live) or stays a data URL (demo)
+  if (p === undefined) return old || '';
+  if (!p) return '';
+  return api.demo ? p.url : await api.uploadPhoto(p.blob);
+}
+/* texts tab: every customer text, grouped like the page; only changed ones are saved */
+const TX_GROUPS = ['Горе и начало', 'Меню и кошница', 'Доставка', 'Поръчка', 'Грешки при поръчка', 'Вход и профил', 'Потвърждение и проследяване', 'Или ела на място', 'Долу на страницата'];
+let txDraft = {};
+function txEntries() {
+  if (!pageTexts) collectPageTexts();
+  const all = [...Object.entries(TX).map(([k, [g, d]]) => ({ k, g, d })), ...pageTexts.map((p) => ({ k: p.key, g: p.group, d: p.def }))];
+  const seen = new Set(); return all.filter((e) => { const id = e.g + '\u0000' + e.d; if (seen.has(id)) return false; seen.add(id); return true; });   // the same words in one place: one field
+}
+function renderTexts() {
+  txDraft = { ...(S().texts || {}) };
+  paintTexts();
+}
+function paintTexts() {
+  const q = ($('#txSearch').value || '').trim().toLocaleLowerCase('bg');
+  const list = txEntries().filter((e) => !q || e.d.toLocaleLowerCase('bg').includes(q) || String(txDraft[e.k] || '').toLocaleLowerCase('bg').includes(q));
+  const changed = Object.keys(txDraft).filter((k) => String(txDraft[k] || '').trim()).length;
+  $('#txCount').textContent = `${plural(list.length, 'текст', 'текста')}${changed ? `, ${plural(changed, 'променен', 'променени')}` : ''}`;
+  $('#txList').innerHTML = TX_GROUPS.map((g) => {
+    const items = list.filter((e) => e.g === g); if (!items.length) return '';
+    return `<div class="panel tx-group"><h4>${esc(g)}</h4>${items.map((e) => {
+      const v = String(txDraft[e.k] || '').trim() ? txDraft[e.k] : e.d, ch = v !== e.d, id = 'tx-' + btoa(unescape(encodeURIComponent(e.k))).replace(/[^a-z0-9]/gi, '');
+      return `<div class="tx-item${ch ? ' changed' : ''}" data-tx="${esc(e.k)}"><label class="tx-def" for="${id}">${esc(e.d)}</label>
+        <textarea id="${id}" rows="${Math.min(4, Math.ceil(e.d.length / 60))}">${esc(v)}</textarea>
+        ${ch ? '<button type="button" class="linkish tx-reset" data-txreset>Върни първоначалния</button>' : ''}</div>`;
+    }).join('')}</div>`;
+  }).join('') || '<p class="muted">Няма такъв текст.</p>';
+}
+$('#txSearch').addEventListener('input', paintTexts);
+$('#txList').addEventListener('input', (e) => {
+  const it = e.target.closest('[data-tx]'); if (!it) return;
+  const k = it.dataset.tx, d = txDefault(k), v = e.target.value;
+  if (!v.trim() || v === d) delete txDraft[k]; else txDraft[k] = v;
+  it.classList.toggle('changed', !!txDraft[k]);
+});
+$('#txList').addEventListener('click', (e) => {
+  if (!e.target.closest('[data-txreset]')) return;
+  const it = e.target.closest('[data-tx]'); delete txDraft[it.dataset.tx]; paintTexts();
+});
+$('#textsForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const texts = {}; Object.entries(txDraft).forEach(([k, v]) => { if (String(v).trim()) texts[k] = String(v); });
+  const data = { ...S(), texts };
+  try { await api.saveSettings(data); state.settings = data; applyPageTexts(); paintTexts(); toast('Текстовете са запазени. Сайтът ги показва веднага.'); }
+  catch (err) { toast('Не се запазиха: ' + err.message, true); }
+});
+
 let pendingLogo, pendingPhoto;     // undefined = unchanged, '' = removed, data URL = new picture
 function paintPics() {
   const logo = pendingLogo !== undefined ? pendingLogo : S().logo, photo = pendingPhoto !== undefined ? pendingPhoto : S().photo;
   $('#s-logo-img').src = logo || DEFAULT_LOGO;
   $('#s-photo-img').hidden = !photo; $('#s-photo-none').hidden = !!photo; if (photo) $('#s-photo-img').src = photo;
+  paintSitePics();
 }
 function shrink(file, max, type) {   // keep pictures small: they are stored with the settings
   return new Promise((res, rej) => {
@@ -2271,7 +2582,12 @@ $('#settingsForm').addEventListener('submit', async (e) => {
     logo: pendingLogo !== undefined ? pendingLogo : (S().logo || ''), photo: pendingPhoto !== undefined ? pendingPhoto : (S().photo || '') };
   if (!data.phone) { toast('Телефонът за поръчки е задължителен: показва се навсякъде.', true); $('#s-phone').focus(); return; }
   if (!data.slots.length) data.slots = ['Възможно най-скоро'];
-  try { await api.saveSettings(data); state.settings = data; pendingLogo = undefined; pendingPhoto = undefined; $('#admBrand').textContent = data.name; refreshBadge(); toast('Настройките са запазени.'); }
+  try {
+    data.visit_photo = await savedPic(pendingVisit, S().visit_photo);
+    const cur = S().hero_photos || [];
+    data.hero_photos = await Promise.all([0, 1, 2].map((i) => savedPic(pendingHero[i], cur[i])));
+  } catch (err) { toast('Снимката не се качи: ' + err.message, true); return; }
+  try { await api.saveSettings(data); state.settings = data; pendingLogo = undefined; pendingPhoto = undefined; pendingVisit = undefined; pendingHero = [undefined, undefined, undefined]; heroKey = ''; $('#admBrand').textContent = data.name; refreshBadge(); toast('Настройките са запазени.'); }
   catch (err) { toast('Не се запазиха: ' + err.message, true); }
 });
 $('#resetDemo').addEventListener('click', async () => { api.reset(); seen = new Set(); store.del('dm_seen'); store.del('dm_last_order'); await refreshData(); fillSettings(); toast('Демото започва отначало с примерни ястия и поръчки.'); startOrderWatch(); });
@@ -2286,7 +2602,7 @@ async function refreshData() {
 }
 function route() {
   $$('.sheet:not([hidden])').forEach((el) => closeSheet(el.id));
-  const m = location.hash.match(/^#admin(?:\/(menu|image|orders|settings))?$/);   // #admin/orders opens that tab (link in the staff email)
+  const m = location.hash.match(/^#admin(?:\/(menu|image|orders|texts|settings))?$/);   // #admin/orders opens that tab (link in the staff email)
   if (!m) { leaveAdmin(); return; }
   if (m[1]) { tab = m[1]; store.set('dm_tab', m[1]); history.replaceState(null, '', location.pathname + location.search + '#admin'); }
   enterAdmin();
@@ -2294,7 +2610,7 @@ function route() {
 window.addEventListener('hashchange', route);
 (async function start() {
   try { await refreshData(); }
-  catch (e) { state.loaded = false; $('#menuTitle').textContent = 'Менюто не се зареди'; $('#menuNote').textContent = `Проверете връзката и опреснете страницата, или се обадете на ${S().phone}. (${e.message})`; }
+  catch (e) { state.loaded = false; $('#menuTitle').textContent = T('hero.loadFail'); $('#menuNote').textContent = `${T('hero.loadFailNote', { телефон: S().phone })} (${e.message})`; }
   const last = store.get('dm_last_order', null);
   if (last && last.for_date >= today()) { renderTrackPill(null); api.track(last.id).then(renderTrackPill).catch(() => {}); }
   const resume = store.get('dm_resume', null); store.del('dm_resume');
