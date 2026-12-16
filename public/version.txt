@@ -1,2 +1,2 @@
 Bahar Foods site
-version: 2026-12-16 admin: edit all texts (Текстове tab), replace site pictures, move dishes up/down
+version: 2026-12-16 order email: no empty circles for dishes without a photo (migration 006)
