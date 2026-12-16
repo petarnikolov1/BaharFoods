@@ -62,6 +62,15 @@ async def run(b, base, name, w, h, mobile):
     sw = await pg.evaluate("document.documentElement.scrollWidth"); check(sw <= w, f'no sideways scrolling (page {sw}px wide)')
     tops = await pg.evaluate("['#brandLogo','#themeBtn','#acctBtn','#callTop'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return Math.round(r.top + r.height / 2); })")
     check(max(tops) - min(tops) < 12, f'header on one line at {w}px {tops}')
+    nav = await pg.evaluate("""(() => { const h = document.querySelector('.nb-head'), f = document.querySelector('.site-foot');
+      const links = [...document.querySelectorAll('.nb-nav a')];
+      return { head: getComputedStyle(h).backgroundColor, foot: getComputedStyle(f).backgroundColor,
+        links: links.map(a => a.textContent), targets: links.every(a => document.querySelector(a.getAttribute('href'))),
+        shown: links.every(a => a.offsetWidth > 0), white: getComputedStyle(document.querySelector('#brandLogo')).filter.includes('invert'),
+        cols: document.querySelectorAll('.foot-grid > div').length, staff: !!document.querySelector('.site-foot a[href="#admin"]:not([hidden])') }; })()""")
+    check(nav['head'] == nav['foot'] and nav['head'] in ('rgb(47, 94, 52)', 'rgb(35, 64, 42)'), f'green top bar and footer {nav["head"]} {nav["foot"]}')
+    check(nav['links'] == ['Менюто днес', 'Доставка', 'Ела на място'] and nav['targets'] and nav['shown'], f'top links shown and lead to their sections {nav["links"]}')
+    check(nav['white'] and nav['cols'] == 4 and not nav['staff'], f'white logo, footer in 4 parts, no staff link for customers {nav}')
     pics = await pg.evaluate("[...document.querySelectorAll('#heroPics img')].map(i => [i.naturalWidth, Math.round(i.getBoundingClientRect().width), Math.round(i.getBoundingClientRect().height)])")
     pics = await pg.evaluate("[...document.querySelectorAll('#heroPics > img')].map(i => [i.naturalWidth, Math.round(i.getBoundingClientRect().width), Math.round(i.getBoundingClientRect().height)])")
     check(len(pics) == 3 and all(p[0] > 0 and abs(p[1] - p[2]) <= 1 for p in pics), f'three round photos load and are round {pics}')

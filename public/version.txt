@@ -1,2 +1,1 @@
-Bahar Foods site
-version: 2026-12-16 computer layout: menu sheet centred and straight, note not tilted
+2026-12-16 green top bar with links and green footer (design 2)

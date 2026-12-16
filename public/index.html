@@ -110,14 +110,30 @@ a{ color:var(--brand); }
 .empty-menu{ padding:28px 4px; display:grid; gap:10px; }
 
 /* ───── customer site: the notebook page (header, today's three dishes in circles, the menu, "или ела на място") ───── */
-#site{ --visit-bg:#EEEFEF; --paper:#F6F3EC; --paper-line:#E4DED2; --red:#B02A2A; --green:#2F5E34; --card-2:#FAF7F1; --dots:#D6CDC6;
+#site{ --hdr:#2F5E34; --visit-bg:#EEEFEF; --paper:#F6F3EC; --paper-line:#E4DED2; --red:#B02A2A; --green:#2F5E34; --card-2:#FAF7F1; --dots:#D6CDC6;
   background:var(--paper); background-image:repeating-linear-gradient(0deg, transparent 0 39px, var(--paper-line) 39px 40px); min-height:100vh; }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #site{ --paper:#171412; --paper-line:#241F1C; --red:#F2928A; --green:#86C08C; --card-2:#2A2422; --dots:#4A403C; --visit-bg:#211D1B; } }
-:root[data-theme="dark"] #site{ --paper:#171412; --paper-line:#241F1C; --red:#F2928A; --green:#86C08C; --card-2:#2A2422; --dots:#4A403C; --visit-bg:#211D1B; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #site{ --paper:#171412; --paper-line:#241F1C; --red:#F2928A; --green:#86C08C; --card-2:#2A2422; --dots:#4A403C; --visit-bg:#211D1B; --hdr:#23402A; } }
+:root[data-theme="dark"] #site{ --paper:#171412; --paper-line:#241F1C; --red:#F2928A; --green:#86C08C; --card-2:#2A2422; --dots:#4A403C; --visit-bg:#211D1B; --hdr:#23402A; }
 .nb-wrap{ width:100%; max-width:1120px; margin:0 auto; padding-left:max(18px, env(safe-area-inset-left,0px)); padding-right:max(18px, env(safe-area-inset-right,0px)); }
 .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 .hand{ font-family:"Pangolin","Comic Sans MS",cursive; font-weight:400; }
-.nb-head .nb-wrap{ display:flex; align-items:center; gap:12px 18px; flex-wrap:wrap; padding-block:18px 6px; }
+.nb-head{ background:var(--hdr); color:#FFFFFF; }
+.nb-head .nb-wrap{ display:flex; align-items:center; gap:12px 18px; flex-wrap:wrap; padding-block:12px; }
+.nb-head .nb-tag{ display:none; }
+.nb-nav{ display:flex; gap:28px; margin-left:10px; }
+.nb-nav a, .foot-nav a{ color:#F6F3EC; font-weight:600; text-decoration:none; border-bottom:2px solid transparent; padding:6px 0; white-space:nowrap; }
+.nb-nav a{ font-size:17px; }
+.nb-nav a:hover, .nb-nav a:focus-visible, .foot-nav a:hover, .foot-nav a:focus-visible{ border-bottom-color:#F2D68C; outline:none; }
+.nb-head .theme-btn, .nb-head .acct-btn{ background:transparent; color:#FFFFFF; border-color:rgba(255,255,255,.35); }
+.nb-head .theme-btn:focus-visible, .nb-head .acct-btn:focus-visible, .nb-head .nb-phone:focus-visible{ outline:3px solid #F2D68C; outline-offset:2px; }
+.nb-head .nb-phone{ background:#F6F3EC; color:#24211D; border-color:#F6F3EC; }
+.nb-head .nb-phone:hover{ background:#FFFFFF; color:#24211D; }
+.nb-logo.is-default, .foot-logo.is-default{ filter:brightness(0) invert(1); }   /* the black logo turns white on the green */
+.nb-logo.is-custom, .foot-logo.is-custom{ background:#F6F3EC; border-radius:50%; padding:6px; }
+@media (max-width:760px){   /* phones: the links get their own row under the bar */
+  .nb-nav{ order:10; width:100%; margin:0; gap:22px; padding-top:6px; border-top:1px solid rgba(255,255,255,.15); overflow-x:auto; scrollbar-width:none; }
+  .nb-nav a{ font-size:15px; }
+}
 .nb-logo{ width:76px; height:76px; object-fit:contain; flex:none; }
 /* dark mode: the black default logo turns white; a logo uploaded in the admin sits on a light round plate instead */
 .acct-btn{ display:flex; align-items:center; gap:8px; height:46px; padding:0 16px 0 12px; flex:none; border-radius:23px; border:2px solid var(--line); background:var(--plate); color:var(--ink); font:700 15px/1 var(--f-body); cursor:pointer; max-width:220px; }
@@ -208,9 +224,17 @@ a{ color:var(--brand); }
 .visit-text h2{ font:900 36px/1.1 var(--f-display); }
 .visit-text p{ font-size:18px; line-height:1.55; color:var(--ink-2); }
 .visit-text .visit-sign{ font-weight:700; color:var(--ink); }
-.site-foot{ background:var(--plate); border-top:1px solid var(--line); }
-.site-foot .nb-wrap{ padding-block:24px 120px; display:flex; flex-wrap:wrap; gap:10px 24px; color:var(--ink-2); font-size:15px; }
-.site-foot a{ color:var(--red); }
+.site-foot{ background:var(--hdr); color:#D5E3CF; }
+.foot-grid{ display:grid; grid-template-columns:auto repeat(3, minmax(0,1fr)); gap:48px; padding-block:48px 28px; font-size:16px; line-height:1.8; }
+.foot-logo{ width:96px; height:96px; object-fit:contain; }
+.foot-tag{ font:400 24px/1.2 "Pangolin",cursive; color:#E9F2E4; margin-top:6px; }
+.foot-h{ font:400 24px/1.2 "Pangolin",cursive; color:#F6F3EC; margin-bottom:10px; }
+.site-foot a{ color:#F6F3EC; }
+.foot-nav{ display:grid; justify-items:start; }
+.foot-nav a{ font-weight:400; padding:0; }
+.foot-base{ border-top:1px solid rgba(255,255,255,.2); padding-block:16px 120px; font-size:13px; color:#B9CDB2; }
+@media (min-width:700px){ .foot-base{ padding-bottom:28px; } }
+@media (max-width:760px){ .foot-grid{ grid-template-columns:minmax(0,1fr); gap:26px; padding-block:34px 22px; } }
 @media (max-width:560px){
   .nb-logo{ width:60px; height:60px; }
   .nb-tag{ font-size:19px; }
@@ -528,6 +552,7 @@ body.editing #site{ padding-top:58px; }
       <img class="nb-logo" id="brandLogo" alt="" hidden>
       <h1 class="sr-only" id="brandName">…</h1>
       <p class="nb-tag" id="brandTag"></p>
+      <nav class="nb-nav" aria-label="Навигация"><a href="#menu">Менюто днес</a><a href="#terms">Доставка</a><a href="#visit">Ела на място</a></nav>
       <button type="button" class="theme-btn" id="themeBtn" aria-label="Тъмен режим" aria-pressed="false">
         <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
         <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8" stroke-width="2" stroke-linecap="round"/></svg>
@@ -559,7 +584,7 @@ body.editing #site{ padding-top:58px; }
         <dl id="termsList"></dl>
       </div>
     </section>
-    <section class="visit" aria-labelledby="visitH">
+    <section class="visit" id="visit" aria-labelledby="visitH">
       <div class="visit-in">
         <img class="visit-pic" id="visitPic" src="img/krem_supa.jpg" alt="Крем супа с крутони в купичка за вкъщи" loading="lazy" width="1100" height="1363">
         <div class="visit-text">
@@ -570,14 +595,18 @@ body.editing #site{ padding-top:58px; }
       </div>
     </section>
   </main>
-  <footer class="site-foot"><div class="nb-wrap">
-    <span id="footName"></span>
-    <a class="num" id="footPhone" href="#"></a>
-    <span id="footAddr"></span>
-    <a href="https://www.instagram.com/bahar.foods1/" target="_blank" rel="noopener">Instagram @bahar.foods1</a>
-    <a id="viberLink" href="#" target="_blank" rel="noopener" hidden>Дневното меню във Viber</a>
-    <a href="#admin" id="footAdmin" hidden>Админ</a>
-  </div></footer>
+  <footer class="site-foot">
+    <div class="nb-wrap foot-grid">
+      <div class="foot-brand"><img class="foot-logo" id="footLogo" alt="" hidden><p class="foot-tag" id="footTag" data-tx-skip></p></div>
+      <div><h2 class="foot-h">Ела на място</h2><p id="footAddr" data-tx-skip></p><p id="footHours" data-tx-skip></p></div>
+      <div><h2 class="foot-h">Поръчай</h2><p><a class="num" id="footPhone" href="#" data-tx-skip></a></p><p id="footDays" data-tx-skip></p>
+        <p><a id="viberLink" href="#" target="_blank" rel="noopener" hidden>Дневното меню във Viber</a></p></div>
+      <div><h2 class="foot-h">Разгледай</h2>
+        <nav class="foot-nav" aria-label="Долна навигация"><a href="#menu">Менюто днес</a><a href="#terms">Доставка</a><a href="#visit">Ела на място</a>
+          <a href="https://www.instagram.com/bahar.foods1/" target="_blank" rel="noopener">Instagram @bahar.foods1</a><a href="#admin" id="footAdmin" hidden>Админ</a></nav></div>
+    </div>
+    <div class="nb-wrap foot-base"><span id="footName" data-tx-skip></span></div>
+  </footer>
   <div class="basket-bar" id="basketBar" hidden>
     <div class="wrap">
       <p class="basket-title">Вашата поръчка</p>
@@ -1095,6 +1124,9 @@ const TX = {
   'au.needEmailTop': ['Вход и профил', 'Напишете имейла си горе и натиснете пак.'],
   'au.need8': ['Вход и профил', 'Паролата трябва да е поне 8 знака.'],
   'au.need8short': ['Вход и профил', 'Поне 8 знака.'],
+  'foot.hours': ['Долу на страницата', 'всеки ден {работно време}'],
+  'foot.days': ['Долу на страницата', 'доставка: {дни}'],
+  'foot.copy': ['Долу на страницата', '© {име}, София'],
   'visit.text': ['Или ела на място', '{адрес}, всеки ден {работно време}. Седни на топло, хапни от днешните тави или вземи за вкъщи.'],
 };
 const txOver = (k) => { let o = {}; try { o = (state.settings && state.settings.texts) || {}; } catch (e) { /* before the settings exist */ } return typeof o[k] === 'string' && o[k].trim() ? o[k] : null; };
@@ -1519,7 +1551,11 @@ function renderSite() {
   const vp = S().visit_photo || 'img/krem_supa.jpg'; if ($('#visitPic').getAttribute('src') !== vp) $('#visitPic').src = vp;
   applyPageTexts(); paintThemeBtn();
   $('#visitSign').textContent = s.tagline || ''; $('#visitSign').hidden = !s.tagline;
-  $('#footName').textContent = '© ' + s.name; $('#footAddr').textContent = s.address || ''; $('#footAddr').hidden = !s.address; $('#footPhone').textContent = s.phone; $('#footPhone').href = telHref(s.phone);
+  $('#footName').textContent = T('foot.copy', { име: s.name }); $('#footAddr').textContent = s.address || ''; $('#footAddr').hidden = !s.address; $('#footPhone').textContent = s.phone; $('#footPhone').href = telHref(s.phone);
+  $('#footHours').textContent = s.shop_hours ? T('foot.hours', { 'работно време': s.shop_hours }) : ''; $('#footHours').hidden = !s.shop_hours;
+  $('#footDays').textContent = s.delivery_days ? T('foot.days', { дни: s.delivery_days }) : ''; $('#footDays').hidden = !s.delivery_days;
+  $('#footTag').textContent = s.tagline || ''; $('#footTag').hidden = !s.tagline;
+  const fl = $('#footLogo'); fl.hidden = !logo; if (logo) { fl.src = logo; fl.classList.toggle('is-default', logo === DEFAULT_LOGO); fl.classList.toggle('is-custom', logo !== DEFAULT_LOGO); }
   const vl = $('#viberLink'); vl.hidden = !s.viber; if (s.viber) vl.href = s.viber;
 
   const date = $('#menuDate'), title = $('#menuTitle'), note = $('#menuNote'), go = $('#heroGo');
