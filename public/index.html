@@ -214,6 +214,7 @@ a{ color:var(--brand); }
 .terms-card{ background:var(--plate); border-radius:8px; padding:24px 30px; box-shadow:0 10px 30px rgba(60,40,20,.06); }
 .terms h3{ font:400 32px/1.1 "Pangolin",cursive; color:var(--red); margin-bottom:12px; }
 .terms dl{ margin:0; display:grid; grid-template-columns:max-content minmax(0,1fr); gap:8px 18px; }
+.terms .term{ display:contents; }
 .terms dt{ color:var(--ink-2); font-weight:600; }
 .terms dd{ margin:0; font-weight:600; }
 @media (max-width:480px){ .terms dl{ grid-template-columns:minmax(0,1fr); gap:0; } .terms dd{ margin-bottom:10px; } }
@@ -286,12 +287,19 @@ a{ color:var(--brand); }
   .rows{ columns:1; }
   #tray .qty{ width:108px; }
   #tray .qty button{ width:36px; height:36px; }
-  #terms.terms{ margin-top:0; padding:16px 48px 48px; }
-  .terms-card{ background:none; box-shadow:none; padding:16px 0 0; border-top:2px dashed var(--line); border-radius:0; }
-  .terms h3{ display:none; }
-  .terms dl{ display:flex; flex-wrap:wrap; gap:6px 22px; }
-  .terms dt{ font-weight:400; } .terms dt::after{ content:":"; }
-  .terms dd{ font-weight:600; margin-right:10px; }
+  /* delivery terms: a ruled index card taped under the sheet, straight */
+  #terms.terms{ margin-top:56px; padding:0 0 64px; }
+  #terms .terms-card{ position:relative; width:min(720px, 100%); margin:0 auto; border-radius:2px; padding:30px 40px 30px 76px;
+    background:linear-gradient(90deg, transparent 52px, rgba(176,42,42,.45) 52px 54px, transparent 54px),
+      repeating-linear-gradient(transparent 0 33px, var(--line) 33px 34px) 0 76px / 100% calc(100% - 76px) no-repeat, var(--plate);
+    box-shadow:0 18px 40px rgba(60,40,20,.14); }
+  #terms .terms-card::before{ content:""; position:absolute; top:-16px; left:50%; width:120px; height:30px; margin-left:-60px; background:rgba(242,214,140,.8); transform:rotate(-3deg); pointer-events:none; }
+  #terms h3{ font-size:36px; line-height:46px; margin:0 0 0; }
+  #terms dl{ display:block; }
+  #terms .term{ display:grid; grid-template-columns:170px minmax(0,1fr); gap:0 16px; align-items:baseline; }
+  #terms dt{ font-weight:400; font-size:15px; line-height:34px; }
+  #terms dd{ font-weight:700; font-size:18px; line-height:34px; }
+  @media (max-width:1319px){ #terms .terms-card{ padding-right:24px; padding-left:70px; } #terms .term{ grid-template-columns:118px minmax(0,1fr); gap:0 10px; } #terms dd{ font-size:16px; } #terms dt{ font-size:14px; } }
   /* the basket: a yellow note stuck at the side */
   #basketBar.basket-bar{ left:auto; right:28px; bottom:28px; top:auto; width:230px; transform:none; border-radius:2px; background:#FFF6C9; color:#24211D;
     box-shadow:0 14px 30px rgba(60,40,20,.22); animation:none; }
@@ -1657,7 +1665,7 @@ function renderTerms() {
   if (num(s.min_order) > 0) rows.push([T('terms.min'), money(s.min_order)]);
   rows.push([T('terms.pay'), T('terms.payText')]);
   rows.push([T('terms.until'), T('terms.untilText', { час: s.order_until || '14:00' })]);
-  $('#termsList').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  $('#termsList').innerHTML = rows.map(([k, v]) => `<div class="term"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('#terms').hidden = !state.loaded;
 }
 

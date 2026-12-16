@@ -124,6 +124,8 @@ async def run(b, base, name, w, h, mobile):
         sheet = await pg.evaluate('''(() => { const m = document.querySelector('#menu'), r = m.getBoundingClientRect(), n = document.querySelector('#basketBar').getBoundingClientRect();
             const tilted = [m, document.querySelector('#terms'), document.querySelector('#basketBar')].filter(e => getComputedStyle(e).transform !== 'none');
             return { top: getComputedStyle(m).borderTopWidth, centred: Math.abs(r.left - (innerWidth - r.right)) <= 2, clear: r.right <= n.left - 8, tilted: tilted.map(e => e.id) }; })()''')
+        note = await pg.evaluate("""[...document.querySelectorAll('#terms .term')].map(r => [r.querySelector('dt').getBoundingClientRect().top, r.querySelector('dd').getBoundingClientRect().height])""")
+        check(len(note) == 4 and all(round(d) <= 36 for _, d in note) and getattr(note, '__len__'), f'delivery note: 4 lines, each on one ruled row {note}')
         check(sheet['top'] == '10px' and sheet['centred'] and sheet['clear'] and not sheet['tilted'], f'menu sheet is centred, straight and clear of the note {sheet}')
     if w < 1100:
         check(await pg.is_hidden('.basket-title') and await pg.is_hidden('#menuCall'), 'phones keep their layout (no note title, no sheet header)')
