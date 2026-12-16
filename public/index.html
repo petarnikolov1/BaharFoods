@@ -1343,6 +1343,7 @@ function orderFields(p, given) {
       <div class="fields">
         <div class="field"><label for="${p}-name">Име</label><input id="${p}-name" autocomplete="name" value="${esc(saved.name || '')}"><span class="err" hidden>Напишете име</span></div>
         <div class="field"><label for="${p}-phone">Телефон</label><input id="${p}-phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(saved.phone || '')}"><span class="err" hidden>Напишете телефон, за да можем да ви се обадим</span></div>
+        <div class="field"><label for="${p}-email">Имейл <small>по желание, за потвърждение</small></label><input id="${p}-email" type="email" inputmode="email" autocomplete="email" value="${esc(saved.email || '')}"><span class="err" hidden>Проверете имейла</span></div>
         <div class="field wide"><label for="${p}-company">Фирма или офис <small>по желание</small></label><input id="${p}-company" autocomplete="organization" value="${esc(saved.company || '')}"></div>
         <div class="field wide"><label for="${p}-address">Адрес за доставка</label><input id="${p}-address" autocomplete="street-address" placeholder="ул. Граф Игнатиев 10, ет. 3, офис 5" value="${esc(saved.address || '')}"><span class="err" hidden>Напишете адреса с етаж и офис</span></div>
       </div>
@@ -1363,13 +1364,14 @@ function wireOrderFields(p) {
 }
 function readOrderFields(p) {
   const v = (k) => ($(`#${p}-${k}`).value || '').trim();
-  const c = { name: v('name'), phone: v('phone'), company: v('company'), address: v('address'), note: v('note'),
+  const c = { name: v('name'), phone: v('phone'), email: v('email'), company: v('company'), address: v('address'), note: v('note'),
     time: ($(`input[name="${p}-time"]:checked`) || {}).value || '', invoice: $(`#${p}-invoice`).checked, eik: v('eik') };
   const pay = ($(`input[name="${p}-pay"]:checked`) || {}).value || 'cash';
   const bad = [];
   if (!c.name) bad.push('name');
   if (c.phone.replace(/\D/g, '').length < 6) bad.push('phone');
   if (!c.address) bad.push('address');
+  if (c.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email)) bad.push('email');
   bad.forEach((k) => { const f = $(`#${p}-${k}`).closest('.field'); f.classList.add('is-bad'); const er = f.querySelector('.err'); if (er) er.hidden = false; });
   if (bad.length) $(`#${p}-${bad[0]}`).focus();
   return { c, pay, ok: !bad.length };
@@ -1400,6 +1402,7 @@ async function openCheckout() {
   const u = await api.user().catch(() => null), fromLogin = u && u.user_metadata && u.user_metadata.saved;
   const draft = store.get('dm_draft', null); store.del('dm_draft');   // what was typed before going to Google / Apple
   $('#coFields').innerHTML = orderFields('co', { ...(fromLogin || {}), ...(draft || {}) }); wireOrderFields('co');
+  if (u && u.email && !$('#co-email').value) $('#co-email').value = u.email;
   if (u && !$('#co-name').value) $('#co-name').value = (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || '';
   $('#co-remember').checked = store.get('dm_remember', true);
   $('#coPhone').textContent = S().phone; $('#coErr').hidden = true;
@@ -1431,7 +1434,7 @@ $('#coLines').addEventListener('click', (e) => {
 $('#coForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const { c, pay, ok } = readOrderFields('co'); if (!ok) return;
-  const u = await api.user().catch(() => null); if (u && u.email) c.email = u.email;
+  const u = await api.user().catch(() => null); if (u && u.email && !c.email) c.email = u.email;
   const btn = $('#coSend'), label = btn.textContent, errBox = $('#coErr'); errBox.hidden = true;
   btn.disabled = true; btn.textContent = 'Изпращане…';
   try {
@@ -1521,7 +1524,7 @@ const authButtons = (list) => `<div class="auth-box">${list.map((k) => `<button 
 async function goOAuth(provider) { try { await api.oauth(provider); } catch (e) { store.del('dm_resume'); toast(e.message, true); } }
 function readDraft(p) {
   const v = (k) => { const el = $(`#${p}-${k}`); return el ? el.value.trim() : ''; };
-  return { name: v('name'), phone: v('phone'), company: v('company'), address: v('address'), note: v('note'), eik: v('eik'), invoice: !!($(`#${p}-invoice`) || {}).checked };
+  return { name: v('name'), phone: v('phone'), email: v('email'), company: v('company'), address: v('address'), note: v('note'), eik: v('eik'), invoice: !!($(`#${p}-invoice`) || {}).checked };
 }
 async function refreshAdminLink() {
   let ok = false, u = null;

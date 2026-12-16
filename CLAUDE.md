@@ -38,7 +38,7 @@ puts it live, and asks before touching the database.
 5. **Report** in one or two lines with the commit link `https://github.com/petarnikolov1/BaharFoods/commit/<sha>`.
 
 ## Never
-- Never commit emails, passwords, the database password, the secret/service-role key, or Telegram tokens.
+- Never commit emails, passwords, the database password, the secret/service-role key, Telegram tokens or the Brevo API key.
   **The repo is public.**
 - Staff logins: add an email with `execute_sql`:
   `insert into public.admin_emails (email) values ('…') on conflict do nothing;` (delete the row to remove someone).
@@ -46,6 +46,11 @@ puts it live, and asks before touching the database.
   Never put staff emails in a migration file.
 - Dishes, prices, today's menu, settings, logo and orders are the restaurant's live data, changed in the admin.
   Don't overwrite them from migrations, and never delete orders or dishes in bulk unless the owner says so.
+
+## Order emails (migration 003)
+Every new order sends an email to the customer (if the order has an email) and to every staff email, through Brevo.
+It is off until `public.private_config` has `brevo_api_key` and `mail_from` (the sender verified in Brevo). The owner
+puts the key in himself in Supabase › SQL Editor; never in a file or the chat. Optional: `mail_from_name`, `site_url`.
 
 ## Security report: expected findings
 `get_advisors` (security) always lists these on purpose; don't "fix" them:
