@@ -244,10 +244,29 @@ a{ color:var(--brand); }
 .hero-cta{ display:flex; flex-wrap:wrap; gap:10px; }
 .btn-big{ min-height:54px; padding:0 28px; font-size:17px; border-radius:14px; }
 .hero-pics{ position:relative; width:100%; max-width:520px; justify-self:center; aspect-ratio:1.12 / 1; }
-.hero-pics > img{ position:absolute; height:auto; aspect-ratio:1; object-fit:cover; border-radius:50%; border:clamp(6px,1.6vw,10px) solid var(--plate); box-shadow:0 10px 30px rgba(60,40,20,.18); background:var(--card-2); }
-.hero-pics > img:nth-child(1){ left:2%; top:0; width:60%; z-index:2; }
-.hero-pics > img:nth-child(2){ right:0; top:12%; width:44%; }
-.hero-pics > img:nth-child(3){ left:40%; bottom:0; width:40%; }
+.hero-pics > .hp{ position:absolute; display:block; margin:0; padding:0; height:auto; aspect-ratio:1; overflow:hidden; border-radius:50%; border:clamp(6px,1.6vw,10px) solid var(--plate);
+  box-shadow:0 10px 30px rgba(60,40,20,.18); background:var(--card-2); cursor:pointer; color:inherit; font:inherit; }
+.hp img{ display:block; width:100%; height:100%; object-fit:cover; }
+.hp:focus-visible{ outline:3px solid var(--brand); outline-offset:3px; }
+.hero-pics > .hp:nth-child(1){ left:2%; top:0; width:60%; z-index:2; }
+.hero-pics > .hp:nth-child(2){ right:0; top:12%; width:44%; }
+.hero-pics > .hp:nth-child(3){ left:40%; bottom:0; width:40%; }
+/* the dish's name, in light text over the photo once the circles have opened into cards */
+.hp-name{ position:absolute; left:0; right:0; bottom:0; padding:36px 16px 14px; background:linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.66)); color:#FFFFFF; text-align:left;
+  font:600 18px/1.25 var(--f-body); text-shadow:0 1px 3px rgba(0,0,0,.5); opacity:0; transition:opacity .4s ease; pointer-events:none; }
+.hp-name::after{ content:"\00a0+"; font-weight:800; color:#B7DEA5; }
+@media (max-width:760px){   /* phones: the three circles turn and open into three cards, biggest on top (hero animation) */
+  .hero-pics.is-cards{ aspect-ratio:auto; height:auto !important; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .hero-pics.is-cards > .hp{ position:relative; left:auto; right:auto; top:auto; bottom:auto; aspect-ratio:4 / 3; border-radius:18px; z-index:auto; }
+  .hero-pics.is-cards > .hp:nth-child(1){ width:100%; } .hero-pics.is-cards > .hp:nth-child(2){ width:88%; } .hero-pics.is-cards > .hp:nth-child(3){ width:76%; }
+  .hero-pics.is-cards .hp-name{ opacity:1; }
+  .hero-pics.is-cards .hero-stamp{ display:none; }
+}
+/* a dish ordered from a hero photo: its row glows and a "+1" floats up from the count */
+@keyframes row-glow{ 0%,35%{ background:var(--brand-tint); box-shadow:0 0 0 2px var(--brand); } 100%{ background:transparent; box-shadow:0 0 0 0 transparent; } }
+.just-added{ animation:row-glow 1.6s ease-out; border-radius:14px; }
+.qty output.pop{ animation:bump .5s ease; display:inline-block; }
+.plus-one{ position:fixed; z-index:60; pointer-events:none; font:800 22px/1 var(--f-body); color:var(--brand); text-shadow:0 1px 0 var(--plate); }
 /* the logo as a round stamp where the three photos meet (design В2: 34% of the group's width) */
 .hero-stamp{ position:absolute; left:39%; top:37%; width:34%; aspect-ratio:1; z-index:3; border-radius:50%; background:#FFFDF7;
   border:3px dashed var(--green); box-shadow:0 10px 30px rgba(60,40,20,.22); display:grid; place-items:center; transform:rotate(-10deg); }
@@ -686,7 +705,7 @@ body.editing #site{ padding-top:58px; }
         <div class="hero-cta"><a class="btn btn-primary btn-big" id="heroGo" href="#menu" data-tx-skip>Поръчай обяд</a></div>
         <button type="button" class="track-pill" id="trackPill" hidden></button>
       </div>
-      <div class="hero-pics" id="heroPics" aria-hidden="true"></div>
+      <div class="hero-pics" id="heroPics"></div>
     </section>
     <section class="menu nb-wrap" id="menu" hidden aria-labelledby="menuH">
       <div class="menu-head"><h2 class="menu-h" id="menuH" data-tx-skip>Днешното меню</h2><p class="menu-call" id="menuCall" data-tx-skip></p></div>
@@ -1117,6 +1136,7 @@ const TX = {
   'hero.lede': ['Горе и начало', 'Всеки ден менюто е различно. Едно остава същото: истинският домашен вкус, пресните съставки и любовта, с която готвим на {адрес}.'],
   'hero.days': ['Горе и начало', 'Доставка: {дни}'],
   'hero.go': ['Горе и начало', 'Поръчай обяд'],
+  'hero.picAdd': ['Горе и начало', 'Добави {ястие} в поръчката'],
   'hero.goLate': ['Горе и начало', 'Виж менюто'],
   'hero.call': ['Горе и начало', 'Обади се: {телефон}'],
   'hero.today': ['Горе и начало', 'Днес готвим'],
@@ -1715,7 +1735,7 @@ function heroPicks(st) {
   const withPic = st.why === 'stale' ? [] : onMenu().filter((d) => d.photo).sort(bySort), pick = [];
   ['Основни', 'Супи', 'Салати'].forEach((c) => { const d = withPic.find((x) => x.category === c && !pick.includes(x)); if (d) pick.push(d); });
   withPic.forEach((d) => { if (pick.length < 3 && !pick.includes(d)) pick.push(d); });
-  const out = pick.slice(0, 3).map((d) => [d.photo, d.name]);
+  const out = pick.slice(0, 3).map((d) => [d.photo, d.name, d.id]);
   const own = (S().hero_photos || []).filter(Boolean).map((u) => [u, S().name]);   // pictures chosen in Настройки come first
   [...own, ...HERO_FALLBACK].forEach((f) => { if (out.length < 3 && !out.some((o) => o[0] === f[0])) out.push(f); });
   return out;
@@ -1724,9 +1744,84 @@ let heroKey = '';
 function renderHeroPics(st) {
   const picks = heroPicks(st), logo = logoSrc(), key = picks.map((p) => p[0]).join('|') + '|' + (logo || '').length;
   if (key === heroKey) return; heroKey = key;
-  $('#heroPics').innerHTML = picks.map(([src, name], i) => `<img src="${esc(src)}" alt="${esc(name)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="600" height="600">`).join('')
-    + (logo ? `<span class="hero-stamp"><img src="${esc(logo)}" alt=""></span>` : '');
+  const menu = onMenu();
+  $('#heroPics').innerHTML = picks.map(([src, name, id], i) => {
+    const d = id ? dishById(id) : menu.find((x) => x.name === name), did = d ? d.id : '';
+    const label = d ? T('hero.picAdd', { ястие: d.name }) : T('hero.goLate');
+    return `<button type="button" class="hp" data-dish-id="${esc(did)}" aria-label="${esc(label)}"><img src="${esc(src)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="600" height="600">`
+      + (d ? `<span class="hp-name" aria-hidden="true">${esc(d.name)}</span>` : '') + `</button>`;
+  }).join('') + (logo ? `<span class="hero-stamp" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : '');
+  heroCardsArm();
 }
+/* phones: when the three circles come into view they turn around their middle (biggest to the top, middle one in the middle,
+   smallest at the bottom), then open into cards that show the whole photo with the dish's name. Once per visit. */
+const PHONE = matchMedia('(max-width:760px)'), CALM = matchMedia('(prefers-reduced-motion: reduce)');
+let heroOpened = false, heroIO = null;
+function heroCardsArm() {
+  const box = $('#heroPics');
+  if (heroOpened) { box.classList.add('is-cards'); return; }
+  if (heroIO) heroIO.disconnect();
+  if (!('IntersectionObserver' in window)) return;
+  heroIO = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && PHONE.matches && !heroOpened) { heroIO.disconnect(); setTimeout(heroCardsOpen, 600); } }, { threshold: 0.55 });
+  heroIO.observe(box);
+}
+async function heroCardsOpen() {
+  const box = $('#heroPics'), items = $$('.hp', box), stamp = $('.hero-stamp', box);
+  if (heroOpened || items.length < 3 || !PHONE.matches) return;
+  const vr = box.getBoundingClientRect();   // only while it is really on screen and no window is open, so nothing jumps under the reader
+  if (document.body.classList.contains('locked') || vr.bottom < 40 || vr.top > innerHeight - 40) { heroCardsArm(); return; }
+  heroOpened = true;
+  if (CALM.matches || !box.animate) { box.classList.add('is-cards'); return; }
+  const B = box.getBoundingClientRect(), W = box.clientWidth, gap = 14, H0 = box.offsetHeight;
+  const start = items.map((el) => { const r = el.getBoundingClientRect(); return { x: r.left - B.left - box.clientLeft, y: r.top - B.top - box.clientTop, w: r.width, h: r.height }; });
+  let y = 0; const fin = [1, 0.88, 0.76].map((f) => { const w = W * f, h = w * 0.75, o = { x: (W - w) / 2, y, w, h }; y += h + gap; return o; }); const H = y - gap;
+  const mid = start.map((s, i) => ({ x: (W - s.w) / 2, y: fin[i].y + (fin[i].h - s.h) / 2, w: s.w, h: s.h }));
+  const px = (o) => ({ left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px' });
+  items.forEach((el, i) => Object.assign(el.style, px(start[i]), { right: 'auto', bottom: 'auto', aspectRatio: 'auto' }));
+  box.style.height = H0 + 'px';
+  // 1 · the circles travel clockwise around the group's middle, each plate turning once, to their places in one column
+  const c0 = [W / 2, H0 / 2], c1 = [W / 2, H / 2], steps = 12;
+  const arc = (s, e) => {
+    const sc = [s.x + s.w / 2 - c0[0], s.y + s.h / 2 - c0[1]], ec = [e.x + e.w / 2 - c1[0], e.y + e.h / 2 - c1[1]];
+    const a0 = Math.atan2(sc[1], sc[0]), r0 = Math.hypot(...sc), r1 = Math.hypot(...ec);
+    let a1 = r1 < 1 ? a0 + Math.PI / 2 : Math.atan2(ec[1], ec[0]); while (a1 < a0) a1 += 2 * Math.PI;
+    return Array.from({ length: steps + 1 }, (_, k) => {
+      const p = k / steps, q = p * p * (3 - 2 * p), c = [c0[0] + (c1[0] - c0[0]) * q, c0[1] + (c1[1] - c0[1]) * q], a = a0 + (a1 - a0) * q, r = r0 + (r1 - r0) * q;
+      return { left: (c[0] + r * Math.cos(a) - s.w / 2) + 'px', top: (c[1] + r * Math.sin(a) - s.h / 2) + 'px', transform: `rotate(${360 * q}deg)` };
+    });
+  };
+  if (stamp) stamp.animate([{ opacity: 1, transform: 'rotate(-10deg) scale(1)' }, { opacity: 0, transform: 'rotate(80deg) scale(.4)' }], { duration: 500, easing: 'ease-in', fill: 'forwards' });
+  box.animate([{ height: H0 + 'px' }, { height: H + 'px' }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
+  await Promise.all(items.map((el, i) => el.animate(arc(start[i], mid[i]), { duration: 900, fill: 'forwards' }).finished));
+  // 2 · each circle opens into a card that shows the whole photo
+  await Promise.all(items.map((el, i) => el.animate([{ ...px(mid[i]), borderRadius: '50%' }, { ...px(fin[i]), borderRadius: '18px' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).finished));
+  box.classList.add('is-cards');
+  items.forEach((el) => { el.getAnimations().forEach((a) => a.cancel()); el.removeAttribute('style'); });
+  box.getAnimations().forEach((a) => a.cancel()); box.style.height = '';
+  if (stamp) stamp.getAnimations().forEach((a) => a.cancel());
+}
+// a hero photo: go down to that dish in the menu and put one portion in the order, with a small "+1"
+$('#heroPics').addEventListener('click', (e) => {
+  const b = e.target.closest('.hp'); if (!b) return;
+  const id = b.dataset.dishId, row = id && $(`[data-dish="${id}"]`, $('#tray'));
+  if (!row) { $('#menu').scrollIntoView({ behavior: CALM.matches ? 'auto' : 'smooth', block: 'start' }); return; }
+  row.scrollIntoView({ behavior: CALM.matches ? 'auto' : 'smooth', block: 'center' });
+  setTimeout(() => {
+    const r = $(`[data-dish="${id}"]`, $('#tray')), add = r && r.querySelector('[data-add]:not([disabled])');
+    if (!add) { if (r) { r.classList.remove('just-added'); void r.offsetWidth; r.classList.add('just-added'); } return; }
+    add.click();
+    const n = $(`[data-dish="${id}"]`, $('#tray')); if (!n) return;
+    n.classList.add('just-added');
+    const out = n.querySelector('.qty output'); if (!out) return;
+    out.classList.add('pop');
+    if (CALM.matches) return;
+    const rr = out.getBoundingClientRect(), f = document.createElement('span');
+    f.className = 'plus-one'; f.textContent = '+1'; f.setAttribute('aria-hidden', 'true');
+    Object.assign(f.style, { left: (rr.left + rr.width / 2 - 14) + 'px', top: (rr.top - 6) + 'px' });
+    document.body.appendChild(f);
+    f.animate([{ transform: 'translateY(0) scale(.8)', opacity: 0 }, { transform: 'translateY(-14px) scale(1.15)', opacity: 1, offset: .25 }, { transform: 'translateY(-46px) scale(1)', opacity: 0 }], { duration: 950, easing: 'ease-out' }).finished.then(() => f.remove());
+  }, CALM.matches ? 0 : 700);
+});
 
 function qtyHtml(id, q, disabled, label) {
   if (!q) return `<div class="qty"><button type="button" class="fill" data-add="${id}" aria-label="Добави ${esc(label)}" ${disabled ? 'disabled' : ''}>+</button></div>`;
@@ -2060,6 +2155,22 @@ $('#acctBtn').addEventListener('click', () => showAuthSheet());
 $('#navBtn').addEventListener('click', () => openSheet('navSheet'));
 $('#navAcct').addEventListener('click', () => { closeSheet('navSheet'); showAuthSheet(); });
 $('#navTheme').addEventListener('click', () => $('#themeBtn').click());
+(() => {   // slide the menu panel to the right to close it
+  const pnl = $('#navSheet .sheet-panel'); let x0 = 0, y0 = 0, dx = 0, drag = false;
+  pnl.addEventListener('touchstart', (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; drag = false; }, { passive: true });
+  pnl.addEventListener('touchmove', (e) => {
+    const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
+    if (!drag && mx > 8 && Math.abs(mx) > Math.abs(my)) { drag = true; pnl.style.transition = 'none'; }
+    if (drag) { dx = Math.max(0, mx); pnl.style.transform = `translateX(${dx}px)`; }
+  }, { passive: true });
+  const end = () => {
+    if (!drag) return; drag = false;
+    const shut = dx > Math.min(90, pnl.offsetWidth * 0.3);
+    pnl.style.transition = 'transform .2s ease-out'; pnl.style.transform = shut ? 'translateX(100%)' : '';
+    setTimeout(() => { if (shut) closeSheet('navSheet'); pnl.style.transition = ''; pnl.style.transform = ''; }, 200);
+  };
+  pnl.addEventListener('touchend', end); pnl.addEventListener('touchcancel', end);
+})();
 $$('.nav-links a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); closeSheet('navSheet'); const t = $(a.getAttribute('href')); if (t && !t.hidden) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
 async function showAuthSheet() {
   const u = state.user;

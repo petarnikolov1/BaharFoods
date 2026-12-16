@@ -93,13 +93,13 @@ async def run(b, base, name, w, h, mobile):
         check(moved[0] and 40 <= moved[1] <= 140 and not moved[2], f'a menu link closes the screen and scrolls to its section under the bar {moved}')
         await pg.evaluate("scrollTo(0, 0)")
     check(nav['cols'] == 4 and not nav['staff'], f'footer in 4 parts, no staff link for customers {nav}')
-    pics = await pg.evaluate("[...document.querySelectorAll('#heroPics img')].map(i => [i.naturalWidth, Math.round(i.getBoundingClientRect().width), Math.round(i.getBoundingClientRect().height)])")
-    pics = await pg.evaluate("[...document.querySelectorAll('#heroPics > img')].map(i => [i.naturalWidth, Math.round(i.getBoundingClientRect().width), Math.round(i.getBoundingClientRect().height)])")
+    await pg.reload(); await pg.wait_for_selector('#tray .mcat'); await pg.wait_for_timeout(300)   # circles as they first show (before the phone animation)
+    pics = await pg.evaluate("[...document.querySelectorAll('#heroPics > .hp')].map(b => [b.querySelector('img').naturalWidth, Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)])")
     check(len(pics) == 3 and all(p[0] > 0 and abs(p[1] - p[2]) <= 1 for p in pics), f'three round photos load and are round {pics}')
     stamp = await pg.evaluate('''(() => { const st = document.querySelector('#heroPics .hero-stamp'); if (!st) return null;
         const c = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; };
         const s = c(st), box = document.querySelector('#heroPics').getBoundingClientRect(), r = st.getBoundingClientRect();
-        return { overlaps: [...document.querySelectorAll('#heroPics > img')].map(i => { const p = c(i); return Math.hypot(p[0] - s[0], p[1] - s[1]) < p[2] + s[2] - 4; }),
+        return { overlaps: [...document.querySelectorAll('#heroPics > .hp')].map(i => { const p = c(i); return Math.hypot(p[0] - s[0], p[1] - s[1]) < p[2] + s[2] - 4; }),
                  inside: r.left >= box.left - 8 && r.right <= box.right + 8 && r.bottom <= box.bottom + 8, logo: st.querySelector('img').naturalWidth > 0 && getComputedStyle(st.querySelector('img')).position === 'static' && Math.abs(st.querySelector('img').offsetWidth - 0.7 * st.clientWidth) < 3, share: Math.round(100 * st.offsetWidth / box.width) }; })()''')
     check(stamp and all(stamp['overlaps']) and stamp['inside'] and stamp['logo'] and stamp['share'] == 34, f'logo stamp (В2) overlaps all three photos, at 34% {stamp}')
 
@@ -215,6 +215,28 @@ async def run(b, base, name, w, h, mobile):
         sp = await pg.evaluate('''(() => { const b = document.querySelector('#heroGo').getBoundingClientRect(), t = document.querySelector('.hero-text').getBoundingClientRect(),
           c = [...document.querySelectorAll('.mcat')].map(e => e.getBoundingClientRect()); return [Math.round(b.width), Math.round(t.width), Math.round(t.left), c.length > 1 ? Math.round(c[1].top - c[0].bottom) : 0]; })()''')
         check(sp[0] >= sp[1] - 1 and sp[2] >= 24 and sp[3] >= 44, f'phone layout breathes: full-width button, side margins, category gaps {sp}')
+    if w <= 760:   # phones: the circles turn and open into cards with the dish names; a tap orders that dish
+        await pg.evaluate("document.querySelector('#heroPics').scrollIntoView({ block: 'center' })"); await pg.wait_for_timeout(2600)
+        cards = await pg.evaluate('''(() => { const b = document.querySelector('#heroPics'), c = [...b.querySelectorAll('.hp')].map(e => e.getBoundingClientRect());
+          return { on: b.classList.contains('is-cards'), wide: c.map(r => Math.round(r.width)), order: c.every((r, i) => !i || r.top >= c[i - 1].bottom + 4),
+            rect: c.every(r => r.width > r.height * 1.2), names: [...b.querySelectorAll('.hp-name')].map(n => getComputedStyle(n).opacity === '1' && n.textContent.length > 2) }; })()''')
+        check(cards['on'] and cards['order'] and cards['rect'] and cards['wide'][0] > cards['wide'][1] > cards['wide'][2] and len(cards['names']) >= 1 and all(cards['names']), f'hero circles open into cards, biggest on top, with dish names {cards}')
+        before = await pg.evaluate("Object.values(JSON.parse(localStorage.getItem('dm_cart') || '{}')).filter(v => typeof v === 'object').reduce((a, o) => a + Object.values(o).reduce((x, y) => x + y, 0), 0)")
+        did = await pg.evaluate("document.querySelector('#heroPics .hp[data-dish-id]:not([data-dish-id=\"\"])').dataset.dishId")
+        await pg.click(f'#heroPics .hp[data-dish-id="{did}"]'); await pg.wait_for_timeout(1100)
+        got = await pg.evaluate(f'''(() => {{ const r = document.querySelector('#tray [data-dish="{did}"]').getBoundingClientRect(); const o = document.querySelector('#tray [data-dish="{did}"] .qty output');
+          return [r.top >= 0 && r.bottom <= innerHeight, o ? o.textContent : null, !!document.querySelector('#tray [data-dish="{did}"].just-added')]; }})()''')
+        check(got[0] and got[1] == '1' and got[2], f'tapping a hero photo goes to that dish and puts 1 in the order {got}')
+        await pg.evaluate(f"document.querySelector('#tray [data-dish=\"{did}\"] [data-dec]').click()"); await pg.evaluate("scrollTo(0, 0)")
+        # the side menu closes with a swipe to the right
+        await pg.click('#navBtn'); await pg.wait_for_timeout(250)
+        await pg.evaluate('''(() => { const p = document.querySelector('#navSheet .sheet-panel'), r = p.getBoundingClientRect(), mk = (x) => new Touch({ identifier: 1, target: p, clientX: x, clientY: r.top + 300 });
+          p.dispatchEvent(new TouchEvent('touchstart', { touches: [mk(r.left + 40)], bubbles: true }));
+          p.dispatchEvent(new TouchEvent('touchmove', { touches: [mk(r.left + 90)], bubbles: true }));
+          p.dispatchEvent(new TouchEvent('touchmove', { touches: [mk(r.left + 190)], bubbles: true }));
+          p.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [mk(r.left + 190)], bubbles: true })); })()''')
+        await pg.wait_for_timeout(400)
+        check(await pg.evaluate("document.querySelector('#navSheet').hidden && !document.body.classList.contains('locked')"), 'side menu closes with a swipe to the right')
     # light / dark switch
     before = await pg.evaluate("document.documentElement.dataset.theme || ''")
     await pg.evaluate("document.querySelector('#themeBtn').click()"); after = await pg.evaluate("document.documentElement.dataset.theme")
