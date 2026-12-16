@@ -186,8 +186,10 @@ async def run(b, base, name, w, h, mobile):
 
     # design Д: the name spelled in food photos, inside the page width, never under the round photos
     hw = await pg.evaluate('''(() => { const e = document.querySelector('#heroWord'), r = e.getBoundingClientRect(), p = document.querySelector('#heroPics').getBoundingClientRect();
-        return [e.complete && e.naturalWidth > 0, Math.round(r.right) <= innerWidth, r.bottom <= p.top + 1] })()''')
-    check(all(hw), 'food-photo name shows, fits the width and stays clear of the round photos')
+        const im = [...e.querySelectorAll('img')].filter(i => i.offsetParent);
+        return [im.length > 0 && im.every(i => i.complete && i.naturalWidth > 0), Math.round(r.right) <= innerWidth, r.bottom <= p.top + 1,
+          innerWidth < 760 ? (im.length === 2 && document.querySelector('#heroWordTag').textContent.length > 0) : im.length === 1] })()''')
+    check(all(hw), 'food-photo name shows (two rows with the tagline on phones), fits the width and stays clear of the round photos')
     # light / dark switch
     before = await pg.evaluate("document.documentElement.dataset.theme || ''")
     await pg.click('#themeBtn'); after = await pg.evaluate("document.documentElement.dataset.theme")

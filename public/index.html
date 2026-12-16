@@ -176,12 +176,22 @@ a{ color:var(--brand); }
 .hero-text{ display:flex; flex-direction:column; gap:14px; min-width:0; }
 /* design Д: the name spelled in food photos, on its own row above the text and the round photos (they never overlap it) */
 .hero{ grid-template-columns:minmax(0,1fr); grid-template-areas:"word" "text" "pics"; gap:0; }
-.hero-word{ grid-area:word; display:block; width:100%; height:auto; margin:4px 0 22px; user-select:none; pointer-events:none; }
+.hero-word{ grid-area:word; margin:4px 0 22px; user-select:none; pointer-events:none; }
+.hero-word img{ display:block; height:auto; }
+.hw-full{ width:100%; display:none !important; }
+/* phones: BAHAR, then the tagline between two leaf sprigs, then FOODS (canvas: phone variant 6 · 2) */
+.hw-stack{ display:flex; flex-direction:column; align-items:center; }
+.hw-stack > img:first-child{ width:84%; } .hw-stack > img:last-child{ width:74%; }
+.hw-mid{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:10px 0; font:400 22px/1 "Pangolin",cursive; color:var(--red); white-space:nowrap; }
+.hw-mid:has(#heroWordTag:empty){ margin:6px 0; } .hw-mid:has(#heroWordTag:empty) .hw-leaf{ display:none; }
+.hw-leaf{ width:56px; height:20px; flex:none; fill:var(--green); stroke:var(--green); }
+.hw-leaf.is-flip{ transform:scaleX(-1); }
 .hero-text{ grid-area:text; }
 .hero-pics{ grid-area:pics; margin-top:28px; max-width:min(100%, 400px); justify-self:center; }
 @media (min-width:760px){
   .hero{ grid-template-columns:minmax(0,1fr) minmax(0,470px); grid-template-areas:"word word" "text pics"; column-gap:48px; align-items:center; }
   .hero-word{ margin:8px 0 36px; }
+  .hw-full{ display:block !important; } .hw-stack{ display:none; }
   .hero-text{ margin-top:0; }
   .hero-pics{ margin-top:0; max-width:470px; justify-self:end; }
 }
@@ -593,7 +603,10 @@ body.editing #site{ padding-top:58px; }
   </header>
   <main>
     <section class="hero nb-wrap" aria-live="polite">
-      <img class="hero-word" id="heroWord" src="img/bahar-foods-word.webp" width="1807" height="290" alt="" aria-hidden="true">
+      <div class="hero-word" id="heroWord" aria-hidden="true">
+        <img class="hw-full" src="img/bahar-foods-word.webp" width="1807" height="290" alt="">
+        <div class="hw-stack"><img src="img/bahar-word.webp" width="925" height="290" alt=""><p class="hw-mid"><svg class="hw-leaf is-flip" viewBox="0 0 56 20" aria-hidden="true"><path d="M2 10 H40" fill="none" stroke-width="2" stroke-linecap="round"/><path d="M40 10 C44 3, 50 2, 54 4 C50 8, 46 10, 40 10 Z"/><path d="M40 10 C44 17, 50 18, 54 16 C50 12, 46 10, 40 10 Z"/><path d="M28 10 C30 5, 34 4, 37 5 C35 8, 32 10, 28 10 Z"/></svg><span id="heroWordTag" data-tx-skip></span><svg class="hw-leaf" viewBox="0 0 56 20" aria-hidden="true"><path d="M2 10 H40" fill="none" stroke-width="2" stroke-linecap="round"/><path d="M40 10 C44 3, 50 2, 54 4 C50 8, 46 10, 40 10 Z"/><path d="M40 10 C44 17, 50 18, 54 16 C50 12, 46 10, 40 10 Z"/><path d="M28 10 C30 5, 34 4, 37 5 C35 8, 32 10, 28 10 Z"/></svg></p><img src="img/foods-word.webp" width="823" height="290" alt=""></div>
+      </div>
       <div class="hero-text">
         <p class="hero-date" id="menuDate"></p>
         <h2 class="hero-title" id="menuTitle" data-tx-skip>Зареждане на менюто…</h2>
@@ -1574,6 +1587,7 @@ function renderSite() {
   bl.hidden = !logo; if (logo) { bl.src = logo; bl.alt = s.name; bl.classList.toggle('is-default', logo === DEFAULT_LOGO); bl.classList.toggle('is-custom', logo !== DEFAULT_LOGO); }
   $('#brandName').textContent = s.name;
   $('#brandTag').textContent = s.tagline || ''; $('#brandTag').hidden = !s.tagline;
+  $('#heroWordTag').textContent = s.tagline || '';
   $('#callTop').href = telHref(s.phone); $('#callTopNo').textContent = s.phone;
   $('#brandDays').textContent = s.delivery_days ? T('hero.days', { дни: s.delivery_days }).replace(/(\d)\s*([–-])\s*(\d)/g, '$1⁠$2⁠$3') : '';   // keep 11:00–15:00 on one line
   $('#brandDays').hidden = !s.delivery_days;
