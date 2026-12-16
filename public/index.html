@@ -296,7 +296,7 @@ input:focus,select:focus,textarea:focus{ border-color:var(--brand); outline:none
 .or-call b{ color:var(--ink); }
 
 /* order status (customer) */
-.big-no{ font:900 64px/1 var(--f-display); color:var(--brand); }
+.big-no{ font:900 clamp(34px, 10vw, 56px)/1.05 var(--f-display); color:var(--brand); letter-spacing:.02em; white-space:nowrap; }   /* a code like BF-7K3Q9X */
 .steps{ list-style:none; margin:18px 0; padding:0; display:grid; gap:0; counter-reset:s; }
 .steps li{ display:grid; grid-template-columns:32px minmax(0,1fr); gap:12px; align-items:center; padding:8px 0; color:var(--ink-2); font-weight:600; }
 .steps li::before{ counter-increment:s; content:counter(s); width:32px; height:32px; border-radius:999px; display:grid; place-items:center; border:2px solid var(--line); font-weight:800; font-size:14px; }
@@ -1028,6 +1028,7 @@ function demoApi() {
     'Кюфтета по Чирпански': 'img/kyufteta.jpg', 'Кюфтенца с дом. сос': 'img/kyufteta.jpg', 'Патладжан в дом. сос': 'img/patladzhan.jpg',
     'Зелеви сърми с мляно месо и ориз': 'img/sarmi.jpg',
   };
+  const orderCode = () => 'BF-' + Array.from({ length: 6 }, () => '23456789ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 31)]).join('');   // same look as the database's
   function seed() {
     const dishes = SEED.map(([name, category, portion, price, on, sort]) => ({ id: uid(), name, category, portion: portion || null, price, available: !!on, sort, description: null, photo: DEMO_PHOTOS[name] || null }));
     const t = today(), late = nowHM() > DEFAULTS.order_until;
@@ -1089,15 +1090,15 @@ function demoApi() {
       const sub = lines.reduce((s, l) => s + l.price * l.qty, 0);
       if (!asAdmin && sub < num(cfg.min_order)) err('min_order');
       const fee = num(cfg.free_from) > 0 && sub >= num(cfg.free_from) ? 0 : num(cfg.delivery_fee);
-      const o = { id: uid(), no: ++db.seq, created_at: new Date().toISOString(), for_date: db.menu_date, status: 'new',
+      const o = { id: uid(), no: ++db.seq, code: orderCode(), created_at: new Date().toISOString(), for_date: db.menu_date, status: 'new',
         source: asAdmin && p.source === 'phone' ? 'phone' : 'web', customer_name: c.name.trim(), customer_phone: c.phone.trim(),
         company: c.company || null, delivery_address: c.address.trim(), delivery_time: c.time || null, delivery_note: c.note || null,
         invoice: !!c.invoice, eik: c.eik || null, payment_method: p.payment === 'card' ? 'card' : 'cash',
         subtotal: sub, delivery_fee: fee, total: sub + fee, car: null, cancel_reason: null, order_items: lines };
       db.orders.push(o); save();
-      return { id: o.id, no: o.no, total: o.total, for_date: o.for_date };
+      return { id: o.id, no: o.no, code: o.code, total: o.total, for_date: o.for_date };
     },
-    async track(id) { fresh(); const o = db.orders.find((x) => x.id === id); return o ? { no: o.no, status: o.status, for_date: o.for_date, total: o.total, delivery_time: o.delivery_time, cancel_reason: o.cancel_reason } : null; },
+    async track(id) { fresh(); const o = db.orders.find((x) => x.id === id); return o ? { no: o.no, code: o.code, status: o.status, for_date: o.for_date, total: o.total, delivery_time: o.delivery_time, cancel_reason: o.cancel_reason } : null; },
     async orders(date) { fresh(); return clone(db.orders.filter((o) => o.for_date === date).sort((a, b) => b.created_at.localeCompare(a.created_at))); },
     async updateOrder(id, patch) { fresh(); const o = db.orders.find((x) => x.id === id); if (o) { Object.assign(o, patch); save(); } },
     async removeOrder(id) { fresh(); db.orders = db.orders.filter((o) => o.id !== id); save(); },
@@ -1135,6 +1136,9 @@ function ordering() {
 }
 const logoSrc = () => S().logo || DEFAULT_LOGO;
 function fee(sub) { const s = S(); return num(s.free_from) > 0 && sub >= num(s.free_from) ? 0 : num(s.delivery_fee); }
+
+// what people see for an order: the random code (BF-7K3Q9X); the counting number only for orders made before codes existed
+const oid = (o) => (o && o.code) || ('№' + (o ? o.no : ''));
 
 /* ───────── light / dark switch (starts from the phone's setting; the choice is remembered) ───────── */
 const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
@@ -1443,7 +1447,7 @@ $('#coForm').addEventListener('submit', async (e) => {
     const remember = $('#co-remember').checked; store.set('dm_remember', remember);
     if (remember) store.set('dm_customer', keep); else store.del('dm_customer');
     api.saveDetails(keep).catch(() => {});
-    store.set('dm_last_order', { id: res.id, no: res.no, for_date: res.for_date });
+    store.set('dm_last_order', { id: res.id, no: res.no, code: res.code, for_date: res.for_date });
     state.cart = {}; saveCart(); closeSheet('checkout'); renderSite();
     showTracking(res.id, true);
   } catch (err) {
@@ -1477,7 +1481,7 @@ async function paintTracking() {
   const i = FLOW.indexOf(o.status), s = S();
   const when = o.for_date > today() ? `утре, ${dayLabel(o.for_date)}` : 'днес';
   $('#thBody').innerHTML = `
-    <p class="muted">Поръчка</p><p class="big-no num">№${o.no}</p>
+    <p class="muted">Поръчка</p><p class="big-no num">${esc(oid(o))}</p>
     ${o.status === 'cancelled'
       ? `<p class="notice is-bad" style="margin-top:14px">Поръчката е отказана.${o.cancel_reason ? ' ' + esc(o.cancel_reason) : ''}</p>`
       : `<ol class="steps">${FLOW.map((k, j) => `<li class="${j < i || (o.status === 'delivered' && j === i) ? 'done' : j === i ? 'now' : ''}">${STATUS[k].cust}</li>`).join('')}</ol>`}
@@ -1491,7 +1495,7 @@ function renderTrackPill(o) {
   const last = store.get('dm_last_order', null), pill = $('#trackPill');
   if (!last || last.for_date < today()) { pill.hidden = true; return; }
   pill.hidden = false;
-  pill.innerHTML = `<span>Поръчка <b class="num">№${esc(last.no)}</b>${o ? ': ' + esc(STATUS[o.status].cust.toLocaleLowerCase('bg')) : ''}</span><span class="go">Виж</span>`;
+  pill.innerHTML = `<span>Поръчка <b class="num">${esc(oid(last))}</b>${o ? ': ' + esc(STATUS[o.status].cust.toLocaleLowerCase('bg')) : ''}</span><span class="go">Виж</span>`;
 }
 $('#trackPill').addEventListener('click', () => { const last = store.get('dm_last_order', null); if (last) showTracking(last.id, false); });
 
@@ -2084,7 +2088,7 @@ function orderCard(o) {
   const items = o.order_items || [], cancelled = o.status === 'cancelled';
   const cars = S().cars || [];
   return `<article class="order st-${o.status}" data-order="${o.id}">
-    <div class="order-top"><span class="order-no num">№${o.no}</span><span class="pill st-${o.status}">${STATUS[o.status].admin}</span>
+    <div class="order-top"><span class="order-no num">${esc(oid(o))}</span><span class="pill st-${o.status}">${STATUS[o.status].admin}</span>
       <span class="when">${esc(o.delivery_time || 'Възможно най-скоро')}</span>
       <span class="muted">поръчана ${clock(o.created_at)}${o.source === 'phone' ? ', по телефона' : ', от сайта'}</span></div>
     <div class="order-who"><b>${esc(o.company || o.customer_name)}</b>${o.company ? `, ${esc(o.customer_name)}` : ''}, <a class="num" href="${telHref(o.customer_phone)}">${esc(o.customer_phone)}</a></div>
@@ -2118,23 +2122,23 @@ async function patchOrder(id, patch, okMsg) {
 }
 $('#ordDay').addEventListener('click', (e) => { const b = e.target.closest('[data-ord-day]'); if (b) { ordDate = b.dataset.ordDay; renderOrders(); } });
 $('#filters').addEventListener('change', (e) => { ordFilter = e.target.value; renderOrders(); });
-$('#ordList').addEventListener('change', (e) => { const sel = e.target.closest('[data-car]'); if (sel) { const id = sel.closest('[data-order]').dataset.order; patchOrder(id, { car: sel.value || null }, sel.value ? `№${findOrder(id).no} е в ${sel.value}.` : null); } });
+$('#ordList').addEventListener('change', (e) => { const sel = e.target.closest('[data-car]'); if (sel) { const id = sel.closest('[data-order]').dataset.order; patchOrder(id, { car: sel.value || null }, sel.value ? `${oid(findOrder(id))} е в ${sel.value}.` : null); } });
 const delTimers = {};
 $('#ordList').addEventListener('click', async (e) => {
   const card = e.target.closest('[data-order]'); if (!card) return;
   const id = card.dataset.order, o = findOrder(id);
   const st = e.target.closest('[data-status]');
-  if (st) { const s = st.dataset.status; if (s !== o.status) patchOrder(id, { status: s }, `№${o.no}: ${STATUS[s].admin.toLocaleLowerCase('bg')}`); return; }
+  if (st) { const s = st.dataset.status; if (s !== o.status) patchOrder(id, { status: s }, `${oid(o)}: ${STATUS[s].admin.toLocaleLowerCase('bg')}`); return; }
   if (e.target.closest('[data-cancel]')) { $('.cancel-form', card).hidden = false; $('[data-why]', card).focus(); return; }
   if (e.target.closest('[data-cancel-back]')) { $('.cancel-form', card).hidden = true; return; }
   const r = e.target.closest('[data-reason]'); if (r) { $('[data-why]', card).value = r.textContent; return; }
-  if (e.target.closest('[data-cancel-go]')) { patchOrder(id, { status: 'cancelled', cancel_reason: $('[data-why]', card).value.trim() || null, cancelled_at: new Date().toISOString() }, `№${o.no} е отказана.`); return; }
-  if (e.target.closest('[data-restore]')) { patchOrder(id, { status: 'new', cancel_reason: null, cancelled_at: null }, `№${o.no} е върната.`); return; }
+  if (e.target.closest('[data-cancel-go]')) { patchOrder(id, { status: 'cancelled', cancel_reason: $('[data-why]', card).value.trim() || null, cancelled_at: new Date().toISOString() }, `${oid(o)} е отказана.`); return; }
+  if (e.target.closest('[data-restore]')) { patchOrder(id, { status: 'new', cancel_reason: null, cancelled_at: null }, `${oid(o)} е върната.`); return; }
   const del = e.target.closest('[data-del]');
   if (del) {
     if (!delTimers[id]) { del.classList.add('is-armed'); del.textContent = 'Натисни пак'; delTimers[id] = setTimeout(() => { delete delTimers[id]; del.classList.remove('is-armed'); del.textContent = 'Изтрий'; }, 4000); return; }
     clearTimeout(delTimers[id]); delete delTimers[id];
-    try { await api.removeOrder(id); Object.keys(ordCache).forEach((d) => { ordCache[d] = ordCache[d].filter((x) => x.id !== id); }); renderOrders(); refreshBadge(); toast(`№${o.no} е изтрита.`); }
+    try { await api.removeOrder(id); Object.keys(ordCache).forEach((d) => { ordCache[d] = ordCache[d].filter((x) => x.id !== id); }); renderOrders(); refreshBadge(); toast(`${oid(o)} е изтрита.`); }
     catch (err) { toast('Не се изтри: ' + err.message, true); }
   }
 });
@@ -2144,7 +2148,7 @@ $('#cars').addEventListener('click', async (e) => {
   const mine = (ordCache[ordDate] || []).filter((o) => o.car === car && !['delivered', 'cancelled'].includes(o.status)).sort((a, c) => slotRank(a) - slotRank(c));
   const text = [`${car}, ${dayLabel(ordDate)}: ${plural(mine.length, 'адрес', 'адреса')}`, '',
     ...mine.map((o, i) => [
-      `${i + 1}) №${o.no}, ${o.delivery_time || 'възможно най-скоро'}`,
+      `${i + 1}) ${oid(o)}, ${o.delivery_time || 'възможно най-скоро'}`,
       [o.company, o.customer_name].filter(Boolean).join(', '),
       o.delivery_address, `тел. ${o.customer_phone}`,
       (o.order_items || []).map((it) => `${it.qty} × ${it.name}`).join(', '),
@@ -2166,7 +2170,7 @@ async function checkNew() {
   if (!state.admin || document.visibilityState === 'hidden') return;
   try { await fetchOrders(); } catch (e) { return; }
   const fresh = Object.values(ordCache).flat().filter((o) => !seen.has(o.id));
-  fresh.slice(0, 3).forEach((o) => toast(`Нова поръчка №${o.no}: ${money(o.total)}, ${o.company || o.customer_name}`));
+  fresh.slice(0, 3).forEach((o) => toast(`Нова поръчка ${oid(o)}: ${money(o.total)}, ${o.company || o.customer_name}`));
   if (fresh.length) beep();
   noteSeen(); if (tab === 'orders') renderOrders();
 }
@@ -2217,7 +2221,7 @@ $('#poForm').addEventListener('submit', async (e) => {
   const btn = $('#poSend'); btn.disabled = true;
   try {
     const res = await api.placeOrder({ customer: c, items, payment: pay, source: 'phone' }, true);
-    closeSheet('phoneSheet'); toast(`Поръчка №${res.no} е записана.`);
+    closeSheet('phoneSheet'); toast(`Поръчка ${oid(res)} е записана.`);
     ordDate = res.for_date; await loadOrders();
   } catch (x) { err.textContent = String(x.message) === 'unavailable' ? 'Едно от ястията вече не е в менюто.' : errText(x); err.hidden = false; }
   finally { btn.disabled = false; }
@@ -2278,7 +2282,10 @@ async function refreshData() {
 }
 function route() {
   $$('.sheet:not([hidden])').forEach((el) => closeSheet(el.id));
-  if (location.hash === '#admin') enterAdmin(); else leaveAdmin();
+  const m = location.hash.match(/^#admin(?:\/(menu|image|orders|settings))?$/);   // #admin/orders opens that tab (link in the staff email)
+  if (!m) { leaveAdmin(); return; }
+  if (m[1]) { tab = m[1]; store.set('dm_tab', m[1]); history.replaceState(null, '', location.pathname + location.search + '#admin'); }
+  enterAdmin();
 }
 window.addEventListener('hashchange', route);
 (async function start() {
