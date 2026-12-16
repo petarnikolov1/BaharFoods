@@ -62,6 +62,10 @@ html{ -webkit-text-size-adjust:100%; background:#2F5E34; }   /* green past the f
 :root[data-theme="dark"]{ background:#23402A; }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ background:#23402A; } }
 html:has(body.in-admin){ background:var(--ground); }
+/* iPhone Safari (iOS 26) colours the bars above and below the page from the body's background: keep it green */
+body:not(.in-admin){ background:#2F5E34; }
+:root[data-theme="dark"] body:not(.in-admin){ background:#23402A; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body:not(.in-admin){ background:#23402A; } }
 body{ margin:0; background:var(--ground); color:var(--ink); font:400 16px/1.5 var(--f-body); }
 /* page frozen under an open sheet: position:fixed is the only lock iPhone Safari obeys (overflow:hidden alone lets the page scroll) */
 html.locked, body.locked{ overflow:hidden; }
