@@ -1,2 +1,2 @@
 Bahar Foods site
-version: 2026-12-16 order email: no empty circles for dishes without a photo (migration 006)
+version: 2026-12-16 logo as a round stamp among the three photos (design В2)

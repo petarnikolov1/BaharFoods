@@ -162,10 +162,14 @@ a{ color:var(--brand); }
 .hero-cta{ display:flex; flex-wrap:wrap; gap:10px; }
 .btn-big{ min-height:54px; padding:0 28px; font-size:17px; border-radius:14px; }
 .hero-pics{ position:relative; width:100%; max-width:520px; justify-self:center; aspect-ratio:1.12 / 1; }
-.hero-pics img{ position:absolute; height:auto; aspect-ratio:1; object-fit:cover; border-radius:50%; border:clamp(6px,1.6vw,10px) solid var(--plate); box-shadow:0 10px 30px rgba(60,40,20,.18); background:var(--card-2); }
-.hero-pics img:nth-child(1){ left:2%; top:0; width:60%; }
-.hero-pics img:nth-child(2){ right:0; top:12%; width:44%; }
-.hero-pics img:nth-child(3){ left:36%; bottom:0; width:40%; }
+.hero-pics > img{ position:absolute; height:auto; aspect-ratio:1; object-fit:cover; border-radius:50%; border:clamp(6px,1.6vw,10px) solid var(--plate); box-shadow:0 10px 30px rgba(60,40,20,.18); background:var(--card-2); }
+.hero-pics > img:nth-child(1){ left:2%; top:0; width:60%; z-index:2; }
+.hero-pics > img:nth-child(2){ right:0; top:12%; width:44%; }
+.hero-pics > img:nth-child(3){ left:40%; bottom:0; width:40%; }
+/* the logo as a round stamp where the three photos meet (design В2: 34% of the group's width) */
+.hero-stamp{ position:absolute; left:39%; top:37%; width:34%; aspect-ratio:1; z-index:3; border-radius:50%; background:#FFFDF7;
+  border:3px dashed var(--green); box-shadow:0 10px 30px rgba(60,40,20,.22); display:grid; place-items:center; transform:rotate(-10deg); }
+.hero-stamp img{ width:70%; height:70%; object-fit:contain; display:block; }
 .track-pill{ margin-top:4px; display:flex; align-items:center; gap:10px; width:100%; max-width:34em; padding:12px 14px; border-radius:var(--r-ctl);
   background:var(--brand-tint); border:0; text-align:left; color:var(--ink); }
 .track-pill b{ font-weight:800; }
@@ -1469,9 +1473,10 @@ function heroPicks(st) {
 }
 let heroKey = '';
 function renderHeroPics(st) {
-  const picks = heroPicks(st), key = picks.map((p) => p[0]).join('|');
+  const picks = heroPicks(st), logo = logoSrc(), key = picks.map((p) => p[0]).join('|') + '|' + (logo || '').length;
   if (key === heroKey) return; heroKey = key;
-  $('#heroPics').innerHTML = picks.map(([src, name], i) => `<img src="${esc(src)}" alt="${esc(name)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="600" height="600">`).join('');
+  $('#heroPics').innerHTML = picks.map(([src, name], i) => `<img src="${esc(src)}" alt="${esc(name)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="600" height="600">`).join('')
+    + (logo ? `<span class="hero-stamp"><img src="${esc(logo)}" alt=""></span>` : '');
 }
 
 function qtyHtml(id, q, disabled, label) {

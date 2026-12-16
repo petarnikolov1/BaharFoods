@@ -61,7 +61,14 @@ async def run(b, base, name, w, h, mobile):
     check(len(icons) >= 3 and all(icons), f'favicon and phone icon load {icons}')
     sw = await pg.evaluate("document.documentElement.scrollWidth"); check(sw <= w, f'no sideways scrolling (page {sw}px wide)')
     pics = await pg.evaluate("[...document.querySelectorAll('#heroPics img')].map(i => [i.naturalWidth, Math.round(i.getBoundingClientRect().width), Math.round(i.getBoundingClientRect().height)])")
+    pics = await pg.evaluate("[...document.querySelectorAll('#heroPics > img')].map(i => [i.naturalWidth, Math.round(i.getBoundingClientRect().width), Math.round(i.getBoundingClientRect().height)])")
     check(len(pics) == 3 and all(p[0] > 0 and abs(p[1] - p[2]) <= 1 for p in pics), f'three round photos load and are round {pics}')
+    stamp = await pg.evaluate('''(() => { const st = document.querySelector('#heroPics .hero-stamp'); if (!st) return null;
+        const c = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; };
+        const s = c(st), box = document.querySelector('#heroPics').getBoundingClientRect(), r = st.getBoundingClientRect();
+        return { overlaps: [...document.querySelectorAll('#heroPics > img')].map(i => { const p = c(i); return Math.hypot(p[0] - s[0], p[1] - s[1]) < p[2] + s[2] - 4; }),
+                 inside: r.left >= box.left - 8 && r.right <= box.right + 8 && r.bottom <= box.bottom + 8, logo: st.querySelector('img').naturalWidth > 0 && getComputedStyle(st.querySelector('img')).position === 'static' && Math.abs(st.querySelector('img').offsetWidth - 0.7 * st.clientWidth) < 3, share: Math.round(100 * st.offsetWidth / box.width) }; })()''')
+    check(stamp and all(stamp['overlaps']) and stamp['inside'] and stamp['logo'] and stamp['share'] == 34, f'logo stamp (В2) overlaps all three photos, at 34% {stamp}')
 
     # adding a dish must not move its name or price (the place for "− 2 +" is kept)
     pos = '''(sel) => { const r = document.querySelector(sel); const n = r.querySelector('.dish-name, .pcard-name').getBoundingClientRect(), p = r.querySelector('.dish-price, .pcard-price').getBoundingClientRect(); return [Math.round(n.left), Math.round(n.width), Math.round(p.left), Math.round(p.top - r.getBoundingClientRect().top)]; }'''
