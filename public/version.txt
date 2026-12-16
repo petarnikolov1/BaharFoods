@@ -4,3 +4,4 @@
 2026-12-16 Name spelled in food photos, round photos moved off it
 2026-12-16 Phones: BAHAR / tagline with leaves / FOODS (option 6.2)
 2026-12-16 Computer: BAHAR left, tagline, FOODS right, day text centred beside them (idea 8)
+2026-12-16 Phones: quiet top bar (logo, green Обади се, menu) + green menu screen

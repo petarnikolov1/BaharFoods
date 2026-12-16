@@ -60,7 +60,7 @@ async def run(b, base, name, w, h, mobile):
     icons = await pg.evaluate("Promise.all([...document.querySelectorAll('link[rel~=icon], link[rel=apple-touch-icon]')].map(l => fetch(l.href).then(r => r.ok && r.headers.get('content-type').startsWith('image'))))")
     check(len(icons) >= 3 and all(icons), f'favicon and phone icon load {icons}')
     sw = await pg.evaluate("document.documentElement.scrollWidth"); check(sw <= w, f'no sideways scrolling (page {sw}px wide)')
-    tops = await pg.evaluate("['#brandLogo','#themeBtn','#acctBtn','#callTop'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return Math.round(r.top + r.height / 2); })")
+    tops = await pg.evaluate("[...(innerWidth <= 760 ? ['#brandLogo','#callBtn','#navBtn'] : ['#brandLogo','#themeBtn','#acctBtn','#callTop'])].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return Math.round(r.top + r.height / 2); })")
     check(max(tops) - min(tops) < 12, f'header on one line at {w}px {tops}')
     end = await pg.evaluate("""(() => { scrollTo(0, 1e6); const f = document.querySelector('.site-foot').getBoundingClientRect();
       const r = { gap: Math.round(innerHeight - f.bottom), page: getComputedStyle(document.documentElement).backgroundColor, body: getComputedStyle(document.body).backgroundColor, pad: parseFloat(getComputedStyle(document.querySelector('.foot-base')).paddingBottom) }; scrollTo(0, 0); return r; })()""")
@@ -73,9 +73,26 @@ async def run(b, base, name, w, h, mobile):
         links: links.map(a => a.textContent), targets: links.every(a => document.querySelector(a.getAttribute('href'))),
         shown: links.every(a => a.offsetWidth > 0), white: getComputedStyle(document.querySelector('#brandLogo')).filter.includes('invert'),
         cols: document.querySelectorAll('.foot-grid > div').length, staff: !!document.querySelector('.site-foot a[href="#admin"]:not([hidden])') }; })()""")
-    check(nav['head'] == nav['foot'] and nav['head'] in ('rgb(47, 94, 52)', 'rgb(35, 64, 42)'), f'green top bar and footer {nav["head"]} {nav["foot"]}')
-    check(nav['links'] == ['Менюто днес', 'Доставка', 'Ела на място'] and nav['targets'] and nav['shown'], f'top links shown and lead to their sections {nav["links"]}')
-    check(nav['white'] and nav['cols'] == 4 and not nav['staff'], f'white logo, footer in 4 parts, no staff link for customers {nav}')
+    if w > 760:
+        check(nav['head'] == nav['foot'] and nav['head'] in ('rgb(47, 94, 52)', 'rgb(35, 64, 42)'), f'green top bar and footer {nav["head"]} {nav["foot"]}')
+        check(nav['links'] == ['Менюто днес', 'Доставка', 'Ела на място'] and nav['targets'] and nav['shown'], f'top links shown and lead to their sections {nav["links"]}')
+        check(nav['white'], f'white logo on the green bar {nav}')
+    else:
+        # phones: one quiet row (logo, green "Обади се", menu); the menu button opens the green screen with the links
+        bar = await pg.evaluate('''(() => { const h = document.querySelector('.nb-head'), c = document.querySelector('#callBtn');
+          return { h: Math.round(h.getBoundingClientRect().height), sticky: getComputedStyle(h).position, call: c.offsetWidth > 0 && c.href.startsWith('tel:'), green: getComputedStyle(c).backgroundColor,
+            hidden: ['#themeBtn','#acctBtn','#callTop'].every(s => !document.querySelector(s).offsetWidth) }; })()''')
+        check(bar['h'] <= 70 and bar['sticky'] == 'sticky' and bar['call'] and bar['hidden'] and bar['green'] in ('rgb(47, 94, 52)', 'rgb(154, 203, 139)'), f'phone top bar is one quiet row with the green call button {bar}')
+        await pg.click('#navBtn'); await pg.wait_for_timeout(150)
+        ns = await pg.evaluate('''(() => { const s = document.querySelector('#navSheet'), r = s.querySelector('.sheet-panel').getBoundingClientRect(), l = [...s.querySelectorAll('.nav-links a')];
+          return { open: !s.hidden, full: r.width >= innerWidth - 1 && r.height >= innerHeight - 1, links: l.map(a => a.querySelector('b').textContent), targets: l.every(a => document.querySelector(a.getAttribute('href'))),
+            phone: s.querySelector('#navPhone').href.startsWith('tel:'), acct: s.querySelector('#navAcctLabel').textContent.length > 0, theme: s.querySelector('#navThemeLabel').textContent.length > 0 }; })()''')
+        check(ns['open'] and ns['full'] and ns['links'] == ['Менюто днес', 'Доставка', 'Ела на място'] and ns['targets'] and ns['phone'] and ns['acct'] and ns['theme'], f'menu button opens the green screen with links, sign-in, theme and phone {ns}')
+        await pg.click('#navSheet .nav-links a[href="#terms"]'); await pg.wait_for_timeout(900)
+        moved = await pg.evaluate("[document.querySelector('#navSheet').hidden, Math.round(document.querySelector('#terms').getBoundingClientRect().top), document.body.classList.contains('locked')]")
+        check(moved[0] and 40 <= moved[1] <= 140 and not moved[2], f'a menu link closes the screen and scrolls to its section under the bar {moved}')
+        await pg.evaluate("scrollTo(0, 0)")
+    check(nav['cols'] == 4 and not nav['staff'], f'footer in 4 parts, no staff link for customers {nav}')
     pics = await pg.evaluate("[...document.querySelectorAll('#heroPics img')].map(i => [i.naturalWidth, Math.round(i.getBoundingClientRect().width), Math.round(i.getBoundingClientRect().height)])")
     pics = await pg.evaluate("[...document.querySelectorAll('#heroPics > img')].map(i => [i.naturalWidth, Math.round(i.getBoundingClientRect().width), Math.round(i.getBoundingClientRect().height)])")
     check(len(pics) == 3 and all(p[0] > 0 and abs(p[1] - p[2]) <= 1 for p in pics), f'three round photos load and are round {pics}')
@@ -139,9 +156,12 @@ async def run(b, base, name, w, h, mobile):
     async def open_checkout(): await pg.click('#openCheckout')
     await frozen(pg, open_checkout, 'checkout', 'order form', 'x')
     await frozen(pg, open_checkout, 'checkout', 'order form', 'esc')
-    async def open_auth(): await pg.evaluate("document.querySelector('#acctBtn').focus({preventScroll:true}); document.querySelector('#acctBtn').click()")   # a tap, without scrolling to it first
+    async def open_auth():   # a tap, without scrolling to it first; on phones sign-in is in the menu screen
+        if w <= 760: await pg.evaluate("document.querySelector('#navBtn').focus({preventScroll:true}); document.querySelector('#navBtn').click(); document.querySelector('#navAcct').click()")
+        else: await pg.evaluate("document.querySelector('#acctBtn').focus({preventScroll:true}); document.querySelector('#acctBtn').click()")
     await frozen(pg, open_auth, 'authSheet', 'sign-in window', 'x')
-    check(await pg.evaluate("document.activeElement && document.activeElement.id") == 'acctBtn', 'focus back on the sign-in button')
+    want = 'navBtn' if w <= 760 else 'acctBtn'
+    check(await pg.evaluate("document.activeElement && document.activeElement.id") == want and await pg.evaluate("document.querySelector('#navSheet').hidden"), f'focus back on the sign-in button ({want})')
 
     # sign-in on top of the order form: still frozen when the top one closes
     await pg.evaluate("window.scrollTo(0, 600)"); y0 = await pg.evaluate("scrollY")
@@ -193,7 +213,7 @@ async def run(b, base, name, w, h, mobile):
     check(all(hw), 'food-photo name (BAHAR, tagline, FOODS) shows, fits the width and stays clear of the text and the round photos')
     # light / dark switch
     before = await pg.evaluate("document.documentElement.dataset.theme || ''")
-    await pg.click('#themeBtn'); after = await pg.evaluate("document.documentElement.dataset.theme")
+    await pg.evaluate("document.querySelector('#themeBtn').click()"); after = await pg.evaluate("document.documentElement.dataset.theme")
     await pg.reload(); await pg.wait_for_timeout(300)
     check(after in ('light', 'dark') and after != before and await pg.evaluate("document.documentElement.dataset.theme") == after, 'light/dark choice is remembered')
     await pg.evaluate("document.documentElement.dataset.theme = 'dark'")
@@ -204,7 +224,7 @@ async def run(b, base, name, w, h, mobile):
     if mobile:
         await pg.set_viewport_size({'width': 320, 'height': 640}); await pg.wait_for_timeout(200)
         check(await pg.evaluate("document.documentElement.scrollWidth") <= 320, 'no sideways scrolling at 320px')
-        tops = await pg.evaluate("['#brandLogo','#themeBtn','#acctBtn','#callTop'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top))")
+        tops = await pg.evaluate("[...(innerWidth <= 760 ? ['#brandLogo','#callBtn','#navBtn'] : ['#brandLogo','#themeBtn','#acctBtn','#callTop'])].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top))")
         check(max(tops) - min(tops) < 40, f'header on one line at 320px {tops}')
         await pg.set_viewport_size({'width': w, 'height': h})
 
