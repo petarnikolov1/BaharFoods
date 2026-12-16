@@ -10,3 +10,4 @@
 2026-12-16 Phones: hero circles open into named photo cards (tap orders the dish), swipe closes the menu
 2026-12-16 Phones: the three hero photo cards are the same size
 2026-12-16 Phones: photo cards open later on scroll and close back on scroll up; pull menu from right edge
+2026-12-16 Phones: cards turn back into circles as soon as you scroll up; photo-leaf branch in the menu

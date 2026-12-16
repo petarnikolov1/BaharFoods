@@ -239,6 +239,8 @@ async def run(b, base, name, w, h, mobile):
           dispatchEvent(new TouchEvent('touchmove', { touches: [mk(innerWidth - 90)] })); dispatchEvent(new TouchEvent('touchend', { touches: [] })); })()''')
         await pg.wait_for_timeout(300)
         check(await pg.evaluate("!document.querySelector('#navSheet').hidden"), 'pulling from the right edge opens the side menu')
+        br = await pg.evaluate("(() => { const s = document.querySelector('#navBranch svg'); return s ? [s.querySelectorAll('image').length, Math.round(s.getBoundingClientRect().height)] : null; })()")
+        check(br and br[0] == 5 and br[1] > 80, f'the menu panel shows the green branch with photo leaves {br}')
         await pg.evaluate("document.querySelector('#navSheet .nav-x').click()"); await pg.wait_for_timeout(100)
         # the side menu closes with a swipe to the right
         await pg.click('#navBtn'); await pg.wait_for_timeout(250)
