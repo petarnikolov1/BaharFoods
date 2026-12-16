@@ -148,6 +148,14 @@ async def run(b, base, name, w, h, mobile):
     await pg.click('#thanks [data-close]'); await pg.wait_for_timeout(150)
     check(not await pg.evaluate("document.body.classList.contains('locked')"), 'page unfrozen after "Поръчката е приета"')
     check(await pg.is_hidden('#basketBar'), 'basket empty after the order')
+    check(await pg.is_visible('#trackPill'), 'the order bar shows the new order')
+    # the restaurant deletes the order: the customer's page forgets it (when they come back, and after a reload)
+    await pg.evaluate('''(() => { const k = 'dm_demo_v2', db = JSON.parse(localStorage.getItem(k)), last = JSON.parse(localStorage.getItem('dm_last_order'));
+        db.orders = db.orders.filter(o => o.id !== last.id); localStorage.setItem(k, JSON.stringify(db)); })()''')
+    await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(300)
+    check(await pg.is_hidden('#trackPill') and await pg.evaluate("localStorage.getItem('dm_last_order')") is None, 'a deleted order disappears from the customer page')
+    await pg.reload(); await pg.wait_for_timeout(500)
+    check(await pg.is_hidden('#trackPill'), 'and stays gone after a reload')
 
     # light / dark switch
     before = await pg.evaluate("document.documentElement.dataset.theme || ''")

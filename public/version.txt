@@ -1,2 +1,2 @@
 Bahar Foods site
-version: 2026-12-16 edit texts right on the page (pen next to each text); header fits phones again
+version: 2026-12-16 a deleted order no longer stays on the customer page

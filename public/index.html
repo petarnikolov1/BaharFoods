@@ -1740,8 +1740,9 @@ async function showTracking(id, fresh) {
 }
 async function paintTracking() {
   if (!trackId) return;
-  let o = null; try { o = await api.track(trackId); } catch (e) {}
-  if (!o) { $('#thBody').innerHTML = `<p class="muted">${T('th.notFound', { телефон: telLink(S().phone) }, true)}</p>`; return; }
+  let o, failed = false; try { o = await api.track(trackId); } catch (e) { failed = true; }
+  if (failed) return;   // no connection: keep what is shown and try again later
+  if (!o) { forgetLastOrder(trackId); stopTrackPoll(); $('#thBody').innerHTML = `<p class="muted">${T('th.notFound', { телефон: telLink(S().phone) }, true)}</p>`; return; }
   const i = FLOW.indexOf(o.status), s = S();
   const when = o.for_date > today() ? T('th.tomorrow', { ден: dayLabel(o.for_date) }) : T('th.today');
   $('#thBody').innerHTML = `
@@ -1762,6 +1763,21 @@ function renderTrackPill(o) {
   pill.innerHTML = `<span>${T('th.pill', { код: `<b class="num">${esc(oid(last))}</b>` }, true)}${o ? ': ' + esc(T('st.' + o.status).toLocaleLowerCase('bg')) : ''}</span><span class="go">${esc(T('th.pillOpen'))}</span>`;
 }
 $('#trackPill').addEventListener('click', () => { const last = store.get('dm_last_order', null); if (last) showTracking(last.id, false); });
+// The browser remembers the customer's last order. When the restaurant deletes it, forget it here too.
+function forgetLastOrder(id) {
+  const last = store.get('dm_last_order', null);
+  if (last && last.id === id) store.del('dm_last_order');
+  renderTrackPill(null);
+}
+async function checkLastOrder() {
+  const last = store.get('dm_last_order', null);
+  if (!last) { renderTrackPill(null); return; }
+  if (last.for_date < today()) { store.del('dm_last_order'); renderTrackPill(null); return; }
+  let o; try { o = await api.track(last.id); } catch (e) { return; }   // no connection: decide later
+  if (!o) forgetLastOrder(last.id); else renderTrackPill(o);
+}
+setInterval(() => { if (!$('#trackPill').hidden) checkLastOrder(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkLastOrder(); });
 
 /* ════════════════════════════════════════════════════════════════
    4. ADMIN
@@ -2754,7 +2770,7 @@ window.addEventListener('hashchange', route);
   try { await refreshData(); }
   catch (e) { state.loaded = false; $('#menuTitle').textContent = T('hero.loadFail'); $('#menuNote').textContent = `${T('hero.loadFailNote', { телефон: S().phone })} (${e.message})`; }
   const last = store.get('dm_last_order', null);
-  if (last && last.for_date >= today()) { renderTrackPill(null); api.track(last.id).then(renderTrackPill).catch(() => {}); }
+  if (last) checkLastOrder();   // shows the order bar only for an order that still exists
   const resume = store.get('dm_resume', null); store.del('dm_resume');
   if (resume === 'admin' && location.hash !== '#admin') location.hash = '#admin';
   route();
