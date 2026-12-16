@@ -57,6 +57,8 @@ async def run(b, base, name, w, h, mobile):
     pg.on('pageerror', lambda e: errs.append(str(e)))
     await pg.goto(base); await pg.wait_for_selector('#tray .mcat'); await pg.wait_for_timeout(300)
 
+    icons = await pg.evaluate("Promise.all([...document.querySelectorAll('link[rel~=icon], link[rel=apple-touch-icon]')].map(l => fetch(l.href).then(r => r.ok && r.headers.get('content-type').startsWith('image'))))")
+    check(len(icons) >= 3 and all(icons), f'favicon and phone icon load {icons}')
     sw = await pg.evaluate("document.documentElement.scrollWidth"); check(sw <= w, f'no sideways scrolling (page {sw}px wide)')
     pics = await pg.evaluate("[...document.querySelectorAll('#heroPics img')].map(i => [i.naturalWidth, Math.round(i.getBoundingClientRect().width), Math.round(i.getBoundingClientRect().height)])")
     check(len(pics) == 3 and all(p[0] > 0 and abs(p[1] - p[2]) <= 1 for p in pics), f'three round photos load and are round {pics}')

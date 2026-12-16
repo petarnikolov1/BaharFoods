@@ -1,2 +1,2 @@
 Bahar Foods site
-version: 2026-12-16 order codes like BF-7K3Q9X, #admin/orders link, logo file for emails
+version: 2026-12-16 favicon and phone home-screen icon with the logo
