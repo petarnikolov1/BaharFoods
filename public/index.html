@@ -327,6 +327,26 @@ a{ color:var(--brand); }
   .nb-phone{ font-size:16px; padding:7px 10px; border-radius:12px; }
   .nb-head .nb-wrap{ gap:8px; padding-left:max(12px, env(safe-area-inset-left,0px)); padding-right:max(12px, env(safe-area-inset-right,0px)); }
 }
+/* ───── phones: more breathing room (canvas: phone nav 1). Wider margins, calmer rhythm, a full-width order button,
+   and more space between the dish categories. ───── */
+@media (max-width:760px){
+  main .nb-wrap, .site-foot .nb-wrap{ padding-left:max(24px, env(safe-area-inset-left,0px)); padding-right:max(24px, env(safe-area-inset-right,0px)); }
+  .hero{ padding-block:32px 56px; }
+  .hero-word{ margin:0 0 44px; }
+  .hero-text{ gap:16px; }
+  .hero-lede{ line-height:1.65; }
+  .hero-cta{ margin-top:10px; }
+  .hero-cta .btn-big{ width:100%; justify-content:center; }
+  .hero-pics{ margin-top:52px; }
+  .menu{ padding-block:24px 64px; }
+  .menu-h{ margin-bottom:28px; }
+  .menu-cats{ gap:48px; }
+  .mcat, .terms-card{ padding:26px 20px; border-radius:14px; }
+  .mcat-h{ margin-bottom:20px; }
+  .pcards + .rows{ margin-top:14px; }
+  .rows .dish{ padding:12px 0; }
+  .terms{ padding-block:0 64px; }
+}
 .menu-call, .basket-title, .basket-items{ display:none; }
 /* ───── wide screens (design 2, "Дневното меню"): the menu is the daily sheet, taped on the notebook, in columns;
    the basket is a yellow note at the side. Phones and tablets are unchanged. ───── */

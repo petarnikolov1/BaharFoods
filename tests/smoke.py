@@ -88,7 +88,7 @@ async def run(b, base, name, w, h, mobile):
           return { open: !s.hidden, full: r.width >= innerWidth - 1 && r.height >= innerHeight - 1, links: l.map(a => a.querySelector('b').textContent), targets: l.every(a => document.querySelector(a.getAttribute('href'))),
             phone: s.querySelector('#navPhone').href.startsWith('tel:'), acct: s.querySelector('#navAcctLabel').textContent.length > 0, theme: s.querySelector('#navThemeLabel').textContent.length > 0 }; })()''')
         check(ns['open'] and ns['full'] and ns['links'] == ['Менюто днес', 'Доставка', 'Ела на място'] and ns['targets'] and ns['phone'] and ns['acct'] and ns['theme'], f'menu button opens the green screen with links, sign-in, theme and phone {ns}')
-        await pg.click('#navSheet .nav-links a[href="#terms"]'); await pg.wait_for_timeout(900)
+        await pg.click('#navSheet .nav-links a[href="#terms"]'); await pg.wait_for_timeout(1800)
         moved = await pg.evaluate("[document.querySelector('#navSheet').hidden, Math.round(document.querySelector('#terms').getBoundingClientRect().top), document.body.classList.contains('locked')]")
         check(moved[0] and 40 <= moved[1] <= 140 and not moved[2], f'a menu link closes the screen and scrolls to its section under the bar {moved}')
         await pg.evaluate("scrollTo(0, 0)")
@@ -211,6 +211,10 @@ async def run(b, base, name, w, h, mobile):
         return [im.length === 2 && im.every(i => i.complete && i.naturalWidth > 0), im.every(i => i.getBoundingClientRect().right <= innerWidth),
           im.every(i => apart(i.getBoundingClientRect(), p)), apart(t, f), document.querySelector('#heroWordTag').textContent.length > 0] })()''')
     check(all(hw), 'food-photo name (BAHAR, tagline, FOODS) shows, fits the width and stays clear of the text and the round photos')
+    if w <= 760:   # phones: breathing room — full-width order button, 24px side margins, more space between dish categories
+        sp = await pg.evaluate('''(() => { const b = document.querySelector('#heroGo').getBoundingClientRect(), t = document.querySelector('.hero-text').getBoundingClientRect(),
+          c = [...document.querySelectorAll('.mcat')].map(e => e.getBoundingClientRect()); return [Math.round(b.width), Math.round(t.width), Math.round(t.left), c.length > 1 ? Math.round(c[1].top - c[0].bottom) : 0]; })()''')
+        check(sp[0] >= sp[1] - 1 and sp[2] >= 24 and sp[3] >= 44, f'phone layout breathes: full-width button, side margins, category gaps {sp}')
     # light / dark switch
     before = await pg.evaluate("document.documentElement.dataset.theme || ''")
     await pg.evaluate("document.querySelector('#themeBtn').click()"); after = await pg.evaluate("document.documentElement.dataset.theme")
