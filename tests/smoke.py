@@ -216,11 +216,13 @@ async def run(b, base, name, w, h, mobile):
           c = [...document.querySelectorAll('.mcat')].map(e => e.getBoundingClientRect()); return [Math.round(b.width), Math.round(t.width), Math.round(t.left), c.length > 1 ? Math.round(c[1].top - c[0].bottom) : 0]; })()''')
         check(sp[0] >= sp[1] - 1 and sp[2] >= 24 and sp[3] >= 44, f'phone layout breathes: full-width button, side margins, category gaps {sp}')
     if w <= 760:   # phones: the circles turn and open into cards with the dish names; a tap orders that dish
-        await pg.evaluate("document.querySelector('#heroPics').scrollIntoView({ block: 'center' })"); await pg.wait_for_timeout(2600)
+        await pg.evaluate("document.querySelector('#heroPics').scrollIntoView({ block: 'end' })"); await pg.wait_for_timeout(900)
+        early = await pg.evaluate("document.querySelector('#heroPics').classList.contains('is-cards')")
+        await pg.evaluate("scrollBy(0, document.querySelector('#heroPics').getBoundingClientRect().top - innerHeight * 0.2)"); await pg.wait_for_timeout(2600)
         cards = await pg.evaluate('''(() => { const b = document.querySelector('#heroPics'), c = [...b.querySelectorAll('.hp')].map(e => e.getBoundingClientRect());
           return { on: b.classList.contains('is-cards'), wide: c.map(r => Math.round(r.width)), order: c.every((r, i) => !i || r.top >= c[i - 1].bottom + 4),
             rect: c.every(r => r.width > r.height * 1.2), names: [...b.querySelectorAll('.hp-name')].map(n => getComputedStyle(n).opacity === '1' && n.textContent.length > 2) }; })()''')
-        check(cards['on'] and cards['order'] and cards['rect'] and max(cards['wide']) - min(cards['wide']) <= 1 and len(cards['names']) >= 1 and all(cards['names']), f'hero circles open into three same-size cards with dish names {cards}')
+        check(not early and cards['on'] and cards['order'] and cards['rect'] and max(cards['wide']) - min(cards['wide']) <= 1 and len(cards['names']) >= 1 and all(cards['names']), f'hero circles open into three same-size cards with dish names {cards}')
         before = await pg.evaluate("Object.values(JSON.parse(localStorage.getItem('dm_cart') || '{}')).filter(v => typeof v === 'object').reduce((a, o) => a + Object.values(o).reduce((x, y) => x + y, 0), 0)")
         did = await pg.evaluate("document.querySelector('#heroPics .hp[data-dish-id]:not([data-dish-id=\"\"])').dataset.dishId")
         await pg.click(f'#heroPics .hp[data-dish-id="{did}"]'); await pg.wait_for_timeout(1100)
@@ -228,6 +230,16 @@ async def run(b, base, name, w, h, mobile):
           return [r.top >= 0 && r.bottom <= innerHeight, o ? o.textContent : null, !!document.querySelector('#tray [data-dish="{did}"].just-added')]; }})()''')
         check(got[0] and got[1] == '1' and got[2], f'tapping a hero photo goes to that dish and puts 1 in the order {got}')
         await pg.evaluate(f"document.querySelector('#tray [data-dish=\"{did}\"] [data-dec]').click()"); await pg.evaluate("scrollTo(0, 0)")
+        await pg.wait_for_timeout(2800)
+        back = await pg.evaluate("[document.querySelector('#heroPics').classList.contains('is-cards'), [...document.querySelectorAll('#heroPics .hp')].map(b => Math.round(b.getBoundingClientRect().width - b.getBoundingClientRect().height))]")
+        check(not back[0] and all(abs(x) <= 1 for x in back[1]), f'scrolling back up turns the cards into circles again {back}')
+        # pulling from the right edge opens the side menu
+        await pg.evaluate('''(() => { const mk = (x) => new Touch({ identifier: 2, target: document.body, clientX: x, clientY: 400 });
+          dispatchEvent(new TouchEvent('touchstart', { touches: [mk(innerWidth - 6)] })); dispatchEvent(new TouchEvent('touchmove', { touches: [mk(innerWidth - 30)] }));
+          dispatchEvent(new TouchEvent('touchmove', { touches: [mk(innerWidth - 90)] })); dispatchEvent(new TouchEvent('touchend', { touches: [] })); })()''')
+        await pg.wait_for_timeout(300)
+        check(await pg.evaluate("!document.querySelector('#navSheet').hidden"), 'pulling from the right edge opens the side menu')
+        await pg.evaluate("document.querySelector('#navSheet .nav-x').click()"); await pg.wait_for_timeout(100)
         # the side menu closes with a swipe to the right
         await pg.click('#navBtn'); await pg.wait_for_timeout(250)
         await pg.evaluate('''(() => { const p = document.querySelector('#navSheet .sheet-panel'), r = p.getBoundingClientRect(), mk = (x) => new Touch({ identifier: 1, target: p, clientX: x, clientY: r.top + 300 });

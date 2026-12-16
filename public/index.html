@@ -1753,53 +1753,76 @@ function renderHeroPics(st) {
   }).join('') + (logo ? `<span class="hero-stamp" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : '');
   heroCardsArm();
 }
-/* phones: when the three circles come into view they turn around their middle (biggest to the top, middle one in the middle,
-   smallest at the bottom), then open into three cards of the same size that show the whole photo with the dish's name. Once per visit. */
+/* phones: once the reader has scrolled the three circles well up the screen, they turn around their middle (biggest to the top,
+   middle one in the middle, smallest at the bottom) and open into three cards of the same size that show the whole photo and the
+   dish's name. Scrolling back up plays it in reverse: the cards shrink into circles and turn back into place. */
 const PHONE = matchMedia('(max-width:760px)'), CALM = matchMedia('(prefers-reduced-motion: reduce)');
-let heroOpened = false, heroIO = null;
-function heroCardsArm() {
-  const box = $('#heroPics');
-  if (heroOpened) { box.classList.add('is-cards'); return; }
-  if (heroIO) heroIO.disconnect();
-  if (!('IntersectionObserver' in window)) return;
-  heroIO = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && PHONE.matches && !heroOpened) { heroIO.disconnect(); setTimeout(heroCardsOpen, 600); } }, { threshold: 0.55 });
-  heroIO.observe(box);
+let heroState = 'circles', heroWait = 0;
+function heroCardsArm() { const box = $('#heroPics'); box.classList.toggle('is-cards', heroState === 'cards'); }
+function heroGeom(W) {
+  const H0 = W / 1.12, gap = 14, ch = W * 0.75;
+  const circ = [{ x: 0.02 * W, y: 0, w: 0.6 * W }, { x: 0.56 * W, y: 0.12 * H0, w: 0.44 * W }, { x: 0.4 * W, y: H0 - 0.4 * W, w: 0.4 * W }].map((c) => ({ ...c, h: c.w }));
+  const card = [0, 1, 2].map((i) => ({ x: 0, y: i * (ch + gap), w: W, h: ch })), H = 3 * ch + 2 * gap;
+  const mid = circ.map((c, i) => ({ x: (W - c.w) / 2, y: card[i].y + (card[i].h - c.h) / 2, w: c.w, h: c.h }));
+  return { H0, H, circ, card, mid };
 }
-async function heroCardsOpen() {
+const heroPx = (o) => ({ left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px' });
+function heroArc(s, e, c0, c1, steps = 12) {   // positions along a clockwise turn around the group's (moving) middle
+  const sc = [s.x + s.w / 2 - c0[0], s.y + s.h / 2 - c0[1]], ec = [e.x + e.w / 2 - c1[0], e.y + e.h / 2 - c1[1]];
+  const a0 = Math.atan2(sc[1], sc[0]), r0 = Math.hypot(...sc), r1 = Math.hypot(...ec);
+  let a1 = r1 < 1 ? a0 + Math.PI / 2 : Math.atan2(ec[1], ec[0]); while (a1 < a0) a1 += 2 * Math.PI;
+  return Array.from({ length: steps + 1 }, (_, k) => {
+    const p = k / steps, q = p * p * (3 - 2 * p), c = [c0[0] + (c1[0] - c0[0]) * q, c0[1] + (c1[1] - c0[1]) * q], a = a0 + (a1 - a0) * q, r = r0 + (r1 - r0) * q;
+    return { left: (c[0] + r * Math.cos(a) - s.w / 2) + 'px', top: (c[1] + r * Math.sin(a) - s.h / 2) + 'px', transform: `rotate(${360 * q}deg)` };
+  });
+}
+function heroClean(box, items, stamp) {
+  items.forEach((el) => { el.getAnimations().forEach((x) => x.cancel()); el.removeAttribute('style'); });
+  box.getAnimations().forEach((x) => x.cancel()); box.style.height = ''; box.style.aspectRatio = '';
+  if (stamp) { stamp.getAnimations().forEach((x) => x.cancel()); }
+  $$('.hp-name', box).forEach((n) => { n.getAnimations().forEach((x) => x.cancel()); });
+}
+async function heroAnimate(open) {
   const box = $('#heroPics'), items = $$('.hp', box), stamp = $('.hero-stamp', box);
-  if (heroOpened || items.length < 3 || !PHONE.matches) return;
-  const vr = box.getBoundingClientRect();   // only while it is really on screen and no window is open, so nothing jumps under the reader
-  if (document.body.classList.contains('locked') || vr.bottom < 40 || vr.top > innerHeight - 40) { heroCardsArm(); return; }
-  heroOpened = true;
-  if (CALM.matches || !box.animate) { box.classList.add('is-cards'); return; }
-  const B = box.getBoundingClientRect(), W = box.clientWidth, gap = 14, H0 = box.offsetHeight;
-  const start = items.map((el) => { const r = el.getBoundingClientRect(); return { x: r.left - B.left - box.clientLeft, y: r.top - B.top - box.clientTop, w: r.width, h: r.height }; });
-  let y = 0; const fin = [1, 1, 1].map((f) => { const w = W * f, h = w * 0.75, o = { x: (W - w) / 2, y, w, h }; y += h + gap; return o; }); const H = y - gap;
-  const mid = start.map((s, i) => ({ x: (W - s.w) / 2, y: fin[i].y + (fin[i].h - s.h) / 2, w: s.w, h: s.h }));
-  const px = (o) => ({ left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px' });
-  items.forEach((el, i) => Object.assign(el.style, px(start[i]), { right: 'auto', bottom: 'auto', aspectRatio: 'auto' }));
-  box.style.height = H0 + 'px';
-  // 1 · the circles travel clockwise around the group's middle, each plate turning once, to their places in one column
-  const c0 = [W / 2, H0 / 2], c1 = [W / 2, H / 2], steps = 12;
-  const arc = (s, e) => {
-    const sc = [s.x + s.w / 2 - c0[0], s.y + s.h / 2 - c0[1]], ec = [e.x + e.w / 2 - c1[0], e.y + e.h / 2 - c1[1]];
-    const a0 = Math.atan2(sc[1], sc[0]), r0 = Math.hypot(...sc), r1 = Math.hypot(...ec);
-    let a1 = r1 < 1 ? a0 + Math.PI / 2 : Math.atan2(ec[1], ec[0]); while (a1 < a0) a1 += 2 * Math.PI;
-    return Array.from({ length: steps + 1 }, (_, k) => {
-      const p = k / steps, q = p * p * (3 - 2 * p), c = [c0[0] + (c1[0] - c0[0]) * q, c0[1] + (c1[1] - c0[1]) * q], a = a0 + (a1 - a0) * q, r = r0 + (r1 - r0) * q;
-      return { left: (c[0] + r * Math.cos(a) - s.w / 2) + 'px', top: (c[1] + r * Math.sin(a) - s.h / 2) + 'px', transform: `rotate(${360 * q}deg)` };
-    });
-  };
-  if (stamp) stamp.animate([{ opacity: 1, transform: 'rotate(-10deg) scale(1)' }, { opacity: 0, transform: 'rotate(80deg) scale(.4)' }], { duration: 500, easing: 'ease-in', fill: 'forwards' });
-  box.animate([{ height: H0 + 'px' }, { height: H + 'px' }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
-  await Promise.all(items.map((el, i) => el.animate(arc(start[i], mid[i]), { duration: 900, fill: 'forwards' }).finished));
-  // 2 · each circle opens into a card that shows the whole photo
-  await Promise.all(items.map((el, i) => el.animate([{ ...px(mid[i]), borderRadius: '50%' }, { ...px(fin[i]), borderRadius: '18px' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).finished));
-  box.classList.add('is-cards');
-  items.forEach((el) => { el.getAnimations().forEach((a) => a.cancel()); el.removeAttribute('style'); });
-  box.getAnimations().forEach((a) => a.cancel()); box.style.height = '';
-  if (stamp) stamp.getAnimations().forEach((a) => a.cancel());
+  if (items.length < 3) return;
+  heroState = open ? 'opening' : 'closing';
+  if (CALM.matches || !box.animate) { box.classList.toggle('is-cards', open); heroState = open ? 'cards' : 'circles'; return; }
+  const W = box.clientWidth, g = heroGeom(W), names = $$('.hp-name', box);
+  const c0 = [W / 2, g.H0 / 2], c1 = [W / 2, g.H / 2];
+  const from = open ? g.circ : g.card;
+  box.classList.remove('is-cards');
+  Object.assign(box.style, { height: (open ? g.H0 : g.H) + 'px', aspectRatio: 'auto' });
+  items.forEach((el, i) => Object.assign(el.style, heroPx(from[i]), { right: 'auto', bottom: 'auto', aspectRatio: 'auto', borderRadius: open ? '50%' : '18px' }));
+  try {
+    if (open) {
+      if (stamp) stamp.animate([{ opacity: 1, transform: 'rotate(-10deg) scale(1)' }, { opacity: 0, transform: 'rotate(80deg) scale(.4)' }], { duration: 500, easing: 'ease-in', fill: 'forwards' });
+      box.animate([{ height: g.H0 + 'px' }, { height: g.H + 'px' }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
+      await Promise.all(items.map((el, i) => el.animate(heroArc(g.circ[i], g.mid[i], c0, c1), { duration: 900, fill: 'forwards' }).finished));
+      await Promise.all(items.map((el, i) => el.animate([{ ...heroPx(g.mid[i]), borderRadius: '50%' }, { ...heroPx(g.card[i]), borderRadius: '18px' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).finished));
+    } else {
+      names.forEach((n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }));
+      await Promise.all(items.map((el, i) => el.animate([{ ...heroPx(g.card[i]), borderRadius: '18px' }, { ...heroPx(g.mid[i]), borderRadius: '50%' }], { duration: 550, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).finished));
+      box.animate([{ height: g.H + 'px' }, { height: g.H0 + 'px' }], { duration: 800, easing: 'ease-in-out', fill: 'forwards' });
+      if (stamp) stamp.animate([{ opacity: 0, transform: 'rotate(80deg) scale(.4)' }, { opacity: 1, transform: 'rotate(-10deg) scale(1)' }], { duration: 400, delay: 800, easing: 'ease-out', fill: 'both' });
+      await Promise.all(items.map((el, i) => el.animate(heroArc(g.circ[i], g.mid[i], c0, c1).reverse(), { duration: 900, fill: 'forwards' }).finished));
+    }
+  } catch (e) { /* cancelled */ }
+  box.classList.toggle('is-cards', open);
+  heroClean(box, items, stamp);
+  heroState = open ? 'cards' : 'circles';
+  heroCheck();
 }
+function heroCheck() {   // open when the group's top has come up past 40% of the screen; close again when it is back below 55%, so the reverse is seen
+  if (!PHONE.matches) { if (heroState === 'cards') { heroState = 'circles'; heroCardsArm(); } return; }
+  if (heroState === 'opening' || heroState === 'closing' || document.body.classList.contains('locked')) return;
+  const r = $('#heroPics').getBoundingClientRect(), vh = innerHeight;
+  const want = heroState === 'circles' ? (r.top < vh * 0.4 && r.bottom > vh * 0.15 ? 'open' : '') : (r.top > vh * 0.55 ? 'close' : '');
+  clearTimeout(heroWait);
+  if (want) heroWait = setTimeout(() => { const q = $('#heroPics').getBoundingClientRect(); const still = want === 'open' ? q.top < innerHeight * 0.4 && q.bottom > innerHeight * 0.15 : q.top > innerHeight * 0.55; if (still && !document.body.classList.contains('locked')) heroAnimate(want === 'open'); }, 350);
+}
+let heroTick = false;
+addEventListener('scroll', () => { if (heroTick) return; heroTick = true; requestAnimationFrame(() => { heroTick = false; heroCheck(); }); }, { passive: true });
+addEventListener('resize', () => heroCheck());
 // a hero photo: go down to that dish in the menu and put one portion in the order, with a small "+1"
 $('#heroPics').addEventListener('click', (e) => {
   const b = e.target.closest('.hp'); if (!b) return;
@@ -2155,6 +2178,19 @@ $('#acctBtn').addEventListener('click', () => showAuthSheet());
 $('#navBtn').addEventListener('click', () => openSheet('navSheet'));
 $('#navAcct').addEventListener('click', () => { closeSheet('navSheet'); showAuthSheet(); });
 $('#navTheme').addEventListener('click', () => $('#themeBtn').click());
+(() => {   // phones: pull the menu out from the right edge of the screen (a swipe to the left that starts at the edge)
+  let x0 = 0, y0 = 0, on = false;
+  addEventListener('touchstart', (e) => {
+    const t = e.touches[0]; on = PHONE.matches && t.clientX > innerWidth - 28 && !document.body.classList.contains('locked') && !document.body.classList.contains('in-admin');
+    x0 = t.clientX; y0 = t.clientY;
+  }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (!on) return; const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) { on = false; return; }
+    if (dx < -40) { on = false; openSheet('navSheet'); }
+  }, { passive: true });
+  addEventListener('touchend', () => { on = false; }, { passive: true });
+})();
 (() => {   // slide the menu panel to the right to close it
   const pnl = $('#navSheet .sheet-panel'); let x0 = 0, y0 = 0, dx = 0, drag = false;
   pnl.addEventListener('touchstart', (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; drag = false; }, { passive: true });
