@@ -220,7 +220,7 @@ async def run(b, base, name, w, h, mobile):
         cards = await pg.evaluate('''(() => { const b = document.querySelector('#heroPics'), c = [...b.querySelectorAll('.hp')].map(e => e.getBoundingClientRect());
           return { on: b.classList.contains('is-cards'), wide: c.map(r => Math.round(r.width)), order: c.every((r, i) => !i || r.top >= c[i - 1].bottom + 4),
             rect: c.every(r => r.width > r.height * 1.2), names: [...b.querySelectorAll('.hp-name')].map(n => getComputedStyle(n).opacity === '1' && n.textContent.length > 2) }; })()''')
-        check(cards['on'] and cards['order'] and cards['rect'] and cards['wide'][0] > cards['wide'][1] > cards['wide'][2] and len(cards['names']) >= 1 and all(cards['names']), f'hero circles open into cards, biggest on top, with dish names {cards}')
+        check(cards['on'] and cards['order'] and cards['rect'] and max(cards['wide']) - min(cards['wide']) <= 1 and len(cards['names']) >= 1 and all(cards['names']), f'hero circles open into three same-size cards with dish names {cards}')
         before = await pg.evaluate("Object.values(JSON.parse(localStorage.getItem('dm_cart') || '{}')).filter(v => typeof v === 'object').reduce((a, o) => a + Object.values(o).reduce((x, y) => x + y, 0), 0)")
         did = await pg.evaluate("document.querySelector('#heroPics .hp[data-dish-id]:not([data-dish-id=\"\"])').dataset.dishId")
         await pg.click(f'#heroPics .hp[data-dish-id="{did}"]'); await pg.wait_for_timeout(1100)

@@ -8,3 +8,4 @@
 2026-12-16 Phones: more breathing room, full-width order button, bigger gaps between dish categories
 2026-12-16 Phones: menu is a half-screen side panel
 2026-12-16 Phones: hero circles open into named photo cards (tap orders the dish), swipe closes the menu
+2026-12-16 Phones: the three hero photo cards are the same size

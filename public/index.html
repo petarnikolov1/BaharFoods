@@ -258,7 +258,7 @@ a{ color:var(--brand); }
 @media (max-width:760px){   /* phones: the three circles turn and open into three cards, biggest on top (hero animation) */
   .hero-pics.is-cards{ aspect-ratio:auto; height:auto !important; display:flex; flex-direction:column; align-items:center; gap:14px; }
   .hero-pics.is-cards > .hp{ position:relative; left:auto; right:auto; top:auto; bottom:auto; aspect-ratio:4 / 3; border-radius:18px; z-index:auto; }
-  .hero-pics.is-cards > .hp:nth-child(1){ width:100%; } .hero-pics.is-cards > .hp:nth-child(2){ width:88%; } .hero-pics.is-cards > .hp:nth-child(3){ width:76%; }
+  .hero-pics.is-cards > .hp{ width:100%; }   /* all three cards the same size */
   .hero-pics.is-cards .hp-name{ opacity:1; }
   .hero-pics.is-cards .hero-stamp{ display:none; }
 }
@@ -1754,7 +1754,7 @@ function renderHeroPics(st) {
   heroCardsArm();
 }
 /* phones: when the three circles come into view they turn around their middle (biggest to the top, middle one in the middle,
-   smallest at the bottom), then open into cards that show the whole photo with the dish's name. Once per visit. */
+   smallest at the bottom), then open into three cards of the same size that show the whole photo with the dish's name. Once per visit. */
 const PHONE = matchMedia('(max-width:760px)'), CALM = matchMedia('(prefers-reduced-motion: reduce)');
 let heroOpened = false, heroIO = null;
 function heroCardsArm() {
@@ -1774,7 +1774,7 @@ async function heroCardsOpen() {
   if (CALM.matches || !box.animate) { box.classList.add('is-cards'); return; }
   const B = box.getBoundingClientRect(), W = box.clientWidth, gap = 14, H0 = box.offsetHeight;
   const start = items.map((el) => { const r = el.getBoundingClientRect(); return { x: r.left - B.left - box.clientLeft, y: r.top - B.top - box.clientTop, w: r.width, h: r.height }; });
-  let y = 0; const fin = [1, 0.88, 0.76].map((f) => { const w = W * f, h = w * 0.75, o = { x: (W - w) / 2, y, w, h }; y += h + gap; return o; }); const H = y - gap;
+  let y = 0; const fin = [1, 1, 1].map((f) => { const w = W * f, h = w * 0.75, o = { x: (W - w) / 2, y, w, h }; y += h + gap; return o; }); const H = y - gap;
   const mid = start.map((s, i) => ({ x: (W - s.w) / 2, y: fin[i].y + (fin[i].h - s.h) / 2, w: s.w, h: s.h }));
   const px = (o) => ({ left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px' });
   items.forEach((el, i) => Object.assign(el.style, px(start[i]), { right: 'auto', bottom: 'auto', aspectRatio: 'auto' }));
