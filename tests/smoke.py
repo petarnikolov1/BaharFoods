@@ -185,11 +185,12 @@ async def run(b, base, name, w, h, mobile):
     check(await pg.is_hidden('#trackPill'), 'and stays gone after a reload')
 
     # design Д: the name spelled in food photos, inside the page width, never under the round photos
-    hw = await pg.evaluate('''(() => { const e = document.querySelector('#heroWord'), r = e.getBoundingClientRect(), p = document.querySelector('#heroPics').getBoundingClientRect();
-        const im = [...e.querySelectorAll('img')].filter(i => i.offsetParent);
-        return [im.length > 0 && im.every(i => i.complete && i.naturalWidth > 0), Math.round(r.right) <= innerWidth, r.bottom <= p.top + 1,
-          innerWidth < 760 ? (im.length === 2 && document.querySelector('#heroWordTag').textContent.length > 0) : im.length === 1] })()''')
-    check(all(hw), 'food-photo name shows (two rows with the tagline on phones), fits the width and stays clear of the round photos')
+    hw = await pg.evaluate('''(() => { const im = [...document.querySelectorAll('#heroWord img')].filter(i => i.offsetParent), p = document.querySelector('#heroPics').getBoundingClientRect(),
+        t = document.querySelector('.hero-text').getBoundingClientRect(), f = document.querySelector('#heroWord .hw-f').getBoundingClientRect();
+        const apart = (a, b) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
+        return [im.length === 2 && im.every(i => i.complete && i.naturalWidth > 0), im.every(i => i.getBoundingClientRect().right <= innerWidth),
+          im.every(i => apart(i.getBoundingClientRect(), p)), apart(t, f), document.querySelector('#heroWordTag').textContent.length > 0] })()''')
+    check(all(hw), 'food-photo name (BAHAR, tagline, FOODS) shows, fits the width and stays clear of the text and the round photos')
     # light / dark switch
     before = await pg.evaluate("document.documentElement.dataset.theme || ''")
     await pg.click('#themeBtn'); after = await pg.evaluate("document.documentElement.dataset.theme")

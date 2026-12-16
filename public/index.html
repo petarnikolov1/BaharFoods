@@ -178,10 +178,9 @@ a{ color:var(--brand); }
 .hero{ grid-template-columns:minmax(0,1fr); grid-template-areas:"word" "text" "pics"; gap:0; }
 .hero-word{ grid-area:word; margin:4px 0 22px; user-select:none; pointer-events:none; }
 .hero-word img{ display:block; height:auto; }
-.hw-full{ width:100%; display:none !important; }
 /* phones: BAHAR, then the tagline between two leaf sprigs, then FOODS (canvas: phone variant 6 · 2) */
 .hw-stack{ display:flex; flex-direction:column; align-items:center; }
-.hw-stack > img:first-child{ width:84%; } .hw-stack > img:last-child{ width:74%; }
+.hw-b{ width:84%; } .hw-f{ width:74%; }
 .hw-mid{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:10px 0; font:400 22px/1 "Pangolin",cursive; color:var(--red); white-space:nowrap; }
 .hw-mid:has(#heroWordTag:empty){ margin:6px 0; } .hw-mid:has(#heroWordTag:empty) .hw-leaf{ display:none; }
 .hw-leaf{ width:56px; height:20px; flex:none; fill:var(--green); stroke:var(--green); }
@@ -189,11 +188,16 @@ a{ color:var(--brand); }
 .hero-text{ grid-area:text; }
 .hero-pics{ grid-area:pics; margin-top:28px; max-width:min(100%, 400px); justify-self:center; }
 @media (min-width:760px){
-  .hero{ grid-template-columns:minmax(0,1fr) minmax(0,470px); grid-template-areas:"word word" "text pics"; column-gap:48px; align-items:center; }
-  .hero-word{ margin:8px 0 36px; }
-  .hw-full{ display:block !important; } .hw-stack{ display:none; }
-  .hero-text{ margin-top:0; }
-  .hero-pics{ margin-top:0; max-width:470px; justify-self:end; }
+  /* computer (canvas: desktop idea 8): BAHAR left, the tagline with leaves in the middle, FOODS right;
+     the day's text sits centred in the free space left of FOODS and the round photos */
+  .hero{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-areas:"b b" "m m" "text f" "text pics"; column-gap:48px; }
+  #heroWord, .hw-stack{ display:contents; }
+  .hw-b{ grid-area:b; width:56%; margin-top:8px; }
+  .hw-mid{ grid-area:m; margin:12px 0; font-size:28px; gap:12px; }
+  .hw-leaf{ width:80px; height:29px; }
+  .hw-f{ grid-area:f; width:100%; max-width:540px; justify-self:end; }
+  .hero-text{ grid-area:text; align-self:center; margin-top:0; }
+  .hero-pics{ grid-area:pics; margin-top:40px; max-width:470px; justify-self:center; }
 }
 .hero-date{ font:400 22px/1.2 "Pangolin",cursive; color:var(--red); }
 .hero-date::first-letter{ text-transform:uppercase; }
@@ -604,8 +608,7 @@ body.editing #site{ padding-top:58px; }
   <main>
     <section class="hero nb-wrap" aria-live="polite">
       <div class="hero-word" id="heroWord" aria-hidden="true">
-        <img class="hw-full" src="img/bahar-foods-word.webp" width="1807" height="290" alt="">
-        <div class="hw-stack"><img src="img/bahar-word.webp" width="925" height="290" alt=""><p class="hw-mid"><svg class="hw-leaf is-flip" viewBox="0 0 56 20" aria-hidden="true"><path d="M2 10 H40" fill="none" stroke-width="2" stroke-linecap="round"/><path d="M40 10 C44 3, 50 2, 54 4 C50 8, 46 10, 40 10 Z"/><path d="M40 10 C44 17, 50 18, 54 16 C50 12, 46 10, 40 10 Z"/><path d="M28 10 C30 5, 34 4, 37 5 C35 8, 32 10, 28 10 Z"/></svg><span id="heroWordTag" data-tx-skip></span><svg class="hw-leaf" viewBox="0 0 56 20" aria-hidden="true"><path d="M2 10 H40" fill="none" stroke-width="2" stroke-linecap="round"/><path d="M40 10 C44 3, 50 2, 54 4 C50 8, 46 10, 40 10 Z"/><path d="M40 10 C44 17, 50 18, 54 16 C50 12, 46 10, 40 10 Z"/><path d="M28 10 C30 5, 34 4, 37 5 C35 8, 32 10, 28 10 Z"/></svg></p><img src="img/foods-word.webp" width="823" height="290" alt=""></div>
+        <div class="hw-stack"><img class="hw-b" src="img/bahar-word.webp" width="925" height="290" alt=""><p class="hw-mid"><svg class="hw-leaf is-flip" viewBox="0 0 56 20" aria-hidden="true"><path d="M2 10 H40" fill="none" stroke-width="2" stroke-linecap="round"/><path d="M40 10 C44 3, 50 2, 54 4 C50 8, 46 10, 40 10 Z"/><path d="M40 10 C44 17, 50 18, 54 16 C50 12, 46 10, 40 10 Z"/><path d="M28 10 C30 5, 34 4, 37 5 C35 8, 32 10, 28 10 Z"/></svg><span id="heroWordTag" data-tx-skip></span><svg class="hw-leaf" viewBox="0 0 56 20" aria-hidden="true"><path d="M2 10 H40" fill="none" stroke-width="2" stroke-linecap="round"/><path d="M40 10 C44 3, 50 2, 54 4 C50 8, 46 10, 40 10 Z"/><path d="M40 10 C44 17, 50 18, 54 16 C50 12, 46 10, 40 10 Z"/><path d="M28 10 C30 5, 34 4, 37 5 C35 8, 32 10, 28 10 Z"/></svg></p><img class="hw-f" src="img/foods-word.webp" width="823" height="290" alt=""></div>
       </div>
       <div class="hero-text">
         <p class="hero-date" id="menuDate"></p>
