@@ -189,6 +189,9 @@ async def run(b, base, name, w, h, mobile):
     await pg.click('#themeBtn'); after = await pg.evaluate("document.documentElement.dataset.theme")
     await pg.reload(); await pg.wait_for_timeout(300)
     check(after in ('light', 'dark') and after != before and await pg.evaluate("document.documentElement.dataset.theme") == after, 'light/dark choice is remembered')
+    await pg.evaluate("document.documentElement.dataset.theme = 'dark'")
+    check(await pg.evaluate("getComputedStyle(document.querySelector('#site')).getPropertyValue('--paper').trim().toUpperCase()") == '#262B22', 'dark mode uses the olive page colour')
+    await pg.evaluate("document.documentElement.dataset.theme = %r" % after)
 
     # small widths: header on one line, no sideways scrolling
     if mobile:

@@ -41,17 +41,17 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --ground:#161312; --plate:#211C1B; --ink:#F1ECE8; --ink-2:#B5ABA5; --line:#3A3230;
-  --brand:#86C08C; --brand-tint:#1C2C1D; --on-brand:#0E1A0F; --orange:#F0B060;
-  --check:rgba(240,110,125,.45); --check-ground:#2B2120;
+  --ground:#262B22; --plate:#333B2E; --ink:#EEF2E6; --ink-2:#C6CFB9; --line:#4A5542;
+  --brand:#9ACB8B; --brand-tint:#2E3A2A; --on-brand:#13210F; --orange:#F0B060;
+  --check:rgba(240,110,125,.45); --check-ground:#3E4738;
   --ok:#62CB8E; --ok-tint:#123020; --warn:#F2B451; --warn-tint:#33250E; --bad:#FF8B7B; --bad-tint:#3A1614;
   --scrim:rgba(0,0,0,.6); --lift:0 1px 0 rgba(0,0,0,.3), 0 12px 30px -16px rgba(0,0,0,.7);
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --ground:#161312; --plate:#211C1B; --ink:#F1ECE8; --ink-2:#B5ABA5; --line:#3A3230;
-  --brand:#86C08C; --brand-tint:#1C2C1D; --on-brand:#0E1A0F; --orange:#F0B060;
-  --check:rgba(240,110,125,.45); --check-ground:#2B2120;
+  --ground:#262B22; --plate:#333B2E; --ink:#EEF2E6; --ink-2:#C6CFB9; --line:#4A5542;
+  --brand:#9ACB8B; --brand-tint:#2E3A2A; --on-brand:#13210F; --orange:#F0B060;
+  --check:rgba(240,110,125,.45); --check-ground:#3E4738;
   --ok:#62CB8E; --ok-tint:#123020; --warn:#F2B451; --warn-tint:#33250E; --bad:#FF8B7B; --bad-tint:#3A1614;
   --scrim:rgba(0,0,0,.6); --lift:0 1px 0 rgba(0,0,0,.3), 0 12px 30px -16px rgba(0,0,0,.7);
   color-scheme:dark;
@@ -119,8 +119,8 @@ a{ color:var(--brand); }
 /* ───── customer site: the notebook page (header, today's three dishes in circles, the menu, "или ела на място") ───── */
 #site{ --hdr:#2F5E34; --visit-bg:#EEEFEF; --paper:#F6F3EC; --paper-line:#E4DED2; --red:#B02A2A; --green:#2F5E34; --card-2:#FAF7F1; --dots:#D6CDC6;
   background:var(--paper); background-image:repeating-linear-gradient(0deg, transparent 0 39px, var(--paper-line) 39px 40px); min-height:100vh; }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #site{ --paper:#171412; --paper-line:#241F1C; --red:#F2928A; --green:#86C08C; --card-2:#2A2422; --dots:#4A403C; --visit-bg:#211D1B; --hdr:#23402A; } }
-:root[data-theme="dark"] #site{ --paper:#171412; --paper-line:#241F1C; --red:#F2928A; --green:#86C08C; --card-2:#2A2422; --dots:#4A403C; --visit-bg:#211D1B; --hdr:#23402A; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #site{ --paper:#262B22; --paper-line:#30372B; --red:#F6A897; --green:#B7DEA5; --card-2:#333B2E; --dots:#56614D; --visit-bg:#2D3328; --hdr:#23402A; } }
+:root[data-theme="dark"] #site{ --paper:#262B22; --paper-line:#30372B; --red:#F6A897; --green:#B7DEA5; --card-2:#333B2E; --dots:#56614D; --visit-bg:#2D3328; --hdr:#23402A; }
 .nb-wrap{ width:100%; max-width:1120px; margin:0 auto; padding-left:max(18px, env(safe-area-inset-left,0px)); padding-right:max(18px, env(safe-area-inset-right,0px)); }
 .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 .hand{ font-family:"Pangolin","Comic Sans MS",cursive; font-weight:400; }
