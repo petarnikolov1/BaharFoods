@@ -174,20 +174,16 @@ a{ color:var(--brand); }
 .nb-phone:hover{ background:var(--red); color:var(--paper); }
 .hero{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(340px,100%), 1fr)); gap:28px 48px; align-items:center; padding-block:24px 40px; }
 .hero-text{ display:flex; flex-direction:column; gap:14px; min-width:0; }
-/* design Д: the name as a huge outlined word behind the round photos */
-.hero{ grid-template-columns:minmax(0,1fr); grid-template-areas:"word" "pics" "text"; gap:0; }
-.hero-word{ grid-area:word; margin:0; position:relative; z-index:0; pointer-events:none; user-select:none;
-  font:900 clamp(56px, 18vw, 96px)/.85 var(--f-display); letter-spacing:-.03em; text-transform:uppercase; white-space:nowrap;
-  color:transparent; -webkit-text-stroke:2px color-mix(in srgb, var(--green) 38%, transparent); }
-.hero-word span{ display:block; }
-.hero-text{ grid-area:text; position:relative; z-index:1; margin-top:14px; }
-.hero-pics{ grid-area:pics; z-index:1; margin-top:-0.3em; font-size:clamp(56px, 18vw, 96px); max-width:min(82%, 320px); justify-self:end; }
+/* design Д: the name spelled in food photos, on its own row above the text and the round photos (they never overlap it) */
+.hero{ grid-template-columns:minmax(0,1fr); grid-template-areas:"word" "text" "pics"; gap:0; }
+.hero-word{ grid-area:word; display:block; width:100%; height:auto; margin:4px 0 22px; user-select:none; pointer-events:none; }
+.hero-text{ grid-area:text; }
+.hero-pics{ grid-area:pics; margin-top:28px; max-width:min(100%, 400px); justify-self:center; }
 @media (min-width:760px){
   .hero{ grid-template-columns:minmax(0,1fr) minmax(0,470px); grid-template-areas:"word word" "text pics"; column-gap:48px; align-items:center; }
-  .hero-word{ font-size:clamp(80px, 13.4vw, 150px); }
-  .hero-word span{ display:inline; } .hero-word span + span::before{ content:" "; }
-  .hero-text{ margin-top:0; padding-top:clamp(20px, 4vw, 60px); }
-  .hero-pics{ font-size:clamp(80px, 13.4vw, 150px); margin-top:-0.45em; max-width:470px; justify-self:end; }
+  .hero-word{ margin:8px 0 36px; }
+  .hero-text{ margin-top:0; }
+  .hero-pics{ margin-top:0; max-width:470px; justify-self:end; }
 }
 .hero-date{ font:400 22px/1.2 "Pangolin",cursive; color:var(--red); }
 .hero-date::first-letter{ text-transform:uppercase; }
@@ -597,7 +593,7 @@ body.editing #site{ padding-top:58px; }
   </header>
   <main>
     <section class="hero nb-wrap" aria-live="polite">
-      <p class="hero-word" id="heroWord" aria-hidden="true"></p>
+      <img class="hero-word" id="heroWord" src="img/bahar-foods-word.webp" width="1807" height="290" alt="" aria-hidden="true">
       <div class="hero-text">
         <p class="hero-date" id="menuDate"></p>
         <h2 class="hero-title" id="menuTitle" data-tx-skip>Зареждане на менюто…</h2>
@@ -1577,7 +1573,6 @@ function renderSite() {
   const logo = logoSrc(), bl = $('#brandLogo');
   bl.hidden = !logo; if (logo) { bl.src = logo; bl.alt = s.name; bl.classList.toggle('is-default', logo === DEFAULT_LOGO); bl.classList.toggle('is-custom', logo !== DEFAULT_LOGO); }
   $('#brandName').textContent = s.name;
-  $('#heroWord').replaceChildren(...String(s.name || '').trim().split(/\s+/).filter(Boolean).map(w => Object.assign(document.createElement('span'), { textContent: w })));
   $('#brandTag').textContent = s.tagline || ''; $('#brandTag').hidden = !s.tagline;
   $('#callTop').href = telHref(s.phone); $('#callTopNo').textContent = s.phone;
   $('#brandDays').textContent = s.delivery_days ? T('hero.days', { дни: s.delivery_days }).replace(/(\d)\s*([–-])\s*(\d)/g, '$1⁠$2⁠$3') : '';   // keep 11:00–15:00 on one line

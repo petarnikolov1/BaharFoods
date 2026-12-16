@@ -184,9 +184,10 @@ async def run(b, base, name, w, h, mobile):
     await pg.reload(); await pg.wait_for_timeout(500)
     check(await pg.is_hidden('#trackPill'), 'and stays gone after a reload')
 
-    # design Д: the big outlined name behind the photos, inside the page width
-    hw = await pg.evaluate("(() => { const e = document.querySelector('#heroWord'), r = e.getBoundingClientRect(); return [e.textContent.length, Math.round(r.right), e.scrollWidth <= e.clientWidth + 1, innerWidth] })()")
-    check(hw[0] > 3 and hw[1] <= hw[3] and hw[2], 'big outlined name shows and fits the width')
+    # design Д: the name spelled in food photos, inside the page width, never under the round photos
+    hw = await pg.evaluate('''(() => { const e = document.querySelector('#heroWord'), r = e.getBoundingClientRect(), p = document.querySelector('#heroPics').getBoundingClientRect();
+        return [e.complete && e.naturalWidth > 0, Math.round(r.right) <= innerWidth, r.bottom <= p.top + 1] })()''')
+    check(all(hw), 'food-photo name shows, fits the width and stays clear of the round photos')
     # light / dark switch
     before = await pg.evaluate("document.documentElement.dataset.theme || ''")
     await pg.click('#themeBtn'); after = await pg.evaluate("document.documentElement.dataset.theme")
