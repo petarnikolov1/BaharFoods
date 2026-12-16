@@ -6,3 +6,4 @@
 2026-12-16 Computer: BAHAR left, tagline, FOODS right, day text centred beside them (idea 8)
 2026-12-16 Phones: quiet top bar (logo, green Обади се, menu) + green menu screen
 2026-12-16 Phones: more breathing room, full-width order button, bigger gaps between dish categories
+2026-12-16 Phones: menu is a half-screen side panel

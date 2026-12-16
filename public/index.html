@@ -152,24 +152,26 @@ a{ color:var(--brand); }
   .nb-burger svg{ width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }
   .nb-call:focus-visible, .nb-burger:focus-visible{ outline:3px solid var(--green); outline-offset:2px; }
 }
-/* the green menu screen */
-.nav-sheet{ background:none; align-items:stretch; }
-.nav-sheet .sheet-panel{ max-width:none; max-height:none; height:100%; border-radius:0; background:#2F5E34; color:#FFFFFF; display:flex; flex-direction:column;
-  padding:calc(env(safe-area-inset-top,0px) + 8px) max(20px, env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(20px, env(safe-area-inset-left,0px)); }
-.nav-top{ display:flex; align-items:center; justify-content:space-between; min-height:60px; }
-.nav-logo{ width:48px; height:48px; object-fit:contain; } .nav-logo.is-default{ filter:brightness(0) invert(1); } .nav-logo.is-custom{ background:#F6F3EC; border-radius:50%; padding:4px; }
+/* the green menu: a panel that slides in from the right over about half the screen, the page dimmed beside it */
+.sheet.nav-sheet{ justify-content:flex-end; align-items:stretch; }
+.nav-sheet .sheet-panel{ width:min(62vw, 320px); min-width:236px; max-width:none; max-height:none; height:100%; border-radius:22px 0 0 22px; background:#2F5E34; color:#FFFFFF;
+  display:flex; flex-direction:column; overflow:auto; box-shadow:-18px 0 40px -18px rgba(0,0,0,.5);
+  padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px, env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) 18px; }
+@media (prefers-reduced-motion: no-preference){ .nav-sheet:not([hidden]) .sheet-panel{ animation:nav-in .22s ease-out; } @keyframes nav-in{ from{ transform:translateX(100%); } } }
+.nav-top{ display:flex; align-items:center; justify-content:space-between; min-height:52px; }
+.nav-logo{ width:42px; height:42px; object-fit:contain; } .nav-logo.is-default{ filter:brightness(0) invert(1); } .nav-logo.is-custom{ background:#F6F3EC; border-radius:50%; padding:4px; }
 .nav-x{ margin-left:auto; width:44px; height:44px; border-radius:50%; border:0; background:rgba(255,255,255,.12); color:#FFFFFF; display:grid; place-items:center; cursor:pointer; }
 .nav-x svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }
-.nav-links{ display:flex; flex-direction:column; margin-top:36px; }
-.nav-links a{ display:flex; align-items:center; gap:16px; padding:18px 0; border-bottom:1px solid rgba(255,255,255,.18); color:#FFFFFF; text-decoration:none; }
-.nav-links a > svg{ width:24px; height:24px; flex:none; fill:none; stroke:#B7DEA5; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
-.nav-links b{ display:block; font-size:20px; font-weight:600; } .nav-links small{ font-size:14px; color:#CFE3C9; }
-.nav-tools{ display:flex; gap:10px; margin-top:24px; }
-.nav-tools button{ flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:8px; height:50px; border-radius:14px; border:1.5px solid rgba(255,255,255,.35); background:transparent; color:#FFFFFF; font:600 15px/1 var(--f-body); cursor:pointer; }
+.nav-links{ display:flex; flex-direction:column; margin-top:14px; }
+.nav-links a{ display:flex; align-items:center; gap:12px; min-height:48px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,.18); color:#FFFFFF; text-decoration:none; }
+.nav-links a > svg{ width:22px; height:22px; flex:none; fill:none; stroke:#B7DEA5; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+.nav-links b{ display:block; font-size:17px; font-weight:600; } .nav-links small{ display:none; }
+.nav-tools{ display:flex; flex-direction:column; gap:8px; margin:18px 0 24px; }
+.nav-tools button{ display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; border-radius:12px; border:1.5px solid rgba(255,255,255,.35); background:transparent; color:#FFFFFF; font:600 15px/1 var(--f-body); cursor:pointer; text-align:left; }
 .nav-tools svg{ width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:2; } .nav-tools svg.is-fill{ fill:currentColor; stroke:none; }
-.nav-tools span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.nav-phone{ margin-top:auto; display:flex; align-items:center; justify-content:center; gap:10px; height:58px; border-radius:16px; background:#F6F3EC; color:#24211D; text-decoration:none; font:400 24px/1 "Pangolin",cursive; }
-.nav-phone svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; }
+.nav-tools span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nav-phone{ margin-top:auto; flex:none; display:flex; align-items:center; justify-content:center; gap:8px; height:50px; border-radius:14px; background:#F6F3EC; color:#24211D; text-decoration:none; font:400 20px/1 "Pangolin",cursive; white-space:nowrap; }
+.nav-phone svg{ width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; }
 .nav-links a:focus-visible, .nav-tools button:focus-visible, .nav-x:focus-visible, .nav-phone:focus-visible{ outline:3px solid #F2D68C; outline-offset:2px; }
 .nb-logo{ width:76px; height:76px; object-fit:contain; flex:none; }
 /* dark mode: the black default logo turns white; a logo uploaded in the admin sits on a light round plate instead */

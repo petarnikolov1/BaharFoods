@@ -85,9 +85,9 @@ async def run(b, base, name, w, h, mobile):
         check(bar['h'] <= 70 and bar['sticky'] == 'sticky' and bar['call'] and bar['hidden'] and bar['green'] in ('rgb(47, 94, 52)', 'rgb(154, 203, 139)'), f'phone top bar is one quiet row with the green call button {bar}')
         await pg.click('#navBtn'); await pg.wait_for_timeout(150)
         ns = await pg.evaluate('''(() => { const s = document.querySelector('#navSheet'), r = s.querySelector('.sheet-panel').getBoundingClientRect(), l = [...s.querySelectorAll('.nav-links a')];
-          return { open: !s.hidden, full: r.width >= innerWidth - 1 && r.height >= innerHeight - 1, links: l.map(a => a.querySelector('b').textContent), targets: l.every(a => document.querySelector(a.getAttribute('href'))),
+          return { open: !s.hidden, full: r.width <= innerWidth * 0.7 && r.width >= 230 && Math.round(r.right) >= innerWidth - 1 && r.height >= innerHeight - 1, links: l.map(a => a.querySelector('b').textContent), targets: l.every(a => document.querySelector(a.getAttribute('href'))),
             phone: s.querySelector('#navPhone').href.startsWith('tel:'), acct: s.querySelector('#navAcctLabel').textContent.length > 0, theme: s.querySelector('#navThemeLabel').textContent.length > 0 }; })()''')
-        check(ns['open'] and ns['full'] and ns['links'] == ['Менюто днес', 'Доставка', 'Ела на място'] and ns['targets'] and ns['phone'] and ns['acct'] and ns['theme'], f'menu button opens the green screen with links, sign-in, theme and phone {ns}')
+        check(ns['open'] and ns['full'] and ns['links'] == ['Менюто днес', 'Доставка', 'Ела на място'] and ns['targets'] and ns['phone'] and ns['acct'] and ns['theme'], f'menu button opens the green side panel (about half the screen) with links, sign-in, theme and phone {ns}')
         await pg.click('#navSheet .nav-links a[href="#terms"]'); await pg.wait_for_timeout(1800)
         moved = await pg.evaluate("[document.querySelector('#navSheet').hidden, Math.round(document.querySelector('#terms').getBoundingClientRect().top), document.body.classList.contains('locked')]")
         check(moved[0] and 40 <= moved[1] <= 140 and not moved[2], f'a menu link closes the screen and scrolls to its section under the bar {moved}')
