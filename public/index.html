@@ -138,6 +138,18 @@ a{ color:var(--brand); }
 .nb-logo.is-default, .foot-logo.is-default{ filter:brightness(0) invert(1); }   /* the black logo turns white on the green */
 .nb-logo.is-custom, .foot-logo.is-custom{ background:#F6F3EC; border-radius:50%; padding:6px; }
 .nb-call, .nb-burger{ display:none; }
+.pull-hint{ display:none; }
+@media (max-width:760px){   /* phones: a quiet hint on the right edge that the menu can be pulled out from there (canvas: light hint 7) */
+  .pull-hint{ display:flex; flex-direction:column; align-items:center; gap:7px; position:fixed; right:0; top:50%; transform:translateY(-50%); z-index:15;
+    width:30px; padding:10px 0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .pull-dots{ display:flex; flex-direction:column; align-items:center; gap:7px; }
+  .pull-dots i{ display:block; width:4px; height:4px; border-radius:50%; background:var(--green); }
+  .pull-dots i:nth-child(1){ opacity:.25; } .pull-dots i:nth-child(2){ opacity:.4; } .pull-dots i:nth-child(3){ opacity:.55; } .pull-dots i:nth-child(4){ opacity:.7; } .pull-dots i:nth-child(5){ opacity:.85; }
+  .pull-hint svg{ width:22px; height:11px; transform:rotate(-90deg); margin-top:6px; fill:var(--green); }
+  .pull-hint .vein{ fill:none; stroke:var(--plate); stroke-width:1.2; opacity:.8; }
+  .pull-hint:focus-visible{ outline:3px solid var(--brand); outline-offset:-3px; border-radius:8px; }
+  body.locked .pull-hint, body.in-admin .pull-hint{ display:none; }
+}
 @media (max-width:760px){ #menu, #terms, #visit{ scroll-margin-top:76px; } }
 @media (max-width:760px){   /* phones: a quiet one-row bar — logo, green "Обади се", menu (canvas: phone nav 1 + buttons of 3) */
   .nb-head{ background:color-mix(in srgb, var(--paper) 94%, transparent); color:var(--ink); border-bottom:1px solid var(--paper-line); position:sticky; top:0; z-index:20;
@@ -686,6 +698,7 @@ body.editing #site{ padding-top:58px; }
       <a class="nb-phone num" id="callTop" href="#"><span class="sr-only" data-tx-skip>Поръчай на тел.: </span><span id="callTopNo"></span></a>
     </div>
   </header>
+  <button type="button" class="pull-hint" id="pullHint" aria-label="Меню" aria-controls="navSheet"><span class="pull-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 42 20" aria-hidden="true"><path d="M2 10 C 10 2, 26 0, 40 4 C 30 14, 14 18, 2 10 Z"/><path class="vein" d="M3 10 C 14 9, 26 7, 38 5"/></svg></button>
   <!-- phones: the menu button opens this green screen (canvas: phone nav 1 with the buttons of 3) -->
   <div class="sheet nav-sheet" id="navSheet" hidden role="dialog" aria-modal="true" aria-labelledby="navTitle">
     <div class="sheet-panel">
@@ -2199,6 +2212,7 @@ async function afterSignIn() {
 }
 $('#acctBtn').addEventListener('click', () => showAuthSheet());
 $('#navBtn').addEventListener('click', () => openSheet('navSheet'));
+$('#pullHint').addEventListener('click', () => openSheet('navSheet'));
 $('#navAcct').addEventListener('click', () => { closeSheet('navSheet'); showAuthSheet(); });
 $('#navTheme').addEventListener('click', () => $('#themeBtn').click());
 (() => {   // phones: pull the menu out from the right edge of the screen (a swipe to the left that starts at the edge)

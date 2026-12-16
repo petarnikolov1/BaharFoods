@@ -233,6 +233,8 @@ async def run(b, base, name, w, h, mobile):
         await pg.wait_for_timeout(2800)
         back = await pg.evaluate("[document.querySelector('#heroPics').classList.contains('is-cards'), [...document.querySelectorAll('#heroPics .hp')].map(b => Math.round(b.getBoundingClientRect().width - b.getBoundingClientRect().height))]")
         check(not back[0] and all(abs(x) <= 1 for x in back[1]), f'scrolling back up turns the cards into circles again {back}')
+        ph = await pg.evaluate("(() => { const h = document.querySelector('#pullHint'), r = h.getBoundingClientRect(); return [h.offsetWidth > 0, Math.round(innerWidth - r.right), h.querySelectorAll('.pull-dots i').length, Math.round(r.top + r.height / 2 - innerHeight / 2)]; })()")
+        check(ph[0] and ph[1] == 0 and ph[2] == 5 and abs(ph[3]) <= 2, f'dots-and-leaf hint sits on the right edge in the middle {ph}')
         # pulling from the right edge opens the side menu
         await pg.evaluate('''(() => { const mk = (x) => new Touch({ identifier: 2, target: document.body, clientX: x, clientY: 400 });
           dispatchEvent(new TouchEvent('touchstart', { touches: [mk(innerWidth - 6)] })); dispatchEvent(new TouchEvent('touchmove', { touches: [mk(innerWidth - 30)] }));
