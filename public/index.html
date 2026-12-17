@@ -1806,7 +1806,7 @@ function heroArc(s, e, c0, c1, steps = 12) {   // positions along a clockwise tu
   let a1 = r1 < 1 ? a0 + Math.PI / 2 : Math.atan2(ec[1], ec[0]); while (a1 < a0) a1 += 2 * Math.PI;
   return Array.from({ length: steps + 1 }, (_, k) => {
     const p = k / steps, q = p * p * (3 - 2 * p), c = [c0[0] + (c1[0] - c0[0]) * q, c0[1] + (c1[1] - c0[1]) * q], a = a0 + (a1 - a0) * q, r = r0 + (r1 - r0) * q;
-    return { left: (c[0] + r * Math.cos(a) - s.w / 2) + 'px', top: (c[1] + r * Math.sin(a) - s.h / 2) + 'px', transform: `rotate(${180 * q}deg)` };
+    return { left: (c[0] + r * Math.cos(a) - s.w / 2) + 'px', top: (c[1] + r * Math.sin(a) - s.h / 2) + 'px', transform: `rotate(${270 * q}deg)` };
   });
 }
 function heroClean(box, items, stamp) {
@@ -1831,11 +1831,11 @@ async function heroAnimate(open) {
       if (stamp) stamp.animate([{ opacity: 1, transform: 'rotate(-10deg) scale(1)' }, { opacity: 0, transform: 'rotate(35deg) scale(.4)' }], { duration: 500, easing: 'ease-in', fill: 'forwards' });
       box.animate([{ height: g.H0 + 'px' }, { height: g.H + 'px' }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
       await Promise.all(items.map((el, i) => el.animate(heroArc(g.circ[i], g.mid[i], c0, c1), { duration: 900, fill: 'forwards' }).finished));
-      await Promise.all(items.map((el, i) => el.animate([{ ...heroPx(g.mid[i]), borderRadius: '50%' }, { ...heroPx(g.card[i]), borderRadius: '18px' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).finished));
+      await Promise.all(items.map((el, i) => el.animate([{ ...heroPx(g.mid[i]), borderRadius: '50%', transform: 'rotate(270deg)' }, { ...heroPx(g.card[i]), borderRadius: '18px', transform: 'rotate(360deg)' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).finished));
     } else {
       names.forEach((n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }));
       if (stamp) stamp.animate([{ opacity: 0, transform: 'rotate(35deg) scale(.4)' }, { opacity: 1, transform: 'rotate(-10deg) scale(1)' }], { duration: 400, delay: 1300, easing: 'ease-out', fill: 'both' });
-      await Promise.all(items.map((el, i) => el.animate([{ ...heroPx(g.card[i]), borderRadius: '18px' }, { ...heroPx(g.mid[i]), borderRadius: '50%' }], { duration: 550, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).finished));
+      await Promise.all(items.map((el, i) => el.animate([{ ...heroPx(g.card[i]), borderRadius: '18px', transform: 'rotate(360deg)' }, { ...heroPx(g.mid[i]), borderRadius: '50%', transform: 'rotate(270deg)' }], { duration: 550, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).finished));
       box.animate([{ height: g.H + 'px' }, { height: g.H0 + 'px' }], { duration: 800, easing: 'ease-in-out', fill: 'forwards' });
       await Promise.all(items.map((el, i) => el.animate(heroArc(g.circ[i], g.mid[i], c0, c1).reverse(), { duration: 900, fill: 'forwards' }).finished));
     }
