@@ -254,6 +254,12 @@ a{ color:var(--brand); }
 .hero-note{ font-weight:600; color:var(--ink); max-width:34em; }
 .hero-note:empty{ display:none; }
 .hero-note.is-warn{ color:var(--warn); }
+.co-when{ font-size:14px; line-height:1.5; margin:0 0 12px; }
+#terms .term.term-days{ display:none; }
+@media (max-width:760px){   /* phones: the order deadline and delivery days live in Доставка and the order form, not at the top */
+  .hero-note.is-plain, .hero-days{ display:none !important; }
+  #terms .term.term-days{ display:contents; }
+}
 .hero-days{ font:700 14px/1.3 var(--f-body); text-transform:uppercase; letter-spacing:.03em; color:var(--orange); }
 .hero-cta{ display:flex; flex-wrap:wrap; gap:10px; }
 .btn-big{ min-height:54px; padding:0 28px; font-size:17px; border-radius:14px; }
@@ -947,6 +953,7 @@ body.editing #site{ padding-top:58px; }
   <div class="sheet-panel">
     <div class="sheet-head"><h2 id="coTitle" tabindex="-1">Вашата поръчка</h2><button type="button" class="x" data-close aria-label="Затвори">×</button></div>
     <p class="notice" id="coForDay" hidden></p>
+    <p class="co-when muted" id="coWhen" hidden></p>
     <div class="lines" id="coLines"></div>
     <div class="totals" id="coTotals"></div>
     <p class="notice" id="coMin" hidden></p>
@@ -1173,6 +1180,7 @@ const TX = {
   'terms.min': ['Доставка', 'Минимална поръчка'],
   'terms.pay': ['Доставка', 'Плащане'],
   'terms.payText': ['Доставка', 'В брой или с карта при доставка'],
+  'terms.days': ['Доставка', 'Дни и часове'],
   'terms.until': ['Доставка', 'Поръчки за деня'],
   'terms.untilText': ['Доставка', 'до {час}, по телефона и тук'],
   'form.name': ['Поръчка', 'Име'],
@@ -1201,6 +1209,7 @@ const TX = {
   'co.total': ['Поръчка', 'Общо'],
   'co.min': ['Поръчка', 'Минималната поръчка е {минимум}. Добавете още {остават}.'],
   'co.forTomorrow': ['Поръчка', 'Тази поръчка е за утре, {ден}.'],
+  'co.when': ['Поръчка', 'Доставка: {дни} Поръчки до {час}, доставка до дома и офиса.'],
   'co.send': ['Поръчка', 'Изпрати поръчката, {сума}'],
   'co.sending': ['Поръчка', 'Изпращане…'],
   'co.signedIn': ['Поръчка', 'Влезли сте като {имейл}. Данните ви се пазят за следващия път.'],
@@ -1699,7 +1708,7 @@ function renderSite() {
   const vl = $('#viberLink'); vl.hidden = !s.viber; if (s.viber) vl.href = s.viber;
 
   const date = $('#menuDate'), title = $('#menuTitle'), note = $('#menuNote'), go = $('#heroGo');
-  note.classList.remove('is-warn'); note.textContent = '';
+  note.classList.remove('is-warn', 'is-plain'); note.textContent = '';
   go.textContent = T('hero.go'); go.href = '#menu'; go.hidden = false;
   renderHeroPics(st);
   if (!state.loaded) { go.hidden = true; return; }
@@ -1723,8 +1732,8 @@ function renderSite() {
     $('#menuCall').textContent = T('menu.call', { телефон: s.phone });
     if (st.why === 'late') { note.innerHTML = T('hero.late', { час: esc(s.order_until), телефон: telLink(s.phone) }, true); note.classList.add('is-warn'); go.textContent = T('hero.goLate'); }
     else if (st.why === 'off') { note.innerHTML = T('hero.off', { телефон: telLink(s.phone) }, true); note.classList.add('is-warn'); callGo(); }
-    else if (st.tomorrow) note.textContent = T('hero.noteTomorrow');
-    else note.textContent = T('hero.note', { час: s.order_until });
+    else if (st.tomorrow) { note.textContent = T('hero.noteTomorrow'); note.classList.add('is-plain'); }
+    else { note.textContent = T('hero.note', { час: s.order_until }); note.classList.add('is-plain'); }
   }
   renderTray(st);
   renderTerms();
@@ -1911,12 +1920,13 @@ function renderTray(st) {
 function renderTerms() {
   const s = S(), rows = [];
   rows.push([T('terms.where'), s.area || 'В центъра на града']);
+  if (s.delivery_days) rows.push([T('terms.days'), s.delivery_days, 'term-days']);
   const f = num(s.delivery_fee), free = num(s.free_from);
   rows.push([T('terms.fee'), f > 0 ? (free > 0 ? T('terms.freeFrom', { цена: money(f), сума: money(free) }) : money(f)) : T('terms.free')]);
   if (num(s.min_order) > 0) rows.push([T('terms.min'), money(s.min_order)]);
   rows.push([T('terms.pay'), T('terms.payText')]);
   rows.push([T('terms.until'), T('terms.untilText', { час: s.order_until || '14:00' })]);
-  $('#termsList').innerHTML = rows.map(([k, v]) => `<div class="term"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('#termsList').innerHTML = rows.map(([k, v, c]) => `<div class="term${c ? ' ' + c : ''}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('#terms').hidden = !state.loaded;
 }
 
@@ -2019,6 +2029,7 @@ function renderCheckoutLines() {
   $('#coTotals').innerHTML = `<div><span>${esc(T('co.dishes'))}</span><span>${money(sub)}</span></div><div><span>${esc(T('co.fee'))}</span><span>${f ? money(f) : esc(T('co.feeFree'))}</span></div><div class="grand"><span>${esc(T('co.total'))}</span><span>${money(sub + f)}</span></div>`;
   const min = num(S().min_order), m = $('#coMin');
   m.hidden = !(min > 0 && sub < min); if (!m.hidden) m.textContent = T('co.min', { минимум: money(min), остават: money(min - sub) });
+  const cw = $('#coWhen'), sv = S(); cw.hidden = !sv.delivery_days; if (sv.delivery_days) cw.textContent = T('co.when', { дни: sv.delivery_days.replace(/[.!]?$/, '.'), час: sv.order_until || '14:00' });
   const fd = $('#coForDay'); fd.hidden = !st.tomorrow; if (st.tomorrow) fd.textContent = T('co.forTomorrow', { ден: dayLabel(st.forDate) });
   $('#coSend').textContent = T('co.send', { сума: money(sub + f) });
   $('#coSend').disabled = !m.hidden;

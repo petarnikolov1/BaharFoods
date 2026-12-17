@@ -146,7 +146,7 @@ async def run(b, base, name, w, h, mobile):
         sheet = await pg.evaluate('''(() => { const m = document.querySelector('#menu'), r = m.getBoundingClientRect(), n = document.querySelector('#basketBar').getBoundingClientRect();
             const tilted = [m, document.querySelector('#terms'), document.querySelector('#basketBar')].filter(e => getComputedStyle(e).transform !== 'none');
             return { top: getComputedStyle(m).borderTopWidth, centred: Math.abs(r.left - (innerWidth - r.right)) <= 2, clear: r.right <= n.left - 8, tilted: tilted.map(e => e.id) }; })()''')
-        note = await pg.evaluate("""[...document.querySelectorAll('#terms .term')].map(r => [r.querySelector('dt').getBoundingClientRect().top, r.querySelector('dd').getBoundingClientRect().height])""")
+        note = await pg.evaluate("""[...document.querySelectorAll('#terms .term')].filter(r => r.querySelector('dt').getClientRects().length).map(r => [r.querySelector('dt').getBoundingClientRect().top, r.querySelector('dd').getBoundingClientRect().height])""")
         check(len(note) == 4 and all(round(d) <= 36 for _, d in note) and getattr(note, '__len__'), f'delivery note: 4 lines, each on one ruled row {note}')
         check(sheet['top'] == '10px' and sheet['centred'] and sheet['clear'] and not sheet['tilted'], f'menu sheet is centred, straight and clear of the note {sheet}')
     if w < 1100:
@@ -177,6 +177,8 @@ async def run(b, base, name, w, h, mobile):
 
     # the order form refuses empty details, then a full demo order
     await pg.click('#openCheckout'); await pg.wait_for_timeout(150)
+    cw = await pg.evaluate("(() => { const e = document.querySelector('#coWhen'); return [!!(e && e.getClientRects().length), e ? e.textContent : ''] })()")
+    check(cw[0] and 'Поръчки до' in cw[1] and '11:00' in cw[1], f'the order form says the delivery days and the order deadline {cw}')
     for k in ['name', 'phone', 'address']:
         await pg.fill(f'#co-{k}', '')
     await pg.click('#coSend'); await pg.wait_for_timeout(200)
@@ -215,6 +217,11 @@ async def run(b, base, name, w, h, mobile):
         sp = await pg.evaluate('''(() => { const b = document.querySelector('#heroGo').getBoundingClientRect(), t = document.querySelector('.hero-text').getBoundingClientRect(),
           c = [...document.querySelectorAll('.mcat')].map(e => e.getBoundingClientRect()); return [Math.round(b.width), Math.round(t.width), Math.round(t.left), c.length > 1 ? Math.round(c[1].top - c[0].bottom) : 0]; })()''')
         check(sp[0] >= sp[1] - 1 and sp[2] >= 24 and sp[3] >= 44, f'phone layout breathes: full-width button, side margins, category gaps {sp}')
+    if w <= 760:   # phones: the order deadline and delivery days are not at the top; they are under Доставка (and in the order form)
+        top = await pg.evaluate('''(() => { const v = (e) => !!(e && e.getClientRects().length && e.textContent.trim());
+          const rows = [...document.querySelectorAll('#terms .term')].filter(r => r.querySelector('dt').getClientRects().length).map(r => r.textContent);
+          return [v(document.querySelector('#menuNote.is-plain')), v(document.querySelector('#brandDays')), rows.some(t => t.includes('Дни и часове') && t.includes('11:00')), rows.some(t => t.includes('Поръчки за деня'))]; })()''')
+        check(not top[0] and not top[1] and top[2] and top[3], f'phones: no deadline/days lines at the top, both shown under Доставка {top}')
     if w <= 760:   # phones: the circles turn and open into cards with the dish names; a tap orders that dish
         await pg.evaluate("document.querySelector('#heroPics').scrollIntoView({ block: 'end' })"); await pg.wait_for_timeout(900)
         early = await pg.evaluate("document.querySelector('#heroPics').classList.contains('is-cards')")
