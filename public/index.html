@@ -1771,6 +1771,7 @@ function renderHeroPics(st) {
   }).join('') + (logo ? `<span class="hero-stamp" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : '');
   heroCardsArm();
   navBranch(picks.map((p) => p[0]));
+  heroCheck();
 }
 /* the menu panel: a green branch like the one in the logo, its leaves filled with today's photos */
 function navBranch(pics) {
@@ -1849,6 +1850,8 @@ function heroCheck() {   // scrolling down: open once the group's top has passed
   const y = scrollY; if (y !== heroLastY) { heroDir = y > heroLastY ? 1 : -1; heroLastY = y; }
   if (!PHONE.matches) { if (heroState === 'cards') { heroState = 'circles'; heroCardsArm(); } return; }
   if (heroState === 'opening' || heroState === 'closing' || document.body.classList.contains('locked')) return;
+  // no menu put up yet (no photo is a dish on the menu): the circles stay circles
+  if (!$$('#heroPics .hp').some((b) => b.dataset.dishId)) { if (heroState === 'cards') { heroState = 'circles'; heroCardsArm(); } return; }
   const vh = innerHeight, openOk = (q) => q.top < vh * 0.4 && q.bottom > vh * 0.15, closeOk = (q) => q.top > vh * 0.15;
   const r = $('#heroPics').getBoundingClientRect();
   const want = heroState === 'circles' ? (heroDir >= 0 && openOk(r) ? 'open' : '') : (heroDir < 0 && closeOk(r) ? 'close' : '');

@@ -244,6 +244,11 @@ async def run(b, base, name, w, h, mobile):
         br = await pg.evaluate("(() => { const s = document.querySelector('#navBranch svg'); return s ? [s.querySelectorAll('image').length, Math.round(s.getBoundingClientRect().height)] : null; })()")
         check(br and br[0] == 5 and br[1] > 80, f'the menu panel shows the green branch with photo leaves {br}')
         await pg.evaluate("document.querySelector('#navSheet .nav-x').click()"); await pg.wait_for_timeout(100)
+        # no menu put up yet: the circles do not open
+        await pg.evaluate("document.querySelectorAll('#heroPics .hp').forEach(b => b.dataset.dishId = ''); scrollTo(0, 0)"); await pg.wait_for_timeout(2600)
+        await pg.evaluate("scrollBy(0, document.querySelector('#heroPics').getBoundingClientRect().top - innerHeight * 0.2)"); await pg.wait_for_timeout(2600)
+        check(not await pg.evaluate("document.querySelector('#heroPics').classList.contains('is-cards')"), 'without a menu the circles stay circles')
+        await pg.reload(); await pg.wait_for_selector('#tray .mcat'); await pg.wait_for_timeout(300)
         # the side menu closes with a swipe to the right
         await pg.click('#navBtn'); await pg.wait_for_timeout(250)
         await pg.evaluate('''(() => { const p = document.querySelector('#navSheet .sheet-panel'), r = p.getBoundingClientRect(), mk = (x) => new Touch({ identifier: 1, target: p, clientX: x, clientY: r.top + 300 });
