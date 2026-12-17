@@ -1960,9 +1960,18 @@ $('#tray').addEventListener('click', (e) => {
 });
 
 /* order form (shared by the checkout and the admin's phone orders) */
+// delivery times a customer can still pick: for today's menu, a time that starts at or before now (Sofia) is left out;
+// a line with no time in it ("Възможно най-скоро") always stays
+function openSlots() {
+  const s = S(), all = (s.slots && s.slots.length ? s.slots : DEFAULTS.slots);
+  if (state.menuDate !== today()) return all;
+  const now = nowHM();
+  const left = all.filter((t) => { const m = String(t).match(/(\d{1,2})[:.](\d{2})/); return !m || `${m[1].padStart(2, '0')}:${m[2]}` > now; });
+  return left.length ? left : all.slice(0, 1);
+}
 function orderFields(p, given) {
   const s = S(), saved = p === 'co' ? { ...store.get('dm_customer', {}), ...(given || {}) } : {};
-  const slots = (s.slots && s.slots.length ? s.slots : DEFAULTS.slots);
+  const slots = p === 'co' ? openSlots() : (s.slots && s.slots.length ? s.slots : DEFAULTS.slots);
   return `
     <div class="form">
       <div class="fields">

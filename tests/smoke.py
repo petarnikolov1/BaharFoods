@@ -354,12 +354,37 @@ async def run(b, base, name, w, h, mobile):
     check(not errs, f'no script errors {errs}')
     await ctx.close()
 
+async def slot_times(b, base):
+    """"Кога да доставим?" offers only times still ahead (Sofia clock); the staff phone order keeps every time."""
+    print('-- delivery times by the clock')
+    for utc, menu, want_gone, want_kept in [
+        ('2026-12-17T10:10:00Z', 'today', ['11:00 – 11:30', '11:30 – 12:00', '12:00 – 12:30'], ['Възможно най-скоро', '12:30 – 13:00', '14:30 – 15:00']),  # 12:10 in Sofia
+        ('2026-12-17T07:00:00Z', 'today', [], ['Възможно най-скоро', '11:00 – 11:30', '14:30 – 15:00']),                                       # 09:00
+        ('2026-12-17T13:00:00Z', 'tomorrow', [], ['Възможно най-скоро', '11:00 – 11:30', '14:30 – 15:00']),                                    # 15:00, menu for tomorrow
+    ]:
+        ctx = await b.new_context(viewport={'width': 390, 'height': 760}); pg = await ctx.new_page()
+        await pg.clock.set_fixed_time(utc)
+        await pg.goto(base); await pg.wait_for_selector('#tray .mcat'); await pg.wait_for_timeout(300)
+        await pg.click('#tray [data-add]'); await pg.wait_for_timeout(100)
+        await pg.click('#openCheckout'); await pg.wait_for_selector('#checkout:not([hidden])')
+        check(await pg.is_hidden('#coForDay') == (menu == 'today'), f'{utc}: demo menu is for {menu}')
+        shown = await pg.eval_on_selector_all('input[name="co-time"]', 'els => els.map(e => e.value)')
+        check(all(t not in shown for t in want_gone) and all(t in shown for t in want_kept), f'{utc}: order form times {shown}')
+        check(await pg.is_checked('input[name="co-time"] >> nth=0'), f'{utc}: first time is picked')
+        if menu == 'today':
+            await pg.goto(base + '#admin'); await pg.wait_for_timeout(500)
+            await pg.evaluate("document.querySelector('#phoneOrder').click()"); await pg.wait_for_timeout(200)
+            po = await pg.eval_on_selector_all('input[name="po-time"]', 'els => els.map(e => e.value)')
+            check('11:00 – 11:30' in po, f'{utc}: staff phone order keeps every time')
+        await ctx.close()
+
 async def main():
     base = serve()
     async with async_playwright() as p:
         b = await p.chromium.launch()
         await run(b, base, 'phone', 390, 760, True)
         await run(b, base, 'desktop', 1280, 800, False)
+        await slot_times(b, base)
         await b.close()
     print(f'\n{passes} passed, {len(fails)} failed')
     sys.exit(1 if fails else 0)
