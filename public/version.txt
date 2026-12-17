@@ -14,3 +14,4 @@
 2026-12-16 Phones: hero photos spin half as much
 2026-12-16 Phones: photo card labels — weight · price, see-through name, green branch
 2026-12-16 Phones: dots-and-leaf hint on the right edge for the menu
+2026-12-17 Phones: every hero photo card has a label (photos not on today's menu say Виж менюто)

@@ -1767,7 +1767,7 @@ function renderHeroPics(st) {
     const d = id ? dishById(id) : menu.find((x) => x.name === name), did = d ? d.id : '';
     const label = d ? T('hero.picAdd', { ястие: d.name }) : T('hero.goLate');
     return `<button type="button" class="hp" data-dish-id="${esc(did)}" aria-label="${esc(label)}"><img src="${esc(src)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="600" height="600">`
-      + (d ? `<span class="hp-name" aria-hidden="true"><span class="hp-meta">${esc([d.portion, money(d.price)].filter(Boolean).join(' · '))}</span><span class="hp-title">${esc(d.name)}</span>${HP_SWASH}</span>` : '') + `</button>`;
+      + `<span class="hp-name" aria-hidden="true"><span class="hp-meta">${esc(d ? [d.portion, money(d.price)].filter(Boolean).join(' · ') : T('hero.goLate'))}</span><span class="hp-title">${esc(d ? d.name : name || '')}</span>${HP_SWASH}</span></button>`;
   }).join('') + (logo ? `<span class="hero-stamp" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : '');
   heroCardsArm();
   navBranch(picks.map((p) => p[0]));

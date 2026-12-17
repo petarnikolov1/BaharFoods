@@ -221,8 +221,8 @@ async def run(b, base, name, w, h, mobile):
         await pg.evaluate("scrollBy(0, document.querySelector('#heroPics').getBoundingClientRect().top - innerHeight * 0.2)"); await pg.wait_for_timeout(2600)
         cards = await pg.evaluate('''(() => { const b = document.querySelector('#heroPics'), c = [...b.querySelectorAll('.hp')].map(e => e.getBoundingClientRect());
           return { on: b.classList.contains('is-cards'), wide: c.map(r => Math.round(r.width)), order: c.every((r, i) => !i || r.top >= c[i - 1].bottom + 4),
-            rect: c.every(r => r.width > r.height * 1.2), names: [...b.querySelectorAll('.hp-name')].map(n => getComputedStyle(n).opacity === '1' && n.querySelector('.hp-title').textContent.length > 2 && n.querySelector('.hp-meta').textContent.includes('€') && !!n.querySelector('.hp-swash')) }; })()''')
-        check(not early and cards['on'] and cards['order'] and cards['rect'] and max(cards['wide']) - min(cards['wide']) <= 1 and len(cards['names']) >= 1 and all(cards['names']), f'hero circles open into three same-size cards with dish names {cards}')
+            rect: c.every(r => r.width > r.height * 1.2), names: [...b.querySelectorAll('.hp-name')].map(n => getComputedStyle(n).opacity === '1' && n.querySelector('.hp-title').textContent.length > 2 && n.querySelector('.hp-meta').textContent.length > 2 && !!n.querySelector('.hp-swash')) }; })()''')
+        check(not early and cards['on'] and cards['order'] and cards['rect'] and max(cards['wide']) - min(cards['wide']) <= 1 and len(cards['names']) == 3 and all(cards['names']), f'hero circles open into three same-size cards with dish names {cards}')
         before = await pg.evaluate("Object.values(JSON.parse(localStorage.getItem('dm_cart') || '{}')).filter(v => typeof v === 'object').reduce((a, o) => a + Object.values(o).reduce((x, y) => x + y, 0), 0)")
         did = await pg.evaluate("document.querySelector('#heroPics .hp[data-dish-id]:not([data-dish-id=\"\"])').dataset.dishId")
         await pg.click(f'#heroPics .hp[data-dish-id="{did}"]'); await pg.wait_for_timeout(1100)
