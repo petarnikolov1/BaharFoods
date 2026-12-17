@@ -536,7 +536,9 @@ body.in-admin::before{ background:var(--plate); }
 .adm-head{ position:sticky; top:env(safe-area-inset-top,0px); z-index:25; background:var(--plate); border-bottom:1px solid var(--line); }
 .adm-head .wrap{ display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; padding-block:10px; }
 .adm-brand{ font:900 26px/1 var(--f-display); color:var(--brand); }
-.adm-head .to-site{ margin-left:auto; font-weight:700; font-size:14px; }
+.adm-head .adm-edit{ margin-left:auto; min-height:40px; padding:0 14px; font-size:14px; }
+.adm-head .adm-edit[hidden] + .to-site{ margin-left:auto; }
+.adm-head .to-site{ font-weight:700; font-size:14px; }
 .tabs{ display:flex; gap:4px; width:100%; overflow-x:auto; }
 .tab{ position:relative; flex:1 1 auto; min-height:44px; padding:0 8px; font-size:15px; border:0; border-radius:10px; background:transparent; font-weight:700; color:var(--ink-2); }
 .tab[aria-selected="true"]{ background:var(--brand-tint); color:var(--brand); }
@@ -657,10 +659,6 @@ body.in-admin::before{ background:var(--plate); }
 .mv button{ width:34px; height:24px; border-radius:8px; border:1.5px solid var(--line); background:var(--plate); color:var(--ink); font-size:13px; line-height:1; cursor:pointer; display:grid; place-items:center; }
 .mv button:disabled{ opacity:.3; cursor:default; }
 /* text editing on the page */
-.edit-fab{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-inset-bottom,0px)); z-index:25; min-height:48px; padding:0 18px; border-radius:24px; border:0;
-  background:#B02A2A; color:#FFFFFF; font:700 15px/1 var(--f-body); box-shadow:0 10px 26px rgba(0,0,0,.25); cursor:pointer; }
-body.has-bar .edit-fab{ bottom:calc(96px + env(safe-area-inset-bottom,0px)); }
-@media (min-width:700px){ body.has-bar .edit-fab{ bottom:20px; } }
 .edit-bar{ position:fixed; left:0; right:0; top:0; z-index:30; display:flex; align-items:center; gap:12px; padding:10px max(14px, env(safe-area-inset-right,0px)) 10px max(14px, env(safe-area-inset-left,0px));
   background:#B02A2A; color:#FFFFFF; font-size:14px; line-height:1.35; box-shadow:0 6px 18px rgba(0,0,0,.2); }
 .edit-bar .btn{ margin-left:auto; flex:none; background:#FFFFFF; color:#B02A2A; border-color:#FFFFFF; }
@@ -773,12 +771,12 @@ body.editing #site{ padding-top:58px; }
   <header class="adm-head">
     <div class="wrap">
       <span class="adm-brand" id="admBrand"></span>
+      <button type="button" class="btn adm-edit" id="admEditTexts" hidden>✎ Редактирай текстовете</button>
       <a class="to-site" href="#">Към сайта</a>
       <nav class="tabs" role="tablist" id="tabs" hidden>
         <button class="tab" role="tab" id="tab-menu" data-tab="menu" aria-selected="true">Меню</button>
         <button class="tab" role="tab" id="tab-image" data-tab="image" aria-selected="false">Снимка</button>
         <button class="tab" role="tab" id="tab-orders" data-tab="orders" aria-selected="false">Поръчки<span class="badge" id="ordBadge" hidden></span></button>
-        <button class="tab" role="tab" id="tab-texts" data-tab="texts" aria-selected="false">Текстове</button>
         <button class="tab" role="tab" id="tab-settings" data-tab="settings" aria-selected="false">Настройки</button>
       </nav>
     </div>
@@ -857,19 +855,6 @@ body.editing #site{ padding-top:58px; }
     </section>
 
     <!-- tab: settings -->
-    <section data-pane="texts" role="tabpanel" aria-labelledby="tab-texts" hidden>
-      <form class="adm-main" style="padding:0" id="textsForm" novalidate>
-        <div class="panel">
-          <h3>Текстовете на сайта</h3>
-          <p class="hint" style="margin-bottom:12px">Всичко, което клиентите четат: заглавия, бутони, полета, съобщения. Думите във <b>{скоби}</b> сайтът попълва сам (телефон, час, сума): оставете ги. Празно поле връща първоначалния текст.</p>
-          <p style="margin-bottom:12px"><button type="button" class="btn btn-primary" id="txOnPage">✎ Редактирай направо на сайта</button></p>
-          <div class="field"><label for="txSearch">Търси текст</label><input id="txSearch" type="search" placeholder="Например: Поръчай"></div>
-          <p class="hint" id="txCount" style="margin-top:8px"></p>
-        </div>
-        <div id="txList"></div>
-        <div class="save-bar"><button type="submit" class="btn btn-primary grow" id="saveTexts">Запази текстовете</button></div>
-      </form>
-    </section>
     <section data-pane="settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
       <form class="adm-main" style="padding:0" id="settingsForm" novalidate>
         <div class="panel">
@@ -976,7 +961,6 @@ body.editing #site{ padding-top:58px; }
   </div>
 </div>
 
-<button type="button" class="edit-fab" id="editFab" hidden>✎ Редактирай текстовете</button>
 <div class="edit-bar" id="editBar" hidden role="status">
   <span>✎ <b>Редакция:</b> натиснете молива до текст.</span>
   <button type="button" class="btn btn-sm" id="editDone">Готово</button>
@@ -1146,7 +1130,7 @@ const STATUS = {
   cancelled: { admin: 'Отказана', cust: 'Отказана' },
 };
 const FLOW = ['new', 'cooking', 'on_way', 'delivered'];
-/* ───────── every text customers see, editable in the admin (tab "Текстове") ─────────
+/* ───────── every text customers see, editable live on the site (✎ Редактирай текстовете) ─────────
    TX: key → [group, default]. Words in {braces} are filled in by the site. Changes are saved in settings.texts
    ({ key: text }); an empty change means the default. Texts written in the page's HTML are picked up by
    collectPageTexts() below, so they need no entry here. */
@@ -2155,7 +2139,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ════════════════════════════════════════════════════════════════
    4. ADMIN
    ════════════════════════════════════════════════════════════════ */
-let tab = store.get('dm_tab', 'menu');
+let tab = store.get('dm_tab', 'menu'); if (!['menu', 'image', 'orders', 'settings'].includes(tab)) tab = 'menu';
 function selectTab(t) {
   tab = t; store.set('dm_tab', t);
   $$('#tabs .tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
@@ -2164,7 +2148,6 @@ function selectTab(t) {
   if (t === 'image') renderImage();
   if (t === 'orders') loadOrders();
   if (t === 'settings') fillSettings();
-  if (t === 'texts') renderTexts();
   window.scrollTo({ top: 0 });
 }
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) selectTab(b.dataset.tab); });
@@ -2302,7 +2285,7 @@ async function enterAdmin() {
   $('#admBrand').textContent = S().name; $('#admDemo').hidden = !api.demo;
   let ok = false; try { ok = await api.isAdmin(); } catch (e) {}
   state.admin = ok;
-  $('#signin').hidden = ok; $('#tabs').hidden = !ok;
+  $('#signin').hidden = ok; $('#tabs').hidden = !ok; $('#admEditTexts').hidden = !ok;
   $('#resetDemo').hidden = !api.demo; $('#signOut').hidden = api.demo;
   if (!ok) {
     $$('[data-pane]').forEach((p) => { p.hidden = true; });
@@ -2973,50 +2956,11 @@ async function savedPic(p, old) {   // a new picture goes to the photo folder (l
 }
 /* texts tab: every customer text, grouped like the page; only changed ones are saved */
 const TX_GROUPS = ['Горе и начало', 'Меню и кошница', 'Доставка', 'Поръчка', 'Грешки при поръчка', 'Вход и профил', 'Потвърждение и проследяване', 'Или ела на място', 'Долу на страницата'];
-let txDraft = {};
 function txEntries() {
   if (!pageTexts) collectPageTexts();
   const all = [...Object.entries(TX).map(([k, [g, d]]) => ({ k, g, d })), ...pageTexts.map((p) => ({ k: p.key, g: p.group, d: p.def }))];
   const seen = new Set(); return all.filter((e) => { const id = e.g + '\u0000' + e.d; if (seen.has(id)) return false; seen.add(id); return true; });   // the same words in one place: one field
 }
-function renderTexts() {
-  txDraft = { ...(S().texts || {}) };
-  paintTexts();
-}
-function paintTexts() {
-  const q = ($('#txSearch').value || '').trim().toLocaleLowerCase('bg');
-  const list = txEntries().filter((e) => !q || e.d.toLocaleLowerCase('bg').includes(q) || String(txDraft[e.k] || '').toLocaleLowerCase('bg').includes(q));
-  const changed = Object.keys(txDraft).filter((k) => String(txDraft[k] || '').trim()).length;
-  $('#txCount').textContent = `${plural(list.length, 'текст', 'текста')}${changed ? `, ${plural(changed, 'променен', 'променени')}` : ''}`;
-  $('#txList').innerHTML = TX_GROUPS.map((g) => {
-    const items = list.filter((e) => e.g === g); if (!items.length) return '';
-    return `<div class="panel tx-group"><h4>${esc(g)}</h4>${items.map((e) => {
-      const v = String(txDraft[e.k] || '').trim() ? txDraft[e.k] : e.d, ch = v !== e.d, id = 'tx-' + btoa(unescape(encodeURIComponent(e.k))).replace(/[^a-z0-9]/gi, '');
-      return `<div class="tx-item${ch ? ' changed' : ''}" data-tx="${esc(e.k)}"><label class="tx-def" for="${id}">${esc(e.d)}</label>
-        <textarea id="${id}" rows="${Math.min(4, Math.ceil(e.d.length / 60))}">${esc(v)}</textarea>
-        ${ch ? '<button type="button" class="linkish tx-reset" data-txreset>Върни първоначалния</button>' : ''}</div>`;
-    }).join('')}</div>`;
-  }).join('') || '<p class="muted">Няма такъв текст.</p>';
-}
-$('#txSearch').addEventListener('input', paintTexts);
-$('#txList').addEventListener('input', (e) => {
-  const it = e.target.closest('[data-tx]'); if (!it) return;
-  const k = it.dataset.tx, d = txDefault(k), v = e.target.value;
-  if (!v.trim() || v === d) delete txDraft[k]; else txDraft[k] = v;
-  it.classList.toggle('changed', !!txDraft[k]);
-});
-$('#txList').addEventListener('click', (e) => {
-  if (!e.target.closest('[data-txreset]')) return;
-  const it = e.target.closest('[data-tx]'); delete txDraft[it.dataset.tx]; paintTexts();
-});
-$('#textsForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const texts = {}; Object.entries(txDraft).forEach(([k, v]) => { if (String(v).trim()) texts[k] = String(v); });
-  const data = { ...S(), texts };
-  try { await api.saveSettings(data); state.settings = data; applyPageTexts(); paintTexts(); toast('Текстовете са запазени. Сайтът ги показва веднага.'); }
-  catch (err) { toast('Не се запазиха: ' + err.message, true); }
-});
-
 let pendingLogo, pendingPhoto;     // undefined = unchanged, '' = removed, data URL = new picture
 function paintPics() {
   const logo = pendingLogo !== undefined ? pendingLogo : S().logo, photo = pendingPhoto !== undefined ? pendingPhoto : S().photo;
@@ -3111,11 +3055,11 @@ function setEditMode(on) {
   else { decoObserver.disconnect(); clearPens(); }
   paintEditFab();
 }
-function paintEditFab() { $('#editFab').hidden = !canEdit() || editMode || !$('#admin').hidden; }
-$('#editFab').addEventListener('click', () => setEditMode(true));
+function paintEditFab() {}   // editing texts starts from the account window (staff) or from the admin's "✎ Редактирай текстовете"
 $('#editDone').addEventListener('click', () => setEditMode(false));
 $('#auEdit').addEventListener('click', () => { closeSheet('authSheet'); setEditMode(true); });
-$('#txOnPage').addEventListener('click', () => { location.hash = '#menu'; setTimeout(() => { window.scrollTo(0, 0); setEditMode(true); }, 150); });
+function editOnSite() { location.hash = '#menu'; setTimeout(() => { window.scrollTo(0, 0); setEditMode(true); }, 150); }
+$('#admEditTexts').addEventListener('click', editOnSite);
 // a pen sits inside labels, links and buttons: catch the tap before they react to it
 document.addEventListener('click', (e) => {
   const p = e.target.closest && e.target.closest('.tx-pen'); if (!p) return;
@@ -3144,7 +3088,6 @@ function refreshShownTexts() {   // draw everything that is open again, with the
   if (!$('#checkout').hidden) { const d = readDraft('co'); $('#coFields').innerHTML = orderFields('co', d); wireOrderFields('co'); renderCheckoutLines(); api.user().then(renderAcct).catch(() => renderAcct(null)); }
   if (!$('#authSheet').hidden) { setAuMode(auMode); $('#auTitle').textContent = T(state.user ? 'au.profile' : 'au.title'); }
   if (!$('#thanks').hidden && trackId) paintTracking();
-  if (!$('#admin').hidden && tab === 'texts') renderTexts();
 }
 $('#txeForm').addEventListener('submit', async (e) => {
   e.preventDefault(); const btn = $('#txeSave'); btn.disabled = true;
@@ -3167,7 +3110,8 @@ async function refreshData() {
 }
 function route() {
   $$('.sheet:not([hidden])').forEach((el) => closeSheet(el.id));
-  const m = location.hash.match(/^#admin(?:\/(menu|image|orders|texts|settings))?$/);   // #admin/orders opens that tab (link in the staff email)
+  if (location.hash === '#admin/texts') { history.replaceState(null, '', location.pathname + location.search + '#menu'); if (canEdit()) setTimeout(() => setEditMode(true), 150); }
+  const m = location.hash.match(/^#admin(?:\/(menu|image|orders|settings))?$/);   // #admin/orders opens that tab (link in the staff email)
   if (!m) { leaveAdmin(); paintEditFab(); return; }
   if (editMode) setEditMode(false);
   if (m[1]) { tab = m[1]; store.set('dm_tab', m[1]); history.replaceState(null, '', location.pathname + location.search + '#admin'); }

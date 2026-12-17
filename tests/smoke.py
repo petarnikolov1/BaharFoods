@@ -282,39 +282,15 @@ async def run(b, base, name, w, h, mobile):
     await pg.click('#tab-orders'); await pg.wait_for_timeout(150)
     async def open_phone(): await pg.evaluate("document.querySelector('#phoneOrder').click()")
     await frozen(pg, open_phone, 'phoneSheet', 'admin phone order', 'esc')
-    # admin: every customer text can be changed, and the change shows on the site
-    await pg.goto(base + '#admin/texts'); await pg.wait_for_timeout(500)
+    # admin: texts are changed only live on the site — no Текстове tab, a "✎ Редактирай текстовете" button instead
+    await pg.goto(base + '#admin'); await pg.wait_for_timeout(500)
     tabs_fit = await pg.evaluate("(() => { const t = document.querySelector('#tabs .tabs') || document.querySelector('.tabs'); return [...t.querySelectorAll('.tab')].every(b => { const r = b.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1; }); })()")
     check(tabs_fit, 'all admin tabs fit on the screen')
-    n_tx = await pg.evaluate("document.querySelectorAll('#txList [data-tx]').length")
-    check(n_tx > 120, f'Текстове tab lists all customer texts ({n_tx})')
-    async def set_tx(default, new):
-        ok = await pg.evaluate('''([d, v]) => { const it = [...document.querySelectorAll('#txList [data-tx]')].find(x => x.querySelector('.tx-def').textContent === d);
-            if (!it) return false; const t = it.querySelector('textarea'); t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); return true; }''', [default, new])
-        check(ok, f'text "{default}" is in the list')
-    await set_tx('Поръчай обяд', 'Поръчай сега')            # a button the script writes
-    await set_tx('Или ела на място', 'Заповядай на място')    # a heading in the page
-    await set_tx('Име', 'Вашето име')                         # a label in the order form
-    await set_tx('Изпрати поръчката, {сума}', 'Готово, изпрати ({сума})')   # a text with a value in it
-    await pg.click('#saveTexts'); await pg.wait_for_timeout(300)
-    await pg.goto(base + '#menu'); await pg.wait_for_timeout(500)
-    check((await pg.inner_text('#heroGo')).strip() == 'Поръчай сега', 'changed button text shows on the site')
-    check((await pg.inner_text('#visitH')).strip() == 'Заповядай на място', 'changed heading shows on the site')
-    await pg.evaluate("document.querySelector('.rows [data-add]').click()"); await pg.evaluate("document.querySelector('#openCheckout').click()"); await pg.wait_for_timeout(300)
-    check((await pg.inner_text('label[for=co-name]')).strip() == 'Вашето име', 'changed form label shows in the order form')
-    send = (await pg.inner_text('#coSend')).strip()
-    check(send.startswith('Готово, изпрати (') and '€' in send, f'a changed text keeps its filled-in value ({send})')
-    await pg.keyboard.press('Escape'); await pg.evaluate("document.querySelector('.rows [data-dec]').click()")
-    await pg.goto(base + '#admin/texts'); await pg.wait_for_timeout(400)
-    for _ in range(10):   # one "Върни първоначалния" per changed text
-        if not await pg.evaluate("(() => { const b = document.querySelector('#txList [data-txreset]'); if (b) b.click(); return !!b; })()"): break
-    await pg.click('#saveTexts'); await pg.wait_for_timeout(300)
-    await pg.goto(base + '#menu'); await pg.wait_for_timeout(400)
-    check((await pg.inner_text('#heroGo')).strip() == 'Поръчай обяд' and (await pg.inner_text('#visitH')).strip() == 'Или ела на място', '"Върни първоначалния" brings the texts back')
+    check(await pg.evaluate("!document.querySelector('#tab-texts') && !document.querySelector('[data-pane=texts]')") and await pg.is_visible('#admEditTexts'), 'no texts list in the admin, only the live-edit button')
+    check(await pg.evaluate("!document.querySelector('#editFab')"), 'no floating red edit button on the site')
 
     # edit mode on the page: a pen next to each text, the editor, the page changes at once
-    await pg.goto(base + '#menu'); await pg.wait_for_timeout(400)
-    await pg.evaluate("window.scrollTo(0, 0)"); await pg.click('#editFab'); await pg.wait_for_timeout(400)
+    await pg.click('#admEditTexts'); await pg.wait_for_timeout(600)   # from the admin: back to the site, with the pens on
     pens = await pg.evaluate("document.querySelectorAll('#site .tx-pen').length")
     check(pens >= 12 and await pg.is_visible('#editBar'), f'edit mode shows a pen next to the texts ({pens})')
     hash0 = await pg.evaluate("location.hash")

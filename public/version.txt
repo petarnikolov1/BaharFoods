@@ -17,3 +17,4 @@
 2026-12-17 Phones: every hero photo card has a label (photos not on today's menu say Виж менюто)
 2026-12-17 Phones: circles stay circles until a menu is put up
 2026-12-17 Phones: photos finish their turn upright as they open into cards (no upside-down flash)
+2026-12-17 Texts are edited only live on the site: no floating button, no Текстове tab; start from the account window or the admin
