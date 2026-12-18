@@ -96,16 +96,26 @@ async def run(b, base, name, w, h, mobile):
     await pg.reload(); await pg.wait_for_selector('#tray .mcat'); await pg.wait_for_timeout(300)   # circles as they first show (before the phone animation)
     pics = await pg.evaluate("[...document.querySelectorAll('#heroPics > .hp')].map(b => [b.querySelector('img').naturalWidth, Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)])")
     check(len(pics) == 3 and all(p[0] > 0 and abs(p[1] - p[2]) <= 1 for p in pics), f'three round photos load and are round {pics}')
-    stamp = await pg.evaluate('''(() => { const st = document.querySelector('#heroPics .hero-stamp'); if (!st) return null;
-        const c = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; };
-        const s = c(st), box = document.querySelector('#heroPics').getBoundingClientRect(), r = st.getBoundingClientRect();
-        return { overlaps: [...document.querySelectorAll('#heroPics > .hp')].map(i => { const p = c(i); return Math.hypot(p[0] - s[0], p[1] - s[1]) < p[2] + s[2] - 4; }),
-                 inside: r.left >= box.left - 8 && r.right <= box.right + 8 && r.bottom <= box.bottom + 8, logo: st.querySelector('img').naturalWidth > 0 && getComputedStyle(st.querySelector('img')).position === 'static' && Math.abs(st.querySelector('img').offsetWidth - 0.7 * st.clientWidth) < 3, share: Math.round(100 * st.offsetWidth / box.width) }; })()''')
-    check(stamp and all(stamp['overlaps']) and stamp['inside'] and stamp['logo'] and stamp['share'] == 34, f'logo stamp (В2) overlaps all three photos, at 34% {stamp}')
+    check(await pg.evaluate("!document.querySelector('#heroPics .hero-stamp')"), 'no logo stamp over the round photos')
+    clock = await pg.inner_text('#heroClock')
+    check(clock.startswith('Поръчки до ') and await pg.is_visible('#heroClock'), f'order clock under the title {clock!r}')
+    plates = await pg.evaluate("[document.querySelectorAll('#tray .pcard').length, document.querySelectorAll('#tray .pcard > .plate').length, document.querySelectorAll('#tray .pcard > .pcard-pic').length, document.querySelectorAll('#tray .rows').length]")
+    check(plates[0] > 0 and plates[0] == plates[1] + plates[2] and plates[1] > 0 and plates[3] == 0, f'every dish row has a photo or a drawn plate {plates}')
+    stars = await pg.evaluate("[document.querySelectorAll('#heroStars .star').length, getComputedStyle(document.querySelector('#heroStars')).display]")
+    check((stars[0] > 0 and stars[1] == 'flex') if mobile else stars[1] == 'none', f'phones: dishes to swipe under the title {stars}')
+    if mobile:
+        st0 = await pg.evaluate("(() => { const r = document.querySelector('#heroStars .star').getBoundingClientRect(); return r.bottom + scrollY; })()")
+        check(st0 < h + 40, f'phones: first quick-add dish is on the first screen ({st0} of {h})')
+        await pg.evaluate("document.querySelector('#heroStars [data-add]').click()")
+        sid = await pg.evaluate("document.querySelector('#heroStars .star').dataset.star")
+        check(await pg.evaluate(f"!!document.querySelector('#tray [data-dish=\"{sid}\"] [data-dec]')"), 'adding from the swipe row adds to the menu basket')
+        await pg.evaluate(f"document.querySelector('#tray [data-dish=\"{sid}\"] [data-dec]').click()")
+    soul = await pg.evaluate("[!document.querySelector('#soul').hidden, document.querySelectorAll('#soulQuotes li').length, !document.querySelector('#soulNote').hidden]")
+    check(soul == [True, 2, True], f'"Кой готви" shows in the demo with its sample note {soul}')
 
     # adding a dish must not move its name or price (the place for "− 2 +" is kept)
     pos = '''(sel) => { const r = document.querySelector(sel); const n = r.querySelector('.dish-name, .pcard-name').getBoundingClientRect(), p = r.querySelector('.dish-price, .pcard-price').getBoundingClientRect(); return [Math.round(n.left), Math.round(n.width), Math.round(p.left), Math.round(p.top - r.getBoundingClientRect().top)]; }'''
-    for sel in ['.rows .dish', '.pcard']:
+    for sel in ['.pcard:has(.plate)', '.pcard:has(.pcard-pic)']:
         before = await pg.evaluate(f"({pos})('{sel}')")
         await pg.evaluate(f"document.querySelector('{sel} [data-add]').click()")
         after = await pg.evaluate(f"({pos})('{sel}')")
@@ -130,10 +140,10 @@ async def run(b, base, name, w, h, mobile):
 
     # basket
     check(await pg.is_hidden('#basketBar'), 'no bar while the basket is empty')
-    await pg.evaluate("document.querySelector('.pcard [data-add]').click()"); await pg.evaluate("document.querySelector('.rows [data-add]').click()")
+    await pg.evaluate("document.querySelector('.pcard [data-add]').click()"); await pg.evaluate("document.querySelector('.pcard:has(.plate) [data-add]').click()")
     check(await pg.is_visible('#basketBar'), '"Виж поръчката" bar shows after adding')
     check('2 порции' in await pg.inner_text('#basketCount'), 'bar counts 2 portions')
-    first = await pg.evaluate("document.querySelector('.rows [data-dish]').dataset.dish")
+    first = await pg.evaluate("document.querySelector('.pcard:has(.plate)').dataset.dish")
     await pg.evaluate(f"document.querySelector('[data-dish=\"{first}\"] [data-dec]').click()")
     check('1 порция' in await pg.inner_text('#basketCount'), '− takes one away')
     bar = await pg.evaluate("(() => { const r = document.querySelector('#basketBar').getBoundingClientRect(); return [r.bottom, innerHeight, r.right, innerWidth, Math.round(r.width)]; })()")
@@ -145,10 +155,10 @@ async def run(b, base, name, w, h, mobile):
         check(len(items) == 1 and await pg.is_visible('.basket-title'), f'the note lists the chosen dishes {items}')
         sheet = await pg.evaluate('''(() => { const m = document.querySelector('#menu'), r = m.getBoundingClientRect(), n = document.querySelector('#basketBar').getBoundingClientRect();
             const tilted = [m, document.querySelector('#terms'), document.querySelector('#basketBar')].filter(e => getComputedStyle(e).transform !== 'none');
-            return { top: getComputedStyle(m).borderTopWidth, centred: Math.abs(r.left - (innerWidth - r.right)) <= 2, clear: r.right <= n.left - 8, tilted: tilted.map(e => e.id) }; })()''')
+            return { top: getComputedStyle(m).borderTopWidth, centred: Math.abs(r.left - document.querySelector('.hero').getBoundingClientRect().left) <= 2, clear: r.right <= n.left - 8, tilted: tilted.map(e => e.id) }; })()''')
         note = await pg.evaluate("""[...document.querySelectorAll('#terms .term')].filter(r => r.querySelector('dt').getClientRects().length).map(r => [r.querySelector('dt').getBoundingClientRect().top, r.querySelector('dd').getBoundingClientRect().height])""")
         check(len(note) == 4 and all(round(d) <= 36 for _, d in note) and getattr(note, '__len__'), f'delivery note: 4 lines, each on one ruled row {note}')
-        check(sheet['top'] == '10px' and sheet['centred'] and sheet['clear'] and not sheet['tilted'], f'menu sheet is centred, straight and clear of the note {sheet}')
+        check(sheet['top'] == '10px' and sheet['centred'] and sheet['clear'] and not sheet['tilted'], f'menu sheet lines up with the page, straight and clear of the note {sheet}')
     if w < 1100:
         check(await pg.is_hidden('.basket-title') and await pg.is_hidden('#menuCall'), 'phones keep their layout (no note title, no sheet header)')
 
@@ -166,6 +176,8 @@ async def run(b, base, name, w, h, mobile):
     # sign-in on top of the order form: still frozen when the top one closes
     await pg.evaluate("window.scrollTo(0, 600)"); y0 = await pg.evaluate("scrollY")
     await pg.click('#openCheckout'); await pg.wait_for_timeout(150)
+    check(await pg.evaluate("document.querySelectorAll('#coAcct button').length") == 1, 'checkout: sign-in is one quiet line')
+    await pg.click('#coAcct [data-acct-more]'); await pg.wait_for_selector('#coAcct [data-aumail]')
     await pg.click('#coAcct [data-aumail]'); await pg.wait_for_selector('#authSheet:not([hidden])')
     check(await pg.is_visible('#au-email'), 'email form opens from the order form')
     await pg.keyboard.press('Escape'); await pg.wait_for_timeout(100)
@@ -198,6 +210,13 @@ async def run(b, base, name, w, h, mobile):
     check(not await pg.evaluate("document.body.classList.contains('locked')"), 'page unfrozen after "Поръчката е приета"')
     check(await pg.is_hidden('#basketBar'), 'basket empty after the order')
     check(await pg.is_visible('#trackPill'), 'the order bar shows the new order')
+    again = await pg.evaluate("[!document.querySelector('#againBtn').hidden, document.querySelector('#againList').textContent]")
+    check(again[0] and '× ' in again[1], f'"Поръчай пак същото" offers the last order {again}')
+    await pg.click('#againBtn'); await pg.wait_for_selector('#checkout:not([hidden])')
+    check(await pg.evaluate("document.querySelectorAll('#coLines [data-dec]').length") >= 1, '"Поръчай пак същото" fills the basket and opens the order')
+    await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
+    await pg.evaluate("localStorage.removeItem('dm_cart')"); await pg.evaluate("document.querySelectorAll('#tray [data-dec]').forEach(b => b.click())"); await pg.wait_for_timeout(150)
+    await pg.evaluate("document.querySelectorAll('#tray [data-dec]').forEach(b => b.click())"); await pg.wait_for_timeout(150)
     # the restaurant deletes the order: the customer's page forgets it (when they come back, and after a reload)
     await pg.evaluate('''(() => { const k = 'dm_demo_v2', db = JSON.parse(localStorage.getItem(k)), last = JSON.parse(localStorage.getItem('dm_last_order'));
         db.orders = db.orders.filter(o => o.id !== last.id); localStorage.setItem(k, JSON.stringify(db)); })()''')
@@ -306,7 +325,7 @@ async def run(b, base, name, w, h, mobile):
     await pg.fill('#txe', 'Хайде, поръчай'); await pg.click('#txeSave'); await pg.wait_for_timeout(400)
     check((await pg.evaluate("document.querySelector('#heroGo').firstChild.nodeValue")).strip() == 'Хайде, поръчай', 'the page shows the new text at once')
     check(await pg.evaluate("!!document.querySelector('#heroGo .tx-pen')"), 'the pen is back after saving')
-    await pg.evaluate("document.querySelector('.rows [data-add]').click()"); await pg.evaluate("document.querySelector('#openCheckout').click()"); await pg.wait_for_timeout(400)
+    await pg.evaluate("document.querySelector('.pcard:has(.plate) [data-add]').click()"); await pg.evaluate("document.querySelector('#openCheckout').click()"); await pg.wait_for_timeout(400)
     await pg.fill('#co-phone', '0888 000 111')
     await pg.evaluate("document.querySelector('label[for=co-name] .tx-pen').click()"); await pg.wait_for_timeout(300)
     check(await pg.input_value('#txe') == 'Име', 'pens work inside the order form')
@@ -316,7 +335,7 @@ async def run(b, base, name, w, h, mobile):
     await pg.evaluate("document.querySelector('label[for=co-name] .tx-pen').click()"); await pg.wait_for_timeout(300)
     await pg.click('#txeReset'); await pg.wait_for_timeout(400)
     check((await pg.evaluate("document.querySelector('label[for=co-name]').firstChild.nodeValue")).strip() == 'Име', '"Върни първоначалния текст" works from the pen too')
-    await pg.keyboard.press('Escape'); await pg.evaluate("document.querySelector('.rows [data-dec]').click()")
+    await pg.keyboard.press('Escape'); await pg.evaluate("document.querySelector('.pcard:has(.plate) [data-dec]').click()")
     await pg.evaluate("document.querySelector('#heroGo .tx-pen').click()"); await pg.wait_for_timeout(300); await pg.click('#txeReset'); await pg.wait_for_timeout(300)
     await pg.click('#editDone'); await pg.wait_for_timeout(300)
     check(await pg.evaluate("document.querySelectorAll('.tx-pen').length") == 0 and await pg.is_hidden('#editBar'), '"Готово" leaves edit mode without pens')
@@ -334,7 +353,7 @@ async def run(b, base, name, w, h, mobile):
     check(after == moved, f'▼ moves the dish one place down in {cat}')
     check(await pg.is_disabled(f'#admDishes .adm-cat:first-child .adm-dish:first-of-type [data-dir="-1"]'), '▲ is off for the first dish')
     await pg.goto(base + '#menu'); await pg.wait_for_timeout(400)
-    site_order = await pg.evaluate(f'''(() => {{ const c = [...document.querySelectorAll('#tray .mcat')].find(x => x.querySelector('.mcat-h').textContent.trim() === {cat!r}); return c ? [...c.querySelectorAll('.pcard-name, .dish-name')].map(x => x.textContent) : []; }})()''')
+    site_order = await pg.evaluate(f'''(() => {{ const c = [...document.querySelectorAll('#tray .mcat')].find(x => x.querySelector('.mcat-h').textContent.trim() === {cat!r}); return c ? [...c.querySelectorAll('.pcard-name, .dish-name')].map(x => x.firstChild.textContent.trim()) : []; }})()''')
     adm_on = [n for n in after if n in site_order]
     check(sorted(site_order) == sorted(adm_on) and [n for n in after if n in site_order] == [n for n in sorted(site_order, key=after.index)], 'the site shows the new order')
     check(after.index(site_order[0]) <= after.index(site_order[-1]) if site_order else False, 'site order follows the admin order')

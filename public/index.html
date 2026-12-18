@@ -679,6 +679,92 @@ body.editing #site{ padding-top:58px; }
 .adm-dish .info{ grid-template-columns:auto minmax(0,1fr); column-gap:10px; align-items:center; }
 .adm-dish .info .thumb{ grid-row:1 / span 2; width:40px; height:40px; border-radius:50%; object-fit:cover; }
 .adm-dish .info b, .adm-dish .info span{ grid-column:2; }
+
+/* ───── critique fixes (Dec 2026) ───── */
+/* order clock under the day's title: when orders close, and the time left in the last hours */
+.hero-clock{ display:flex; align-items:center; gap:10px; font:600 17px/1.35 var(--f-body); color:var(--ink); }
+.hero-clock:empty{ display:none; }
+.hero-clock svg{ width:22px; height:22px; flex:none; fill:none; stroke:var(--green); stroke-width:2; stroke-linecap:round; }
+.hero-clock b{ color:var(--red); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.hero-days{ display:none !important; }
+/* phones: tomorrow's dishes right under the title, to swipe and add without scrolling */
+.stars{ display:none; }
+@media (max-width:760px){
+  .hero{ padding-block:14px 48px; }
+  .hero-word{ margin:0 0 18px; }
+  .hw-b{ width:64%; } .hw-f{ width:56%; }
+  .hw-mid{ font-size:19px; margin:6px 0; }
+  .hero-text{ gap:12px; }
+  .hero-title{ font-size:44px; }
+  .hero-lede{ display:none; }
+  .hero-cta{ margin-top:4px; }
+  .stars{ display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; margin:2px -24px 0; padding:4px 24px 10px; scroll-padding-inline:24px; scrollbar-width:none; }
+  .stars::-webkit-scrollbar{ display:none; }
+  .stars:empty{ display:none; }
+  .star{ flex:none; scroll-snap-align:start; display:grid; grid-template-columns:60px minmax(0,1fr); align-items:center; gap:12px; width:min(80vw, 300px);
+    padding:8px 10px 8px 8px; border-radius:44px 16px 16px 44px; background:var(--plate); box-shadow:0 6px 18px rgba(60,40,20,.10); }
+  .star.in-cart{ box-shadow:inset 0 0 0 2px var(--brand); }
+  .star > img, .star > .plate{ width:60px; height:60px; border-radius:50%; object-fit:cover; display:block; }
+  .star-body{ display:grid; gap:4px; min-width:0; }
+  .star-name{ font-size:15px; font-weight:600; line-height:1.25; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .star-buy{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .star-buy b{ font-size:16px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .star .qty button{ width:38px; height:38px; }
+}
+/* the menu: every dish gets the same round picture (its photo, or a drawn plate), all rows alike */
+.pcard{ background:none; border-radius:0; padding:10px 0; border-top:1px solid var(--line); }
+.pcards .pcard:first-child{ border-top:0; }
+@media (max-width:699px){ .pcard{ margin-right:0; } }
+.pcard-pic{ width:76px; height:76px; border-width:3px; }
+.pcard-buy{ justify-content:flex-start; align-items:center; margin-top:2px; }
+.pcard-name .pcard-portion{ font-size:14px; font-weight:400; color:var(--ink-2); white-space:nowrap; }
+.pcard-buy{ flex-wrap:nowrap; justify-content:space-between; }
+@media (max-width:360px){ .pcard-buy{ flex-wrap:wrap; } }
+.plate{ display:block; flex:none; }
+.pcard > .plate{ width:76px; height:76px; }
+@media (max-width:560px){ .pcard-pic, .pcard > .plate{ width:60px; height:60px; } .pcard{ gap:12px; padding:8px 0; } }
+@media (min-width:1100px){ .pcard > .plate{ width:64px; height:64px; } .pcard{ border-top:0; } }
+/* "Поръчай пак същото" */
+.again{ display:flex; align-items:center; gap:12px; width:100%; max-width:34em; padding:12px 14px; border:2px dashed var(--green); border-radius:var(--r-ctl);
+  background:transparent; color:var(--ink); text-align:left; font:inherit; cursor:pointer; }
+.again[hidden]{ display:none; }
+.again svg{ width:24px; height:24px; flex:none; fill:none; stroke:var(--green); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.again span{ min-width:0; } .again b{ display:block; } .again small{ display:block; color:var(--ink-2); font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.again:focus-visible{ outline:3px solid var(--brand); outline-offset:2px; }
+/* checkout: one quiet line instead of three sign-in buttons */
+.acct-line{ margin:0 0 14px; font-size:15px; color:var(--ink-2); }
+.acct.is-quiet{ background:none; border:0; padding:0; }
+/* "Кой готви": the people behind "Храна с душа" */
+.soul{ display:grid; grid-template-columns:minmax(0,1fr); gap:28px; padding-block:8px 64px; }
+.soul[hidden]{ display:none; }
+.soul-pic{ margin:0; justify-self:center; width:min(100%, 360px); background:#FFFFFF; padding:12px 12px 44px; box-shadow:0 16px 40px rgba(60,40,20,.18); transform:rotate(2deg); position:relative; }
+.soul-pic img{ display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; }
+.soul-pic figcaption{ position:absolute; left:12px; right:12px; bottom:10px; font:400 20px/1.1 "Pangolin",cursive; color:#24211D; text-align:center; }
+.soul-text{ display:grid; gap:16px; align-content:center; }
+.soul-text h2{ font:400 clamp(38px, 8vw, 54px)/1.05 "Pangolin",cursive; }
+.soul-text > p{ font-size:18px; line-height:1.6; color:var(--ink-2); max-width:34em; }
+.soul-quotes{ list-style:none; margin:4px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(240px,100%), 1fr)); gap:14px; }
+.soul-quotes li{ background:var(--plate); padding:16px 18px; border-radius:4px; box-shadow:0 8px 22px rgba(60,40,20,.08); display:grid; gap:8px; }
+.soul-quotes q{ font:400 21px/1.25 "Pangolin",cursive; color:var(--ink); quotes:"„" "“"; }
+.soul-quotes cite{ font-style:normal; font-size:14px; font-weight:600; color:var(--ink-2); }
+.soul-note{ font-size:13px; color:var(--ink-2); }
+@media (min-width:860px){ .soul{ grid-template-columns:auto minmax(0,1fr); gap:56px; align-items:center; } .soul-pic{ width:320px; } }
+@media (prefers-reduced-motion:reduce){ .soul-pic{ transform:none; } }
+/* phones and tablets: "Или ела на място" gets the same taped photo as on a computer */
+@media (max-width:1099px){
+  .visit{ background:transparent; }
+  .visit-pic{ width:min(86%, 380px); justify-self:center; aspect-ratio:6 / 5; border-radius:0; border:12px solid #FFFFFF; border-bottom-width:40px; box-shadow:0 16px 40px rgba(60,40,20,.18); transform:rotate(-3deg); }
+  .visit-text h2{ font:400 clamp(38px, 9vw, 54px)/1.05 "Pangolin",cursive; }
+}
+@media (max-width:1099px) and (prefers-reduced-motion:reduce){ .visit-pic{ transform:none; } }
+/* phones: the pull hint sits flush on the edge, clear of the cards */
+@media (max-width:760px){ .pull-hint{ width:18px; } main .nb-wrap{ padding-right:max(26px, env(safe-area-inset-right,0px)); } }
+/* computers: the menu sheet starts at the same left edge as the page and runs up to the yellow basket note */
+@media (min-width:1100px){
+  #menu.menu, #terms.terms{ width:min(1120px, calc(100vw - max(18px, (100vw - 1120px) / 2) - 300px)); margin-left:max(18px, calc((100vw - 1120px) / 2)); margin-right:auto; }
+  .soul{ width:min(1120px, calc(100vw - max(18px, (100vw - 1120px) / 2) - 300px)); margin-left:max(18px, calc((100vw - 1120px) / 2)); margin-right:auto; padding-top:24px; }
+  .menu-head .menu-h{ font-size:52px; }
+}
 </style>
 </head>
 <body>
@@ -721,10 +807,13 @@ body.editing #site{ padding-top:58px; }
       <div class="hero-text">
         <p class="hero-date" id="menuDate"></p>
         <h2 class="hero-title" id="menuTitle" data-tx-skip>Зареждане на менюто…</h2>
+        <p class="hero-clock" id="heroClock" data-tx-skip></p>
+        <div class="stars" id="heroStars" aria-label="Ястия за бърза поръчка"></div>
         <p class="hero-lede" id="heroLede"></p>
         <p class="hero-note" id="menuNote"></p>
         <p class="hero-days" id="brandDays"></p>
         <div class="hero-cta"><a class="btn btn-primary btn-big" id="heroGo" href="#menu" data-tx-skip>Поръчай обяд</a></div>
+        <button type="button" class="again" id="againBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/></svg><span><b id="againTitle" data-tx-skip></b><small id="againList" data-tx-skip></small></span></button>
         <button type="button" class="track-pill" id="trackPill" hidden></button>
       </div>
       <div class="hero-pics" id="heroPics"></div>
@@ -737,6 +826,15 @@ body.editing #site{ padding-top:58px; }
       <div class="terms-card">
         <h3>Доставка</h3>
         <dl id="termsList"></dl>
+      </div>
+    </section>
+    <section class="soul nb-wrap" id="soul" hidden aria-labelledby="soulH">
+      <figure class="soul-pic"><img id="soulPic" alt="" loading="lazy" width="600" height="600"><figcaption id="soulCap" data-tx-skip></figcaption></figure>
+      <div class="soul-text">
+        <h2 id="soulH">Кой готви</h2>
+        <p id="soulLine" data-tx-skip></p>
+        <ul class="soul-quotes" id="soulQuotes"></ul>
+        <p class="soul-note" id="soulNote" data-tx-skip hidden></p>
       </div>
     </section>
     <section class="visit" id="visit" aria-labelledby="visitH">
@@ -913,6 +1011,17 @@ body.editing #site{ padding-top:58px; }
                 <button type="button" class="btn btn-sm btn-ghost" id="s-visit-reset">Върни първоначалната</button>
               </div>
             </div>
+            <div class="field wide">
+              <span class="lbl">Снимка в „Кой готви“ <small>готвачът или ръцете над тенджерата</small></span>
+              <div class="pic-box wide-pic"><img id="s-cook-img" alt="Снимката в „Кой готви“" hidden><span class="muted" id="s-cook-none">Няма снимка: частта „Кой готви“ не се показва.</span></div>
+              <div class="row">
+                <label class="btn btn-sm" for="s-cook">Качи снимка</label><input type="file" id="s-cook" accept="image/*" class="file-in">
+                <button type="button" class="btn btn-sm btn-ghost" id="s-cook-clear">Махни</button>
+              </div>
+            </div>
+            <div class="field wide"><label for="s-cookcap">Подпис под снимката <small>например: Габи, готви тук от 2019</small></label><input id="s-cookcap"></div>
+            <div class="field wide"><label for="s-cooktext">Няколко думи за кухнята</label><textarea id="s-cooktext" rows="3"></textarea></div>
+            <div class="field wide"><label for="s-reviews">Отзиви от клиенти <small>по един на ред: текст — име. Само истински отзиви.</small></label><textarea id="s-reviews" rows="4"></textarea></div>
             <div class="field wide">
               <span class="lbl">Трите кръгли снимки горе <small>когато днешните ястия нямат снимки</small></span>
               <div class="hero-slots" id="s-hero"></div>
@@ -1151,6 +1260,11 @@ const TX = {
   'hero.today': ['Горе и начало', 'Днес готвим'],
   'hero.tomorrow': ['Горе и начало', 'Утре готвим'],
   'hero.note': ['Горе и начало', 'Поръчки до {час}, доставка до дома и офиса.'],
+  'hero.clock': ['Горе и начало', 'Поръчки до {час} {ден}'],
+  'hero.clockLeft': ['Горе и начало', 'остават {време}'],
+  'again.title': ['Меню и кошница', 'Поръчай пак същото'],
+  'co.signInLine': ['Поръчка', 'Имаш профил?'],
+  'co.signInLink': ['Поръчка', 'Влез и ще запазим адреса'],
   'hero.noteTomorrow': ['Горе и начало', 'Поръчайте сега и ще доставим утре до дома или офиса.'],
   'hero.late': ['Горе и начало', 'Онлайн поръчките за днес приключиха в {час}. Обадете се на {телефон}, може още да успеем.'],
   'hero.off': ['Горе и начало', 'Днес приемаме поръчки само по телефона: {телефон}.'],
@@ -1182,7 +1296,7 @@ const TX = {
   'terms.payText': ['Доставка', 'В брой или с карта при доставка'],
   'terms.days': ['Доставка', 'Дни и часове'],
   'terms.until': ['Доставка', 'Поръчки за деня'],
-  'terms.untilText': ['Доставка', 'до {час}, по телефона и тук'],
+  'terms.untilText': ['Доставка', 'до {час} в деня на доставката, по телефона и тук'],
   'form.name': ['Поръчка', 'Име'],
   'form.nameErr': ['Поръчка', 'Напишете име'],
   'form.phone': ['Поръчка', 'Телефон'],
@@ -1542,7 +1656,11 @@ function demoApi() {
         customer_name: name, customer_phone: phone, company: company || null, delivery_address: address, delivery_time: time, delivery_note: note,
         invoice, eik, payment_method: invoice ? 'card' : 'cash', subtotal: sub, delivery_fee: 0, total: sub, car, cancel_reason: null, order_items: lines };
     });
-    return { settings: { ...DEFAULTS }, menu_date, dishes, orders, seq };
+    const settings = { ...DEFAULTS, cook_photo: 'img/sarmi.jpg', cook_caption: 'Тук: снимка на готвача',
+      cook_text: 'Готвим всяка сутрин на бул. Прага 6, в големи тави, както у дома. Каквото не стигне за днес, не остава за утре.',
+      reviews: [{ text: 'Сърмите са като на баба ми. Поръчваме за целия офис всеки петък.', who: 'Примерен отзив' }, { text: 'Винаги топло и навреме, а супата е огромна порция.', who: 'Примерен отзив' }],
+      reviews_sample: true };
+    return { settings, menu_date, dishes, orders, seq };
   }
   let db = store.get(KEY, null);
   if (!db || !Array.isArray(db.dishes)) { db = seed(); store.set(KEY, db); }
@@ -1735,9 +1853,64 @@ function renderSite() {
     else if (st.tomorrow) { note.textContent = T('hero.noteTomorrow'); note.classList.add('is-plain'); }
     else { note.textContent = T('hero.note', { час: s.order_until }); note.classList.add('is-plain'); }
   }
+  renderClock();
   renderTray(st);
   renderTerms();
+  renderSoul();
   renderBasket();
+}
+/* the order clock: "Поръчки до 14:30 утре", and in the last three hours the time left */
+function renderClock() {
+  const st = ordering(), box = $('#heroClock'), until = S().order_until;
+  if (!state.loaded || !st.open || !until) { box.textContent = ''; return; }
+  const t = today(), md = st.forDate;
+  const day = md === t ? 'днес' : md === tomorrow() ? 'утре' : dayLabel(md).split(',')[0].replace(/^(\S+)/, 'в $1');
+  const [h, m] = until.split(':').map(Number), [nh, nm] = nowHM().split(':').map(Number);
+  const daysAhead = Math.round((new Date(md + 'T12:00:00Z') - new Date(t + 'T12:00:00Z')) / 864e5);
+  const left = daysAhead * 1440 + h * 60 + m - (nh * 60 + nm);
+  const lt = left >= 60 ? `${Math.floor(left / 60)} ч ${left % 60} мин` : `${left} мин`;
+  box.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${esc(T('hero.clock', { час: until, ден: day }))}`
+    + (left > 0 && left <= 180 ? ` · <b>${esc(T('hero.clockLeft', { време: lt }))}</b>` : '') + '</span>';
+}
+setInterval(() => { if (state.loaded) renderClock(); }, 30000);
+/* phones: the dishes of the day to swipe through and add, photos first */
+function renderStars() {
+  const st = ordering(), box = $('#heroStars');
+  if (!state.loaded || !st.open) { box.innerHTML = ''; return; }
+  const list = onMenu().slice().sort(bySort), pick = [...list.filter((d) => d.photo), ...list.filter((d) => !d.photo)].slice(0, 8);
+  box.innerHTML = pick.map((d) => { const q = state.cart[d.id] || 0;
+    return `<div class="star${q ? ' in-cart' : ''}" data-star="${d.id}">${d.photo ? `<img src="${esc(d.photo)}" alt="" loading="lazy" width="120" height="120">` : PLATE}`
+      + `<div class="star-body"><p class="star-name">${esc(d.name)}</p><div class="star-buy"><b>${money(d.price)}</b>${qtyHtml(d.id, q, false, d.name)}</div></div></div>`; }).join('');
+}
+$('#heroStars').addEventListener('click', (e) => {
+  const a = e.target.closest('[data-add]'), m = e.target.closest('[data-dec]');
+  if (a) setQty(a.dataset.add, (state.cart[a.dataset.add] || 0) + 1);
+  if (m) setQty(m.dataset.dec, (state.cart[m.dataset.dec] || 0) - 1);
+});
+/* "Поръчай пак същото": the dishes of the customer's last order that are on today's menu */
+function againLines() {
+  const last = store.get('dm_last_items', null); if (!last || !Array.isArray(last.items)) return [];
+  const menu = onMenu();
+  return last.items.map((x) => ({ d: menu.find((m) => m.id === x.id) || menu.find((m) => m.name === x.name), qty: x.qty })).filter((l) => l.d && l.qty > 0);
+}
+function renderAgain() {
+  const st = ordering(), b = $('#againBtn'), lines = state.loaded && st.open && !cartCount() ? againLines() : [];
+  b.hidden = !lines.length; if (!lines.length) return;
+  $('#againTitle').textContent = T('again.title');
+  $('#againList').textContent = lines.map((l) => `${l.d.name} × ${l.qty}`).join(', ');
+}
+$('#againBtn').addEventListener('click', () => { againLines().forEach((l) => { state.cart[l.d.id] = l.qty; }); saveCart(); renderSite(); openCheckout(); });
+/* "Кой готви": shows once the restaurant has put up a photo or real reviews */
+function renderSoul() {
+  const s = S(), rv = (s.reviews || []).filter((r) => r && r.text), box = $('#soul');
+  box.hidden = !state.loaded || !(s.cook_photo || rv.length);
+  if (box.hidden) return;
+  const pic = $('#soulPic'); pic.hidden = !s.cook_photo; if (s.cook_photo && pic.getAttribute('src') !== s.cook_photo) pic.src = s.cook_photo;
+  pic.closest('figure').hidden = !s.cook_photo;
+  $('#soulCap').textContent = s.cook_caption || '';
+  $('#soulLine').textContent = s.cook_text || ''; $('#soulLine').hidden = !s.cook_text;
+  $('#soulQuotes').innerHTML = rv.slice(0, 3).map((r) => `<li><q>${esc(r.text)}</q>${r.who ? `<cite>${esc(r.who)}</cite>` : ''}</li>`).join('');
+  $('#soulNote').hidden = !s.reviews_sample; $('#soulNote').textContent = s.reviews_sample ? 'Демо: снимката и отзивите са примерни. В Настройки се слагат истинските.' : '';
 }
 // The three circles: a main dish, a soup and a salad from today's menu that have a photo, topped up from the other
 // dishes with a photo, and from the restaurant's own photos when today has fewer than three.
@@ -1761,7 +1934,7 @@ function renderHeroPics(st) {
     const label = d ? T('hero.picAdd', { ястие: d.name }) : T('hero.goLate');
     return `<button type="button" class="hp" data-dish-id="${esc(did)}" aria-label="${esc(label)}"><img src="${esc(src)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="600" height="600">`
       + `<span class="hp-name" aria-hidden="true"><span class="hp-meta">${esc(d ? [d.portion, money(d.price)].filter(Boolean).join(' · ') : T('hero.goLate'))}</span><span class="hp-title">${esc(d ? d.name : name || '')}</span>${HP_SWASH}</span></button>`;
-  }).join('') + (logo ? `<span class="hero-stamp" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : '');
+  }).join('');
   heroCardsArm();
   navBranch(picks.map((p) => p[0]));
   heroCheck();
@@ -1893,16 +2066,16 @@ function dishRow(d, q, disabled) {
 }
 function photoCard(d, q, disabled) {
   return `<div class="pcard${q ? ' in-cart' : ''}" data-dish="${d.id}">
-      <img class="pcard-pic" src="${esc(d.photo)}" alt="${esc(d.name)}" loading="lazy" width="208" height="208">
+      ${d.photo ? `<img class="pcard-pic" src="${esc(d.photo)}" alt="${esc(d.name)}" loading="lazy" width="208" height="208">` : PLATE}
       <div class="pcard-body">
-        <p class="pcard-name">${esc(d.name)}</p>
-        ${d.portion ? `<p class="pcard-portion">${esc(d.portion)}</p>` : ''}
+        <p class="pcard-name">${esc(d.name)}${d.portion ? ` <span class="pcard-portion">${esc(d.portion)}</span>` : ''}</p>
         ${d.description ? `<p class="dish-desc">${esc(d.description)}</p>` : ''}
         <div class="pcard-buy"><span class="pcard-price">${money(d.price)}</span>${qtyHtml(d.id, q, disabled, d.name)}</div>
       </div>
     </div>`;
 }
-const siteDish = (d, q, disabled) => (d.photo ? photoCard : dishRow)(d, q, disabled);
+const PLATE = '<svg class="plate" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="var(--card-2)" stroke="var(--line)"/><circle cx="32" cy="32" r="21" fill="none" stroke="var(--dots)" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M24 40 C 26 30, 34 24, 42 23 C 41 32, 34 39, 24 40 Z" fill="var(--green)" opacity=".85"/><path d="M24 40 C 30 35, 35 30, 40 25" fill="none" stroke="var(--plate)" stroke-width="1.3" stroke-linecap="round"/></svg>';
+const siteDish = (d, q, disabled) => photoCard(d, q, disabled);
 function renderTray(st) {
   const tray = $('#tray'), menu = $('#menu');
   if (st.why === 'stale') { menu.hidden = true; return; }
@@ -1910,10 +2083,9 @@ function renderTray(st) {
   menu.hidden = false;
   if (!list.length) { tray.innerHTML = `<div class="mcat empty-menu"><b>${esc(T('menu.empty'))}</b><span class="muted">${esc(T('menu.emptyNote', { телефон: S().phone }))}</span></div>`; return; }
   tray.innerHTML = groups(list).map((g) => {
-    const pics = g.items.filter((d) => d.photo), rest = g.items.filter((d) => !d.photo), q = (d) => state.cart[d.id] || 0;
+    const q = (d) => state.cart[d.id] || 0;
     return `<div class="mcat"><h3 class="mcat-h">${esc(g.cat)}</h3>
-      ${pics.length ? `<div class="pcards">${pics.map((d) => photoCard(d, q(d), !st.open)).join('')}</div>` : ''}
-      ${rest.length ? `<div class="rows">${rest.map((d) => dishRow(d, q(d), !st.open)).join('')}</div>` : ''}
+      <div class="pcards">${g.items.map((d) => photoCard(d, q(d), !st.open)).join('')}</div>
     </div>`;
   }).join('');
 }
@@ -1950,6 +2122,7 @@ function setQty(id, q) {
   if (!$('#checkout').hidden) { if (cartCount()) renderCheckoutLines(); else closeSheet('checkout'); }
 }
 function renderBasket() {
+  renderStars(); renderAgain();
   const n = cartCount(), st = ordering();
   $('#basketBar').hidden = !n || !st.open; document.body.classList.toggle('has-bar', !$('#basketBar').hidden);
   if (!n) return;
@@ -2053,10 +2226,14 @@ async function renderAcct(u) {
     box.hidden = false; return;
   }
   const list = await providers();
-  box.innerHTML = `<p>${esc(T('co.signInOffer'))}</p>${list.length ? authButtons(list) : ''}<button type="button" class="btn-oauth mail" data-aumail><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/></svg><span>${esc(T('page.Вход и профил.Вход или регистрация с имейл'))}</span></button>`;
+  box.classList.add('is-quiet');
+  box.innerHTML = `<p class="acct-line">${esc(T('co.signInLine'))} <button type="button" class="linkish" data-acct-more>${esc(T('co.signInLink'))}</button></p>`;
+  box.hidden = false;
+  box.dataset.full = `<p>${esc(T('co.signInOffer'))}</p>${list.length ? authButtons(list) : ''}<button type="button" class="btn-oauth mail" data-aumail><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/></svg><span>${esc(T('page.Вход и профил.Вход или регистрация с имейл'))}</span></button>`;
   box.hidden = false;
 }
 $('#coAcct').addEventListener('click', async (e) => {
+  if (e.target.closest('[data-acct-more]')) { const box = $('#coAcct'); box.classList.remove('is-quiet'); box.innerHTML = box.dataset.full; const f = box.querySelector('button'); if (f) f.focus(); return; }
   const b = e.target.closest('[data-oauth]');
   if (b) { store.set('dm_draft', readDraft('co')); store.set('dm_resume', 'checkout'); goOAuth(b.dataset.oauth); }
   if (e.target.closest('[data-aumail]')) openAuth(true);
@@ -2080,6 +2257,7 @@ $('#coForm').addEventListener('submit', async (e) => {
     if (remember) store.set('dm_customer', keep); else store.del('dm_customer');
     api.saveDetails(keep).catch(() => {});
     store.set('dm_last_order', { id: res.id, no: res.no, code: res.code, for_date: res.for_date });
+    store.set('dm_last_items', { items: cartLines().map((l) => ({ id: l.d.id, name: l.d.name, qty: l.qty })) });
     state.cart = {}; saveCart(); closeSheet('checkout'); renderSite();
     showTracking(res.id, true);
   } catch (err) {
@@ -2325,7 +2503,9 @@ function renderAdminMenu() {
   const hint = $('#dayHint'); hint.hidden = true; hint.className = 'notice';
   if (!md || md < t) { hint.hidden = false; hint.textContent = 'Изберете ден. Дотогава сайтът казва „Менюто за днес идва скоро“ и не приема поръчки.'; }
   else if (md === t && S().order_until && nowHM() > S().order_until) { hint.hidden = false; hint.textContent = `Вече е след ${S().order_until} и онлайн поръчките за днес са спрени. Изберете „Утре“, за да приемате поръчки за утре.`; }
-  else { hint.hidden = false; hint.className = 'notice is-ok'; hint.textContent = md === t ? `Клиентите поръчват за днес до ${S().order_until}.` : `Клиентите поръчват за утре, ${dayLabel(md)}.`; }
+  else { hint.hidden = false; hint.className = 'notice is-ok'; hint.textContent = md === t ? `Клиентите поръчват за днес до ${S().order_until}.` : `Клиентите поръчват за утре, ${dayLabel(md)}.`;
+    const wd = new Date(md + 'T12:00:00Z').getUTCDay();
+    if ((wd === 0 || wd === 6) && /пон\S*\s*[–-]\s*пет/i.test(S().delivery_days || '')) { hint.className = 'notice is-bad'; hint.textContent = `Внимание: ${dayLabel(md)} не е ден за доставка (${S().delivery_days}). Клиентите ще могат да поръчат за този ден. Сменете деня или текста за доставка в Настройки.`; } }
   renderAdminDishes();
 }
 function renderAdminDishes() {
@@ -2934,8 +3114,21 @@ function fillSettings() {
   set('s-min', String(num(s.min_order)).replace('.', ',')); set('s-fee', String(num(s.delivery_fee)).replace('.', ',')); set('s-free', String(num(s.free_from)).replace('.', ','));
   set('s-slots', (s.slots || []).join('\n')); set('s-cars', (s.cars || []).join('\n')); set('s-cats', (s.categories || []).join('\n'));
   set('s-address', s.address); set('s-shophours', s.shop_hours); set('s-days', s.delivery_days); set('s-slogan', String(s.slogan || '').replace(/\\n/g, '\n'));
-  pendingLogo = undefined; pendingPhoto = undefined; pendingVisit = undefined; pendingHero = [undefined, undefined, undefined]; paintPics();
+  set('s-cookcap', s.cook_caption); set('s-cooktext', s.cook_text);
+  set('s-reviews', (s.reviews || []).map((r) => r.who ? `${r.text} — ${r.who}` : r.text).join('\n'));
+  pendingLogo = undefined; pendingPhoto = undefined; pendingVisit = undefined; pendingCook = undefined; pendingHero = [undefined, undefined, undefined]; paintPics();
 }
+let pendingCook;
+function paintCook() {
+  const c = pendingCook !== undefined ? (pendingCook && pendingCook.url) : S().cook_photo;
+  $('#s-cook-img').hidden = !c; $('#s-cook-none').hidden = !!c; if (c) $('#s-cook-img').src = c;
+}
+$('#s-cook').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const url = await shrink(f, 1000, 'image/jpeg'); pendingCook = { url, blob: await (await fetch(url)).blob() }; paintCook(); toast('Снимката е готова. Натиснете „Запази настройките“.'); }
+  catch (x) { toast(x.message, true); }
+});
+$('#s-cook-clear').addEventListener('click', () => { pendingCook = ''; paintCook(); });
 let pendingVisit, pendingHero = [undefined, undefined, undefined];   // undefined = unchanged, '' = removed, { url, blob } = new
 function paintSitePics() {
   const v = pendingVisit !== undefined ? (pendingVisit && pendingVisit.url) : S().visit_photo;
@@ -2977,7 +3170,7 @@ function paintPics() {
   const logo = pendingLogo !== undefined ? pendingLogo : S().logo, photo = pendingPhoto !== undefined ? pendingPhoto : S().photo;
   $('#s-logo-img').src = logo || DEFAULT_LOGO;
   $('#s-photo-img').hidden = !photo; $('#s-photo-none').hidden = !!photo; if (photo) $('#s-photo-img').src = photo;
-  paintSitePics();
+  paintSitePics(); paintCook();
 }
 function shrink(file, max, type) {   // keep pictures small: they are stored with the settings
   return new Promise((res, rej) => {
@@ -3005,10 +3198,14 @@ $('#settingsForm').addEventListener('submit', async (e) => {
   if (!data.slots.length) data.slots = ['Възможно най-скоро'];
   try {
     data.visit_photo = await savedPic(pendingVisit, S().visit_photo);
+    data.cook_photo = await savedPic(pendingCook, S().cook_photo);
+    data.cook_caption = v('s-cookcap'); data.cook_text = v('s-cooktext');
+    const rv = lines('s-reviews').map((l) => { const i = l.lastIndexOf(' — '); return i > 0 ? { text: l.slice(0, i).trim(), who: l.slice(i + 3).trim() } : { text: l }; });
+    if (JSON.stringify(rv) !== JSON.stringify((S().reviews || []).map((r) => r.who ? r : { text: r.text }))) { data.reviews = rv; data.reviews_sample = false; }
     const cur = S().hero_photos || [];
     data.hero_photos = await Promise.all([0, 1, 2].map((i) => savedPic(pendingHero[i], cur[i])));
   } catch (err) { toast('Снимката не се качи: ' + err.message, true); return; }
-  try { await api.saveSettings(data); state.settings = data; pendingLogo = undefined; pendingPhoto = undefined; pendingVisit = undefined; pendingHero = [undefined, undefined, undefined]; heroKey = ''; $('#admBrand').textContent = data.name; refreshBadge(); toast('Настройките са запазени.'); }
+  try { await api.saveSettings(data); state.settings = data; pendingLogo = undefined; pendingPhoto = undefined; pendingVisit = undefined; pendingCook = undefined; pendingHero = [undefined, undefined, undefined]; heroKey = ''; $('#admBrand').textContent = data.name; refreshBadge(); toast('Настройките са запазени.'); }
   catch (err) { toast('Не се запазиха: ' + err.message, true); }
 });
 $('#resetDemo').addEventListener('click', async () => { api.reset(); seen = new Set(); store.del('dm_seen'); store.del('dm_last_order'); await refreshData(); fillSettings(); toast('Демото започва отначало с примерни ястия и поръчки.'); startOrderWatch(); });
